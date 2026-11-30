@@ -3,7 +3,7 @@
 -- Ficheiro: database/FIX_EMOTIONAL_REGIONAL.sql
 --
 -- ERRO QUE CORRIGE:
---   "relation \"public.regional_content\" does not exist" (42P01)
+--   "relation "public.regional_content" does not exist" (42P01)
 --   A migration supabase/migrations/20260827000000_emotional_attachment_and_regional.sql
 --   nunca foi aplicada na base → 15 tabelas em falta, incluindo regional_content
 --   (usada pelo RegionalDashboard, regionalContent.ts e regional_banner).
@@ -20,8 +20,8 @@
 --   3. Regional: regional_kpis, regional_goals, regional_content,
 --      regional_rankings, country_onboarding
 --   4. RPCs: increment_content_views, increment_content_clicks
---   5. Trigger updated_at em todas + buckets storage (vision-scans,
---      voice-journals, family-avatars) com policies idempotentes
+--   5. Trigger updated_at SÓ nas tabelas que têm essa coluna + buckets storage
+--      (vision-scans, voice-journals, family-avatars) com policies idempotentes
 -- =============================================================================
 
 -- ---------------------------------------------------------------------------
@@ -475,7 +475,12 @@ GRANT EXECUTE ON FUNCTION public.increment_content_views(uuid) TO anon, authenti
 GRANT EXECUTE ON FUNCTION public.increment_content_clicks(uuid) TO anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- 11. Trigger updated_at em todas as tabelas com essa coluna
+-- 11. Trigger updated_at — SÓ nas tabelas que TÊM a coluna updated_at.
+--     Um trigger que faz NEW.updated_at := now() numa tabela SEM essa coluna
+--     quebra TODOS os UPDATEs dessa tabela em runtime
+--     (erro: record "new" has no field "updated_at").
+--     Versões anteriores deste script criaram o trigger em 8 tabelas sem a
+--     coluna — o bloco de limpeza abaixo remove esses triggers.
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.update_updated_at_column()
 RETURNS TRIGGER AS $$
@@ -485,16 +490,29 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- 11a. Limpeza: remover triggers criados por engano em tabelas SEM updated_at
 DO $$
 DECLARE
   tbl text;
 BEGIN
   FOR tbl IN
-    SELECT unnest(ARRAY['health_journal','family_members','family_medication_logs',
-                        'support_circles','support_circle_members','support_circle_messages',
-                        'meddy_conversations','vision_scans','voice_journals',
-                        'regional_kpis','regional_goals','regional_content',
-                        'regional_rankings','country_onboarding'])
+    SELECT unnest(ARRAY['family_medication_logs','support_circle_members',
+                        'support_circle_messages','meddy_conversations',
+                        'vision_scans','voice_journals',
+                        'regional_kpis','regional_rankings'])
+  LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS set_updated_at_%I ON public.%I;', tbl, tbl);
+  END LOOP;
+END $$;
+
+-- 11b. Criar o trigger apenas nas 6 tabelas com a coluna updated_at
+DO $$
+DECLARE
+  tbl text;
+BEGIN
+  FOR tbl IN
+    SELECT unnest(ARRAY['health_journal','family_members','support_circles',
+                        'regional_goals','regional_content','country_onboarding'])
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS set_updated_at_%I ON public.%I;', tbl, tbl);
     EXECUTE format('CREATE TRIGGER set_updated_at_%I BEFORE UPDATE ON public.%I FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();', tbl, tbl);
