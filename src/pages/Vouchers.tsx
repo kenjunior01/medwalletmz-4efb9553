@@ -34,6 +34,7 @@ interface VoucherRow {
   category: string;
   message: string | null;
   status: string;
+  redeemed_by?: string | null;
   redeemed_at: string | null;
   expires_at: string | null;
   created_at: string;

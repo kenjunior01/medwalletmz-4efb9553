@@ -17,6 +17,9 @@ import { Button } from "@/components/ui/button";
 
 type Msg = { role: "user" | "assistant"; content: string; reasoning?: string };
 
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+
 // Erro dedicado: sessão necessária (mostra botão «Entrar» em vez de erro cru)
 class SessaoNecessariaError extends Error {}
 
@@ -24,11 +27,12 @@ async function callAI(action: string, body: Record<string, unknown> = {}, permit
   const { data } = await supabase.auth.getSession();
   let token: string | undefined = data.session?.access_token;
   // ping não acede a dados de utilizador → pode usar a chave pública (anon)
-  if (!token && permitirAnonimo && typeof supabase.supabaseKey === "string") {
-    token = supabase.supabaseKey;
+  if (!token && permitirAnonimo && SUPABASE_PUBLISHABLE_KEY) {
+    token = SUPABASE_PUBLISHABLE_KEY;
   }
   if (!token) throw new SessaoNecessariaError();
-  const resp = await fetch(`${supabase.supabaseUrl}/functions/v1/ai-assistant`, {
+  if (!SUPABASE_URL) throw new Error("Ligação ao serviço indisponível.");
+  const resp = await fetch(`${SUPABASE_URL}/functions/v1/ai-assistant`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ action, ...body }),

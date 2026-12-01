@@ -25,6 +25,15 @@ import {
 } from "@/components/ui/alert-dialog";
 
 type AnyRec = Record<string, any>;
+type InsuranceMember = {
+  id: string;
+  plan_id: string;
+  user_id: string;
+  status: string;
+  member_number: string | null;
+  created_at: string;
+  name: string;
+};
 
 const emptyPlan = {
   name: "",
@@ -95,7 +104,7 @@ export default function InsuranceDashboard() {
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;
-      const list = (data as AnyRec[]) || [];
+      const list = (data as unknown as Array<Omit<InsuranceMember, 'name'>>) || [];
       const userIds = [...new Set(list.map((m) => m.user_id))].slice(0, 50);
       let names: Record<string, string> = {};
       if (userIds.length) {
@@ -105,7 +114,7 @@ export default function InsuranceDashboard() {
           .in("user_id", userIds);
         names = Object.fromEntries((profs || []).map((p: AnyRec) => [p.user_id, p.full_name]));
       }
-      return list.map((m) => ({ ...m, name: names[m.user_id] || "" }));
+      return list.map((m): InsuranceMember => ({ ...m, name: names[m.user_id] || "" }));
     },
     enabled: !!companyId && plansQ.isSuccess && planIds.length > 0,
   });

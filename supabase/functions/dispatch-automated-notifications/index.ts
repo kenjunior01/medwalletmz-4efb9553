@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
       .rpc('get_pending_notifications', { _limit: limit });
 
     if (fetchErr || !pending?.length) {
-      return json({ dispatched: 0, message: pending?.length ? fetchErr.message : 'Sem notificacoes pendentes' });
+      return json({ dispatched: 0, message: fetchErr?.message ?? 'Sem notificacoes pendentes' });
     }
 
     let pushSent = 0, smsSent = 0, whatsappSent = 0, inAppSent = 0, failed = 0;

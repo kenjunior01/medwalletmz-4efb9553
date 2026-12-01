@@ -16,6 +16,23 @@ import {
 import { toast } from 'sonner';
 
 type AnyRec = Record<string, any>;
+type ClinicDoctorProfile = { full_name: string | null; phone: string | null; user_id: string };
+type ClinicTeamDoctor = {
+  id: string;
+  doctor_id: string;
+  role: string | null;
+  doctor: ClinicDoctorProfile | null;
+};
+type ClinicConsultation = {
+  id: string;
+  patient_id: string;
+  scheduled_at: string;
+  consultation_type: string;
+  reason: string | null;
+  status: string;
+  fee: number | null;
+  patientName: string;
+};
 
 export default function ClinicDashboard() {
   const navigate = useNavigate();
@@ -66,28 +83,28 @@ export default function ClinicDashboard() {
         .select('*')
         .eq('clinic_id', clinicId!);
       if (error) throw error;
-      const list = (cd as AnyRec[]) || [];
-      if (!list.length) return [];
+      const list = (cd ?? []) as unknown as Array<Omit<ClinicTeamDoctor, 'doctor'>>;
+      if (!list.length) return [] as ClinicTeamDoctor[];
       const { data: profs } = await supabase
         .from('profiles')
         .select('user_id, full_name, phone')
         .in('user_id', list.map((d) => d.doctor_id));
-      return list.map((d) => ({
+      return list.map((d): ClinicTeamDoctor => ({
         ...d,
-        doctor: profs?.find((p: AnyRec) => p.user_id === d.doctor_id) || null,
+        doctor: (profs?.find((p) => p.user_id === d.doctor_id) as ClinicDoctorProfile | undefined) ?? null,
       }));
     },
     enabled: !!clinicId,
   });
 
-  const team = useMemo(() => teamQ.data || [], [teamQ.data]);
+  const team = useMemo<ClinicTeamDoctor[]>(() => teamQ.data || [], [teamQ.data]);
   const doctorIds = useMemo(() => team.map((d) => d.doctor_id), [team]);
 
   // ------------------------------------------------ consultas (hoje + mês) e pacientes
   const agendaQ = useQuery({
     queryKey: ['clinic-agenda', clinicId, doctorIds.length],
     queryFn: async () => {
-      if (!doctorIds.length) return { today: [], month: [] };
+      if (!doctorIds.length) return { today: [] as ClinicConsultation[], month: [] as AnyRec[] };
 
       const startToday = new Date(); startToday.setHours(0, 0, 0, 0);
       const endToday = new Date(); endToday.setHours(23, 59, 59, 999);
@@ -116,7 +133,7 @@ export default function ClinicDashboard() {
           .in('user_id', patientIds);
         names = Object.fromEntries((pats || []).map((p: AnyRec) => [p.user_id, p.full_name]));
       }
-      const today = ((tdy.data as AnyRec[]) || []).map((c) => ({
+      const today = ((tdy.data as unknown as Array<Omit<ClinicConsultation, 'patientName'>>) || []).map((c): ClinicConsultation => ({
         ...c, patientName: names[c.patient_id] || '',
       }));
 
@@ -125,7 +142,7 @@ export default function ClinicDashboard() {
     enabled: !!clinicId && teamQ.isSuccess,
   });
 
-  const today = agendaQ.data?.today || [];
+  const today: ClinicConsultation[] = agendaQ.data?.today || [];
   const month = agendaQ.data?.month || [];
   const monthPatients = new Set(month.map((c) => c.patient_id)).size;
   const monthRevenue = month
