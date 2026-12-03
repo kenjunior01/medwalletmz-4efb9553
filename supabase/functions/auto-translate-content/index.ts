@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { nvidiaTranslate } from '../_shared/nvidia.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -55,25 +56,25 @@ serve(async (req) => {
       achievements: ['name', 'description'],
     };
 
-    const { table_name, record_id, column_name, source_text, target_locales } = await req.json()
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return new Response(JSON.stringify({ error: 'invalid_request' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+    const { table_name, record_id, column_name, source_text, source_lang, target_locales } = body as Record<string, unknown>
 
-    if (!source_text || !target_locales) {
+    if (typeof source_text !== 'string' || source_text.trim().length === 0 || source_text.length > 5000 || typeof record_id !== 'string' || record_id.length > 200 || !Array.isArray(target_locales) || target_locales.length < 1 || target_locales.length > 12 || !target_locales.every((locale) => typeof locale === 'string' && /^[a-zA-Z0-9_-]{2,24}$/.test(locale))) {
       throw new Error('Missing source_text or target_locales')
     }
-    if (!ALLOWED_FIELDS[table_name]?.includes(column_name)) {
+    if (typeof table_name !== 'string' || typeof column_name !== 'string' || !ALLOWED_FIELDS[table_name]?.includes(column_name)) {
       return new Response(JSON.stringify({ error: 'field_not_translatable' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    const translations = []
+    const translations: Array<{ locale: string; translated_text: string }> = []
 
     for (const locale of target_locales) {
-      // Aqui integraríamos com Google Cloud Translation API ou OpenAI
-      // Por agora, simulamos a chamada de IA para não quebrar sem chaves de API
-      console.log(`Translating to ${locale}: ${source_text}`)
-
-      const translated_text = `[${locale.toUpperCase()}] ${source_text}` // Simulação
+      const translated_text = await nvidiaTranslate(source_text, typeof source_lang === 'string' ? source_lang : 'pt', locale)
 
       const { error: upsertError } = await supabaseClient
         .from('content_translations')

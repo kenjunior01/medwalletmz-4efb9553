@@ -5,7 +5,8 @@
 // ║  Protegido por header x-embed-secret === EMBED_SYNC_SECRET.            ║
 // ╚════════════════════════════════════════════════════════════════════════╝
 
-const NIM_EMBED_URL = "https://integrate.api.nvidia.com/v1/embeddings";
+import { nvidiaRequest } from '../_shared/nvidia.ts';
+
 const EMBED_MODEL = "nvidia/nemotron-3.5-embed-8b";
 const BATCH = 16;
 
@@ -25,9 +26,8 @@ Deno.serve(async (req) => {
   if (!secret || req.headers.get("x-embed-secret") !== secret) {
     return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
-  const apiKey = Deno.env.get("NVIDIA_API_KEY");
-  if (!apiKey) {
-    return new Response(JSON.stringify({ error: "no_key", detail: "NVIDIA_API_KEY não configurada" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  if (!Deno.env.get('LOVABLE_API_KEY') || !Deno.env.get('UDC_NVIDIA_NIM_API_KEY')) {
+    return new Response(JSON.stringify({ error: "nvidia_not_configured", detail: "A ligação NVIDIA não está disponível no servidor." }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 
   const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
@@ -69,9 +69,8 @@ Deno.serve(async (req) => {
     `${p.name}${p.description ? ` — ${p.description}` : ''}${p.category ? ` (${p.category})` : ''} | medicamento, farmácia, Moçambique`.slice(0, 2000)
   );
 
-  const embedResp = await fetch(NIM_EMBED_URL, {
+  const embedResp = await nvidiaRequest('embeddings', {
     method: "POST",
-    headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       input: inputs,
       model: EMBED_MODEL,

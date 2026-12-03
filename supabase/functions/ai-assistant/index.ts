@@ -14,6 +14,7 @@
 //    build.nvidia.com e define a nova como secret:
 //    supabase secrets set NVIDIA_API_KEY=nvapi-...
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { nvidiaRequest } from '../_shared/nvidia.ts';
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -21,7 +22,6 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const NVIDIA_BASE = "https://integrate.api.nvidia.com/v1";
 const CHAT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b";
 const EMBED_MODEL = "nvidia/nemotron-3.5-embed-8b"; // 4096 dims (validado)
 const VISION_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
@@ -99,7 +99,7 @@ function emergencyStream(sinais: string[]): Response {
 
 // RAG — contexto aprovado: chunks enviados pela app e/ou medicamentos
 // recuperados da base via match_ai_meds (não fatal se o RPC não existir).
-async function buildChatMessages(supabase: any, apiKey: string, message: string, history: { role: string; content: string }[], body: any) {
+async function buildChatMessages(supabase: any, message: string, history: { role: string; content: string }[], body: any) {
   const msgs: { role: string; content: string }[] = [{ role: "system", content: SYSTEM_PROMPT }];
   let approved = "";
   if (Array.isArray(body.context) && body.context.length) {
@@ -109,9 +109,8 @@ async function buildChatMessages(supabase: any, apiKey: string, message: string,
   }
   if (!approved && message.length > 8) {
     try {
-      const er = await fetch(`${NVIDIA_BASE}/embeddings`, {
+      const er = await nvidiaRequest('embeddings', {
         method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ model: EMBED_MODEL, input: [message.slice(0, 300)], input_type: "query", encoding_format: "float", truncate: "END" }),
         signal: AbortSignal.timeout(15_000),
       });
@@ -149,18 +148,16 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const action = body.action ?? "chat";
 
-    // A chave vem SEMPRE do secret NVIDIA_API_KEY — nunca do código.
-    const apiKey = Deno.env.get("NVIDIA_API_KEY");
-    if (!apiKey) {
+    if (!Deno.env.get('LOVABLE_API_KEY') || !Deno.env.get('UDC_NVIDIA_NIM_API_KEY')) {
       return json({
-        error: "A chave NVIDIA não está configurada no servidor.",
-        dica: "Define o secret NVIDIA_API_KEY (ex.: supabase secrets set NVIDIA_API_KEY=nvapi-...) e volta a testar.",
+        error: "A ligação NVIDIA não está disponível no servidor.",
+        dica: "Confirma a ligação NVIDIA nas conexões do projeto.",
       }, 500);
     }
 
     // v2: ping NÃO exige login — serve apenas para diagnóstico da ligação
     // NVIDIA, não acede a dados de utilizador (frontend usa a chave pública).
-    if (action === "ping") return await ping(apiKey);
+    if (action === "ping") return await ping();
 
     const auth = req.headers.get("Authorization") ?? "";
     if (!auth.startsWith("Bearer ")) return json({ error: "Falta o token de autenticação." }, 401);
@@ -174,9 +171,9 @@ Deno.serve(async (req: Request) => {
     if (userError || !userData?.user) return json({ error: "Sessão inválida. Entra de novo na app." }, 401);
     const userId = userData.user.id;
 
-    if (action === "chat") return await chat(supabase, userId, apiKey, body);
-    if (action === "embed") return await embed(apiKey, body);
-    if (action === "vision") return await vision(supabase, userId, apiKey, body);
+    if (action === "chat") return await chat(supabase, userId, body);
+    if (action === "embed") return await embed(body);
+    if (action === "vision") return await vision(supabase, userId, body);
     return json({ error: `Ação desconhecida: ${action}. Usa ping | chat | embed | vision.` }, 400);
   } catch (e) {
     return json({ error: "Erro interno: " + String(e?.message ?? e) }, 500);
@@ -184,11 +181,10 @@ Deno.serve(async (req: Request) => {
 });
 
 // ---------- PING: testar se a chave NVIDIA funciona (sem login, v2) ----------
-async function ping(apiKey: string): Promise<Response> {
+async function ping(): Promise<Response> {
   try {
-    const r = await fetch(`${NVIDIA_BASE}/chat/completions`, {
+    const r = await nvidiaRequest('chat/completions', {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: CHAT_MODEL,
         messages: [{ role: "user", content: "Responde apenas com a palavra OK" }],
@@ -208,7 +204,7 @@ async function ping(apiKey: string): Promise<Response> {
 }
 
 // ---------- CHAT com streaming (reasoning + resposta) ----------
-async function chat(supabase: any, userId: string, apiKey: string, body: any): Promise<Response> {
+async function chat(supabase: any, userId: string, body: any): Promise<Response> {
   // 1) Quota diária (não fatal se o RPC falhar)
   try {
     const { data: used } = await supabase.rpc("ai_chat_usage_today");
@@ -259,16 +255,12 @@ async function chat(supabase: any, userId: string, apiKey: string, body: any): P
   }
 
   // 5) Chamar a NVIDIA NIM com streaming (reasoning_budget top-level = padrão validado)
-  const nvidiaResp = await fetch(`${NVIDIA_BASE}/chat/completions`, {
+  const nvidiaResp = await nvidiaRequest('chat/completions', {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      Accept: "text/event-stream",
-    },
+    headers: { Accept: "text/event-stream" },
     body: JSON.stringify({
       model: CHAT_MODEL,
-      messages: await buildChatMessages(supabase, apiKey, message, history, body),
+      messages: await buildChatMessages(supabase, message, history, body),
       temperature: 1,
       top_p: 0.95,
       max_tokens: 16384,
@@ -341,16 +333,15 @@ async function chat(supabase: any, userId: string, apiKey: string, body: any): P
 }
 
 // ---------- EMBEDDINGS (devolve dimensão real, esperado 4096) ----------
-async function embed(apiKey: string, body: any): Promise<Response> {
+async function embed(body: any): Promise<Response> {
   const inputs: string[] = Array.isArray(body.texts)
     ? body.texts.map((t: any) => String(t))
     : body.text ? [String(body.text)] : [];
   if (!inputs.length) return json({ error: 'Envia "text" ou "texts[]"' }, 400);
 
   const inputType = body.inputType === "query" ? "query" : "passage";
-  const r = await fetch(`${NVIDIA_BASE}/embeddings`, {
+  const r = await nvidiaRequest('embeddings', {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: EMBED_MODEL,
       input: inputs,
@@ -367,7 +358,7 @@ async function embed(apiKey: string, body: any): Promise<Response> {
 }
 
 // ---------- VISÃO (analisar imagem: bula, embalagem, receita) ----------
-async function vision(supabase: any, userId: string, apiKey: string, body: any): Promise<Response> {
+async function vision(supabase: any, userId: string, body: any): Promise<Response> {
   const imageUrl: string = body.imageUrl; // data URI base64 ou URL pública
   const prompt = String(body.prompt ?? "Analisa esta imagem (documento, receita ou resultado laboratorial) e explica em português de Moçambique, como APOIO INFORMATIVO — nunca como confirmação de diagnóstico. Se houver risco clínico, orienta para um profissional de saúde.");
   if (!imageUrl) return json({ error: 'Envia "imageUrl" (data URI base64 ou URL)' }, 400);
@@ -376,9 +367,8 @@ async function vision(supabase: any, userId: string, apiKey: string, body: any):
   const sinais = detectEmergencia(prompt);
   if (sinais.length) return json({ emergency: true, sinais, instrucao: URGENCY_TEXT });
 
-  const r = await fetch(`${NVIDIA_BASE}/chat/completions`, {
+  const r = await nvidiaRequest('chat/completions', {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: VISION_MODEL,
       messages: [{

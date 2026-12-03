@@ -20,7 +20,6 @@ import {
   geminiChat, isGeminiConfigured, simulateGeminiResponse,
   GEMINI_SYSTEM_PROMPTS, type GeminiMessage,
 } from "@/lib/gemini";
-import { groqChat, isGroqConfigured } from "@/lib/groq";
 
 import { logger } from '@/lib/logger';
 type SystemPromptKey = keyof typeof GEMINI_SYSTEM_PROMPTS;
@@ -69,14 +68,14 @@ export function GeminiAssistantCard({
   placeholder,
   showQuotaNotice = true,
 }: GeminiAssistantCardProps) {
-  const configured = isGeminiConfigured() || isGroqConfigured();
+  const configured = isGeminiConfigured();
   const labels = DEFAULT_LABELS[systemPromptKey];
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [usedFallback, setUsedFallback] = useState(false);
-  const [activeProvider, setActiveProvider] = useState<"gemini" | "groq" | "local" | null>(null);
+  const [activeProvider, setActiveProvider] = useState<"nvidia" | "local" | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll para a última mensagem
@@ -104,38 +103,14 @@ export function GeminiAssistantCard({
 
     try {
       let reply: string | null = null;
-      let provider: "gemini" | "groq" | "local" | null = null;
-
-      // CAMADA 1: Gemini (Google AI Studio)
-      try {
-        reply = await geminiChat(prompt, {
-          systemPrompt: GEMINI_SYSTEM_PROMPTS[systemPromptKey],
-          history,
-          temperature: 0.4,
-          maxOutputTokens: 600,
-        });
-        provider = "gemini";
-      } catch (geminiErr) {
-        logger.warn("Gemini falhou, tentando Groq:", { error: geminiErr });
-      }
-
-      // CAMADA 2: Groq (ultra-rápido, fallback de região/quota)
-      if (!reply && isGroqConfigured()) {
-        try {
-          reply = await groqChat(prompt, {
-            systemPrompt: GEMINI_SYSTEM_PROMPTS[systemPromptKey],
-            history: history.map((m) => ({
-              role: m.role === "model" ? "assistant" : "user",
-              content: m.text,
-            })),
-            temperature: 0.4,
-            maxOutputTokens: 600,
-          });
-          provider = "groq";
-        } catch (groqErr) {
-          logger.warn("Groq falhou:", { error: groqErr });
-        }
-      }
+      let provider: "nvidia" | "local" | null = null;
+      reply = await geminiChat(prompt, {
+        systemPrompt: GEMINI_SYSTEM_PROMPTS[systemPromptKey],
+        history,
+        temperature: 0.4,
+        maxOutputTokens: 600,
+      });
+      provider = "nvidia";
 
       // CAMADA 3: Fallback local (sempre funciona)
       if (!reply) {
@@ -191,15 +166,13 @@ export function GeminiAssistantCard({
                 : "bg-slate-700 text-slate-300 border-slate-600"
             }
           >
-            {activeProvider === "gemini"
-              ? "Gemini 2.0 Flash"
-              : activeProvider === "groq"
-                ? "Groq Llama 3.3"
-                : activeProvider === "local"
-                  ? "Modo Offline"
-                  : configured
-                    ? "Multi-IA"
-                    : "Modo Offline"}
+            {activeProvider === "nvidia"
+              ? "NVIDIA NIM"
+              : activeProvider === "local"
+                ? "Modo Offline"
+                : configured
+                  ? "NVIDIA NIM"
+                  : "Modo Offline"}
           </Badge>
         </div>
 
@@ -235,7 +208,7 @@ export function GeminiAssistantCard({
               <div className="flex gap-2 items-center text-xs text-slate-400">
                 <Bot className="h-4 w-4 text-fuchsia-400" />
                 <Loader2 className="h-3 w-3 animate-spin" />
-                <span>Gemini a pensar...</span>
+                <span>Meddy está a responder...</span>
               </div>
             )}
           </div>
@@ -258,7 +231,7 @@ export function GeminiAssistantCard({
             {usedFallback && showQuotaNotice && (
               <span className="flex items-center gap-1 text-amber-400">
                 <AlertCircle className="h-3 w-3" />
-                Quota/Região — resposta simulada localmente
+                NVIDIA indisponível — orientação de segurança local
               </span>
             )}
             {!usedFallback && (

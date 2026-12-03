@@ -1,42 +1,16 @@
 /**
- * Google Gemini API Utility — MedWallet MZ
+ * Legacy Gemini-compatible helpers, now backed by the server-side NVIDIA model.
  * ---------------------------------------------------------------
  * Fornece 3 primitivas reutilizáveis para as páginas verticais:
  *   1. `geminiChat`        — chat de triagem clínica com system prompt
  *   2. `geminiAnalyzeImage`— visão (RDT, rótulo de medicamento, etc.)
  *   3. `geminiStructured`  — resposta JSON estruturada (e.g. classificação)
  *
- * Estratégia resiliente:
- *  - API key via VITE_GEMINI_API_KEY (Google AI Studio)
- *  - Fallback automático para simulacao local quando:
- *      a) chave ausente / placeholder
- *      b) quota excedida (RESOURCE_EXHAUSTED — comum no free tier)
- *      c) erro de rede / região não suportada
- *  - Sempre retorna string legível para o utilizador final.
- *
- * NOTA: O SDK @google/generative-ai é deliberadamente NÃO usado — fazemos
- * fetch direto para evitar uma nova dependência e manter bundle leve.
+ * The legacy names are retained for existing screens; provider credentials
+ * and inference stay on the server through the NVIDIA connector.
  */
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
-
-const BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
-
-// Modelos em ordem de preferência (2026: Gemini 3 no topo).
-// Se o preview/versão não estiver disponível para a chave (404), a cadeia
-// cai automaticamente para o modelo seguinte — nunca quebra a app.
-const CHAT_MODELS = [
-  "gemini-3-flash-preview",
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-2.0-flash-lite",
-];
-const VISION_MODELS = [
-  "gemini-3-flash-preview",
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-2.0-flash-lite",
-];
+import { isNemotronAvailable, nemotronChat } from '@/lib/nemotron';
 
 export interface GeminiMessage {
   role: "user" | "model";
@@ -57,82 +31,9 @@ export interface GeminiStructuredOptions<T> extends GeminiChatOptions {
   fallback: T; // valor retornado quando API falha
 }
 
-/** Verifica se a chave Gemini está configurada. */
+/** Compatibility check used by older screens; the NVIDIA connector is server-side. */
 export function isGeminiConfigured(): boolean {
-  return Boolean(API_KEY && !API_KEY.includes("your_") && API_KEY.length > 20);
-}
-
-/**
- * Detecta erros de quota do free-tier do Gemini.
- * O free tier tem limite 0 em algumas regiões/foresights; retornamos
- * gracefully para o fallback em vez de lançar.
- */
-function isQuotaError(error: unknown): boolean {
-  if (error instanceof Error) {
-    const msg = error.message.toLowerCase();
-    return (
-      msg.includes("resource_exhausted") ||
-      msg.includes("quota") ||
-      msg.includes("429")
-    );
-  }
-  return false;
-}
-
-/**
- * Extrai o texto da resposta Gemini (suporta candidatos múltiplos).
- */
-function extractText(data: { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> }): string {
-  const candidate = data.candidates?.[0];
-  if (!candidate?.content?.parts) return "";
-  return candidate.content.parts.map((p) => p.text ?? "").join("").trim();
-}
-
-/**
- * Chamada HTTP centralizada com fallback de modelo.
- * Tenta cada modelo em ordem até um funcionar.
- */
-async function callGemini(
-  models: string[],
-  body: Record<string, unknown>,
-): Promise<string> {
-  if (!isGeminiConfigured()) {
-    throw new Error("GEMINI_NOT_CONFIGURED");
-  }
-
-  let lastError: unknown = null;
-
-  for (const model of models) {
-    try {
-      const url = `${BASE_URL}/${model}:generateContent?key=${API_KEY}`;
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-
-      if (!response.ok) {
-        const errorPayload = await response.json().catch(() => ({}));
-        const errMsg =
-          (errorPayload as { error?: { message?: string } }).error?.message ??
-          response.statusText;
-        throw new Error(`Gemini API ${response.status}: ${errMsg}`);
-      }
-
-      const data = await response.json();
-      const text = extractText(data);
-      if (text) return text;
-      throw new Error("Resposta vazia do Gemini");
-    } catch (error) {
-      lastError = error;
-      // Se for quota, nao adianta tentar outro modelo — todos vao falhar
-      if (isQuotaError(error)) break;
-      // Caso contrario, tenta proximo modelo
-      continue;
-    }
-  }
-
-  throw lastError ?? new Error("GEMINI_UNKNOWN_ERROR");
+  return isNemotronAvailable();
 }
 
 /**
@@ -155,20 +56,18 @@ export async function geminiChat(
     history = [],
   } = options;
 
-  const contents = [
-    ...history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
-    { role: "user" as const, parts: [{ text: prompt }] },
-  ];
-
-  const body: Record<string, unknown> = {
-    contents,
-    generationConfig: { temperature, maxOutputTokens, topP: 0.95 },
-  };
-  if (systemPrompt) {
-    body.systemInstruction = { parts: [{ text: systemPrompt }] };
-  }
-
-  return callGemini(CHAT_MODELS, body);
+  const result = await nemotronChat({
+    mode: 'raw',
+    systemPrompt,
+    userMessage: prompt,
+    history: history.map((message) => ({
+      role: message.role === 'model' ? 'assistant' : 'user',
+      content: message.text,
+    })),
+    temperature,
+    max_tokens: maxOutputTokens,
+  });
+  return result.text.trim();
 }
 
 /**
@@ -182,24 +81,19 @@ export async function geminiAnalyzeImage(
   prompt: string,
   options: Omit<GeminiChatOptions, "history"> = {},
 ): Promise<string> {
-  const { temperature = 0.2, maxOutputTokens = 400 } = options;
+  const { systemPrompt, temperature = 0.2, maxOutputTokens = 400 } = options;
   const base64 = await fileToBase64(file);
-  const inlineData = {
-    mimeType: file.type || "image/jpeg",
-    data: base64.split(",")[1],
-  };
-
-  const body = {
-    contents: [
-      {
-        role: "user" as const,
-        parts: [{ text: prompt }, { inlineData }],
-      },
-    ],
-    generationConfig: { temperature, maxOutputTokens, topP: 0.9 },
-  };
-
-  return callGemini(VISION_MODELS, body);
+  const encoded = base64.split(',')[1];
+  if (!encoded) throw new Error('Imagem inválida');
+  const result = await nemotronChat({
+    mode: 'raw',
+    systemPrompt,
+    userMessage: prompt,
+    images: [{ mime: file.type || 'image/jpeg', b64: encoded }],
+    temperature,
+    max_tokens: maxOutputTokens,
+  });
+  return result.text.trim();
 }
 
 /**
@@ -265,24 +159,11 @@ Qualquer sinal de perigo obstétrico (sangramento, convulsões, cefaleia intensa
 } as const;
 
 /**
- * Fallback local — usado quando a API falha (quota/região/chave).
- * Mantém o app utilizável offline-style.
+ * Safe offline response; does not invent a treatment or medication dose.
  */
 export function simulateGeminiResponse(prompt: string): string {
-  const lower = prompt.toLowerCase();
-  if (lower.includes("malária") || lower.includes("malaria")) {
-    return "Triagem de malária: se TDR positivo em paciente não-grávida, iniciar ACT (arteméter+lumefantrina) oral. Se grávida, REFER à unidade sanitária para quinino IV. Sinais de malária grave: prostração, convulsões, dificuldade respiratória — REFER urgente.";
-  }
-  if (lower.includes("tb") || lower.includes("tuberculose")) {
-    return "TB-DOT: confirmar adesão diária (observar ingestão). Efeitos adversos comuns: náuseas, urina alaranjada (rifampicina). Sinal de alerta: icterícia ou vómitos persistentes — suspender e REFER ao médico.";
-  }
-  if (lower.includes("arv") || lower.includes("hiv")) {
-    return "Adesão ARV: tomar à mesma hora todos os dias, não falhar doses. Efeitos comuns: náuseas iniciais, sonhos vívidos (efavirenz). Se rash cutâneo difuso, SUSPENDER e ir à unidade sanitária imediatamente.";
-  }
-  if (lower.includes("gravidez") || lower.includes("pré-natal") || lower.includes("prenatal")) {
-    return "Pré-natal: pelo menos 4 consultas (OMS). Sinais de perigo obstétrico: sangramento, cefaleia intensa, visão turva, convulsões, febre alta → REFER urgente à maternidade.";
-  }
-  return "Assistente Gemini indisponível (quota/região). Caso clínico: avaliar sinais vitais, história e exame físico. Se gravidade, REFER à unidade sanitária mais próxima. Para emergência, ligar 117.";
+  void prompt;
+  return 'A inteligência artificial está temporariamente indisponível. Esta resposta não substitui avaliação profissional; se houver sinais graves, procure imediatamente um serviço de urgência.';
 }
 
 // ---- util ----

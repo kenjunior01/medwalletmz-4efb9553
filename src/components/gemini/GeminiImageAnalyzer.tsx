@@ -4,7 +4,7 @@
  * Permite ao técnico enviar uma foto (RDT, rótulo de ARV, ferida,
  * radiografia, etc.) e receber uma interpretação clínica.
  *
- * Usa o modelo gemini-2.0-flash multimodal com fallback simulado.
+ * Usa o modelo visual NVIDIA multimodal com fallback seguro.
  */
 import { useState, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,7 +29,7 @@ export interface GeminiImageAnalyzerProps {
 export function GeminiImageAnalyzer({
   prompt,
   title = "Análise Visual por IA",
-  badge = "Gemini Vision",
+  badge = "NVIDIA Vision",
   fallback,
 }: GeminiImageAnalyzerProps) {
   const configured = isGeminiConfigured();
@@ -62,7 +62,7 @@ export function GeminiImageAnalyzer({
       setResult(
         fallback
           ? fallback(file.name)
-          : `[Simulado] Não foi possível contactar a Gemini API. Verifica quota/região e tenta novamente. Ficheiro: ${file.name}`,
+                  `[Indisponível] Não foi possível analisar a imagem agora. Tenta novamente mais tarde. Ficheiro: ${file.name}`,
       );
     } finally {
       setLoading(false);
@@ -129,7 +129,7 @@ export function GeminiImageAnalyzer({
           <div className="space-y-2">
             <div className="flex items-center gap-1.5 text-xs text-slate-400">
               <Sparkles className="h-3 w-3 text-fuchsia-400" />
-              <span>Interpretação Gemini</span>
+              <span>Interpretação NVIDIA</span>
               {usedFallback && (
                 <span className="flex items-center gap-1 text-amber-400 ml-2">
                   <AlertCircle className="h-3 w-3" />

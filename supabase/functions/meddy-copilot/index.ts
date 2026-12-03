@@ -8,8 +8,7 @@
 // com base no snapshot de dados de compliance enviado pelo cliente.
 // ============================================================
 
-const ZAI_API_KEY = Deno.env.get("ZAI_API_KEY") || "";
-const ZAI_API_URL = Deno.env.get("ZAI_API_URL") || "https://api.z.ai/api/paas/v4";
+import { nvidiaRequest } from '../_shared/nvidia.ts';
 
 const SYSTEM_PROMPT = `És o Meddy Copilot, assistente IA especializado em compliance global de saúde para a plataforma MedWallet.
 
@@ -85,41 +84,27 @@ Deno.serve(async (req: Request) => {
       },
     };
 
-    let responseText: string;
-
-    if (ZAI_API_KEY) {
-      const messages = [
-        { role: "system", content: SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: `Contexto de dados (JSON):\n\`\`\`json\n${JSON.stringify(contextSummary, null, 2)}\n\`\`\`\n\nPergunta do gestor: ${query}`,
-        },
-      ];
-
-      const zaiResp = await fetch(`${ZAI_API_URL}/chat/completions`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${ZAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: "glm-4.6",
-          messages,
-          temperature: 0.3,
-          max_tokens: 1500,
-        }),
-      });
-
-      if (!zaiResp.ok) {
-        throw new Error(`ZAI API error: ${zaiResp.status}`);
-      }
-
-      const zaiData = await zaiResp.json();
-      responseText = zaiData.choices?.[0]?.message?.content || "Sem resposta do modelo.";
-    } else {
-      // Fallback: template-based response when no API key
-      responseText = generateLocalResponse(query, contextSummary);
+    const nvidiaResponse = await nvidiaRequest('chat/completions', {
+      method: 'POST',
+      body: JSON.stringify({
+        model: 'nvidia/nemotron-3-ultra-550b-a55b',
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          {
+            role: 'user',
+            content: `Contexto de dados (JSON):\n\`\`\`json\n${JSON.stringify(contextSummary, null, 2)}\n\`\`\`\n\nPergunta do gestor: ${query}`,
+          },
+        ],
+        temperature: 0.3,
+        max_tokens: 1500,
+      }),
+    });
+    if (!nvidiaResponse.ok) {
+      const details = (await nvidiaResponse.text().catch(() => '')).slice(0, 300);
+      throw new Error(`NVIDIA provider request failed [${nvidiaResponse.status}]: ${details}`);
     }
+    const nvidiaData = await nvidiaResponse.json();
+    const responseText = nvidiaData.choices?.[0]?.message?.content || 'Sem resposta do modelo.';
 
     return jsonResponse({ response: responseText });
   } catch (e) {
@@ -166,5 +151,5 @@ function generateLocalResponse(query: string, ctx: any): string {
     return `**${paid.length} sinistros pagos** num total de **$${total.toFixed(2)}**.\n\n${totals.insurance_products} produtos ativos.`;
   }
 
-  return `Recebi a tua pergunta: "${query}".\n\nTenho acesso a ${totals.countries} países, ${totals.frameworks} frameworks, ${totals.partners} parceiros e ${totals.audit_events} eventos de auditoria.\n\n*Nota: a correr em modo local sem ZAI_API_KEY configurada. Define a variável no Supabase para ativar respostas completas com IA.*`;
+  return `Recebi a tua pergunta: "${query}".\n\nTenho acesso a ${totals.countries} países, ${totals.frameworks} frameworks, ${totals.partners} parceiros e ${totals.audit_events} eventos de auditoria.\n\n*Nota: a resposta local está limitada ao resumo fornecido.*`;
 }

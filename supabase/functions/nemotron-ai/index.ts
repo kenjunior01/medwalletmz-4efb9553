@@ -4,9 +4,8 @@
 // ║  embeddings (embed-8b 4096d) · reasoning_budget · rotação de keys      ║
 // ║  A key NUNCA chega ao cliente — tudo passa por aqui (RLS no cliente).  ║
 // ╚════════════════════════════════════════════════════════════════════════╝
+import { nvidiaRequest } from '../_shared/nvidia.ts';
 
-const NIM_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-const EMBED_URL = "https://integrate.api.nvidia.com/v1/embeddings";
 const TIMEOUT_MS = 45_000;
 
 const DEFAULT_MODEL = Deno.env.get("NVIDIA_MODEL") || "nvidia/nemotron-3-ultra-550b-a55b";
@@ -14,12 +13,6 @@ const FALLBACK_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
 const VL_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"; // visão (receitas/laboratório/rótulos)
 const OMNI_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"; // omni: ÁUDIO (wav/mp3) + visão fallback
 const EMBED_MODEL = "nvidia/nemotron-3.5-embed-8b"; // embeddings multimodais (4096 dims) — pesquisa semântica
-
-const NVIDIA_KEYS = [
-  Deno.env.get("NVIDIA_API_KEY"),
-  Deno.env.get("NVIDIA_API_KEY_2"),
-  Deno.env.get("NVIDIA_API_KEY_3"),
-].filter((k): k is string => !!k);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -131,12 +124,11 @@ async function buildMessages(body: {
 
 async function callNim(model: string, msgs: ChatMsg[], body: {
   temperature?: number; max_tokens?: number; stream?: boolean; images?: Array<{ mime?: string; b64: string }>;
-  reasoning_budget?: number;
-}, key: string): Promise<Response> {
+  reasoning_budget?: number; audio?: { url?: string; b64?: string };
+}): Promise<Response> {
   const hasMedia = (Array.isArray(body.images) && body.images.length > 0) || !!body.audio?.url || !!body.audio?.b64;
-  return await fetch(NIM_URL, {
+  return await nvidiaRequest('chat/completions', {
     method: "POST",
-    headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model,
       messages: msgs,
@@ -164,7 +156,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ error: "rate_limited", detail: "Muitos pedidos — espera um minuto." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 
-  if (NVIDIA_KEYS.length === 0) {
+  if (!Deno.env.get('LOVABLE_API_KEY') || !Deno.env.get('UDC_NVIDIA_NIM_API_KEY')) {
     return new Response(JSON.stringify({ error: "no_key", detail: "NVIDIA_API_KEY não configurada nos secrets" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 
@@ -188,9 +180,8 @@ Deno.serve(async (req) => {
     const hasImage = inputs.some((s) => s.includes("data:"));
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const resp = await fetch(EMBED_URL, {
+        const resp = await nvidiaRequest('embeddings', {
           method: "POST",
-          headers: { "Authorization": `Bearer ${NVIDIA_KEYS[0]}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             input: inputs,
             model: EMBED_MODEL,
@@ -227,33 +218,35 @@ Deno.serve(async (req) => {
       ? [OMNI_MODEL]
       : [textPrimary, ...(textPrimary !== FALLBACK_MODEL ? [FALLBACK_MODEL] : [])];
 
-  let lastErr = "";
+  let lastErr = '';
   for (const model of models) {
-    for (const key of NVIDIA_KEYS) {
-      try {
-        const resp = await callNim(model, msgs, body, key);
-        if (resp.ok) {
-          if (stream) {
-            // SSE do NIM passa directo ao cliente
-            return new Response(resp.body, {
-              headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Nemotron-Model": model },
-            });
-          }
-          const data = await resp.json();
-          const msg = data?.choices?.[0]?.message ?? {};
-          return new Response(JSON.stringify({
-            text: msg.content ?? "",
-            reasoning: msg.reasoning_content ?? undefined,
-            model,
-            provider: "nemotron",
-          }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-        }
-        lastErr = `HTTP ${resp.status}: ${(await resp.text().catch(() => "")).slice(0, 200)}`;
-        if (!RETRYABLE.has(resp.status)) break; // erro definitivo deste modelo → tenta próximo modelo
-      } catch (e) {
-        lastErr = String(e).slice(0, 300);
-      }
+    let resp: Response;
+    try {
+      resp = await callNim(model, msgs, body);
+    } catch (error) {
+      lastErr = error instanceof Error ? error.message : 'NVIDIA request failed';
+      break;
     }
+
+    if (resp.ok) {
+      if (stream) {
+        return new Response(resp.body, {
+          headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Nemotron-Model": model },
+        });
+      }
+      const data = await resp.json();
+      const msg = data?.choices?.[0]?.message ?? {};
+      return new Response(JSON.stringify({
+        text: msg.content ?? "",
+        reasoning: msg.reasoning_content ?? undefined,
+        model,
+        provider: "nemotron",
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const details = (await resp.text().catch(() => '')).slice(0, 200);
+    lastErr = `NVIDIA ${resp.status}: ${details}`;
+    if (resp.status !== 404) break;
   }
-  return new Response(JSON.stringify({ error: "upstream_error", detail: lastErr || "todos os modelos falharam" }), { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ error: "upstream_error", detail: lastErr || "NVIDIA indisponível" }), { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 });

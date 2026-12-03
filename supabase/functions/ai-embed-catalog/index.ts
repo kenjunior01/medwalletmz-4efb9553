@@ -31,7 +31,8 @@
 // ║  (FNM/MISAU) e atualizar/remover o que for preciso (mode custom).      ║
 // ╚════════════════════════════════════════════════════════════════════════╝
 
-const NIM_EMBED_URL = "https://integrate.api.nvidia.com/v1/embeddings";
+import { nvidiaRequest } from '../_shared/nvidia.ts';
+
 const EMBED_MODEL = "nvidia/nemotron-3.5-embed-8b"; // 4096 dims (validado)
 const BATCH = 16;
 
@@ -79,10 +80,9 @@ function passageText(nome: string, descricao: string): string {
   return `${nome} — ${descricao} | medicamento essencial, bula, dose, Moçambique`.slice(0, 2000);
 }
 
-async function embedBatch(apiKey: string, inputs: string[]): Promise<number[][]> {
-  const r = await fetch(NIM_EMBED_URL, {
+async function embedBatch(inputs: string[]): Promise<number[][]> {
+  const r = await nvidiaRequest('embeddings', {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       input: inputs,
       model: EMBED_MODEL,
@@ -113,9 +113,8 @@ Deno.serve(async (req) => {
   if (!secret || req.headers.get("x-embed-secret") !== secret) {
     return json({ error: "unauthorized", dica: "Define EMBED_SYNC_SECRET e envia o header x-embed-secret" }, 401);
   }
-  const apiKey = Deno.env.get("NVIDIA_API_KEY");
-  if (!apiKey) {
-    return json({ error: "no_key", detail: "NVIDIA_API_KEY não configurada (supabase secrets set NVIDIA_API_KEY=...)" }, 503);
+  if (!Deno.env.get('LOVABLE_API_KEY') || !Deno.env.get('UDC_NVIDIA_NIM_API_KEY')) {
+    return json({ error: "nvidia_not_configured", detail: "A ligação NVIDIA não está disponível no servidor." }, 503);
   }
 
   const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
@@ -161,7 +160,7 @@ Deno.serve(async (req) => {
     let processed = 0;
     for (let start = 0; start < items.length; start += BATCH) {
       const chunk = items.slice(start, start + BATCH);
-      const vectors = await embedBatch(apiKey, chunk.map((i) => passageText(i.nome, i.descricao)));
+      const vectors = await embedBatch(chunk.map((i) => passageText(i.nome, i.descricao)));
 
       // Substituir versões antigas dos mesmos nomes (catálogo curado, poucas linhas)
       const nomes = chunk.map((i) => i.nome);

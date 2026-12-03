@@ -1,53 +1,37 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { nvidiaTranslate } from '../_shared/nvidia.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apiKey, content-type',
-}
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'POST obrigatório' }), { status: 405, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   }
 
   try {
-    const { text, target_lang, source_lang } = await req.json()
-    const API_KEY = Deno.env.get('GOOGLE_CLOUD_API_KEY')
-
-    if (!API_KEY) {
-      // Fallback for demo/development if key is missing
-      return new Response(JSON.stringify({
-        translatedText: `[AUTO-TRANSLATED to ${target_lang}] ${text}`,
-        status: 'mocked'
-      }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return new Response(JSON.stringify({ error: 'Pedido inválido' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+    const { text, target_lang, source_lang } = body as Record<string, unknown>;
+    if (typeof text !== 'string' || text.trim().length === 0 || text.length > 5000 || typeof target_lang !== 'string' || target_lang.length > 24) {
+      return new Response(JSON.stringify({ error: 'Texto ou idioma inválido' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    const url = `https://translation.googleapis.com/language/translate/v2?key=${API_KEY}`
-    const response = await fetch(url, {
-      method: 'POST',
-      body: JSON.stringify({
-        q: text,
-        target: target_lang,
-        source: source_lang,
-        format: 'text'
-      })
-    })
-
-    const data = await response.json()
-    return new Response(JSON.stringify({
-      translatedText: data.data.translations[0].translatedText,
-      status: 'success'
-    }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    const translatedText = await nvidiaTranslate(text, typeof source_lang === 'string' ? source_lang : 'auto', target_lang);
+    return new Response(JSON.stringify({ translatedText, status: 'success' }), {
       status: 200,
-    })
-
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+    });
+  } catch (error) {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Erro de tradução' }), {
+      status: 502,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
-})
+});

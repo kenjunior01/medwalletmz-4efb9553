@@ -1,36 +1,9 @@
 /**
- * Groq API Utility — MedWallet MZ
+ * Legacy Groq-compatible helpers, now backed by the server-side NVIDIA model.
  * ---------------------------------------------------------------
- * Groq é ultra-rápido (inferência em LPU) e tem free tier generoso.
- * Compatível com OpenAI SDK (endpoint /openai/v1/chat/completions).
- *
- * Modelos suportados (verificar sempre via /v1/models):
- *   - llama-3.3-70b-versatile  (mais capaz)
- *   - llama-3.1-8b-instant     (mais rápido)
- *   - mixtral-8x7b-32768       (contexto longo)
- *   - gemma2-9b-it             (leve)
- *
- * Estratégia resiliente:
- *  - API key via VITE_GROQ_API_KEY (https://console.groq.com/keys)
- *  - Fallback automático quando:
- *      a) chave ausente
- *      b) 403 Forbidden (região bloqueada pela Cloudflare do Groq)
- *      c) 429 quota excedida
- *      d) erro de rede
+ * The exported names remain for older screens; no Groq credential is used.
  */
-
-const API_KEY = import.meta.env.VITE_GROQ_API_KEY as string | undefined;
-
-const BASE_URL = "https://api.groq.com/openai/v1/chat/completions";
-
-// Modelos em ordem de preferência (2026: Llama 4 no topo, MoE mais capaz).
-// Modelo indisponível (404) → tenta o seguinte automaticamente.
-const CHAT_MODELS = [
-  "meta-llama/llama-4-maverick-17b-128e-instruct",
-  "meta-llama/llama-4-scout-17b-16e-instruct",
-  "llama-3.3-70b-versatile",
-  "llama-3.1-8b-instant",
-];
+import { isNemotronAvailable, nemotronChat } from '@/lib/nemotron';
 
 export interface GroqMessage {
   role: "system" | "user" | "assistant";
@@ -48,29 +21,7 @@ export interface GroqChatOptions {
 
 /** Verifica se a chave Groq está configurada. */
 export function isGroqConfigured(): boolean {
-  return Boolean(
-    API_KEY && !API_KEY.includes("your_") && API_KEY.startsWith("gsk_"),
-  );
-}
-
-/**
- * Detecta erros conhecidos do Groq:
- *  - 403 Forbidden: região bloqueada (Cloudflare do Groq)
- *  - 429 Too Many Requests: quota excedida
- *  - 401: chave inválida
- */
-function isKnownError(error: unknown): boolean {
-  if (error instanceof Error) {
-    const msg = error.message.toLowerCase();
-    return (
-      msg.includes("forbidden") ||
-      msg.includes("quota") ||
-      msg.includes("429") ||
-      msg.includes("403") ||
-      msg.includes("401")
-    );
-  }
-  return false;
+  return isNemotronAvailable();
 }
 
 /**
@@ -85,54 +36,24 @@ async function callGroq(
   },
 ): Promise<string> {
   if (!isGroqConfigured()) {
-    throw new Error("GROQ_NOT_CONFIGURED");
+    throw new Error("NVIDIA_AI_NOT_CONFIGURED");
   }
-
-  let lastError: unknown = null;
-
-  for (const model of CHAT_MODELS) {
-    try {
-      const body: Record<string, unknown> = {
-        model,
-        messages,
-        temperature: options.temperature,
-        max_tokens: options.maxOutputTokens,
-        top_p: 0.95,
-      };
-      if (options.jsonMode) {
-        body.response_format = { type: "json_object" };
-      }
-
-      const response = await fetch(BASE_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${API_KEY}`,
-        },
-        body: JSON.stringify(body),
-      });
-
-      if (!response.ok) {
-        const errorPayload = await response.json().catch(() => ({}));
-        const errMsg =
-          (errorPayload as { error?: { message?: string } }).error?.message ??
-          response.statusText;
-        throw new Error(`Groq API ${response.status}: ${errMsg}`);
-      }
-
-      const data = await response.json();
-      const text = data?.choices?.[0]?.message?.content;
-      if (text && typeof text === "string") return text.trim();
-      throw new Error("Resposta vazia do Groq");
-    } catch (error) {
-      lastError = error;
-      // Se for 403/429/401, não adianta tentar outro modelo
-      if (isKnownError(error)) break;
-      continue;
-    }
-  }
-
-  throw lastError ?? new Error("GROQ_UNKNOWN_ERROR");
+  const systemPrompt = [
+    messages.find((message) => message.role === 'system')?.content,
+    options.jsonMode ? 'Devolve apenas um objeto JSON válido, sem markdown.' : '',
+  ].filter(Boolean).join('\n\n');
+  const conversation = messages.filter((message) => message.role !== 'system');
+  const last = conversation.at(-1);
+  if (!last || last.role !== 'user') throw new Error('A mensagem final deve ser do utilizador');
+  const result = await nemotronChat({
+    mode: 'raw',
+    systemPrompt,
+    history: conversation.slice(0, -1),
+    userMessage: last.content,
+    temperature: options.temperature,
+    max_tokens: options.maxOutputTokens,
+  });
+  return result.text.trim();
 }
 
 /**
@@ -196,21 +117,6 @@ export async function groqStructured<T>(
  * Mantém o app utilizável.
  */
 export function simulateGroqResponse(prompt: string): string {
-  // Reaproveita a mesma simulação do Gemini para consistência
-  // (importado dinamicamente para evitar ciclo)
-  // Implementação local para manter independência:
-  const lower = prompt.toLowerCase();
-  if (lower.includes("malária") || lower.includes("malaria")) {
-    return "Triagem de malária: se TDR positivo em paciente não-grávida, iniciar ACT oral. Se grávida, REFER à unidade sanitária para quinino IV. Sinais de malária grave: prostração, convulsões, dificuldade respiratória — REFER urgente.";
-  }
-  if (lower.includes("tb") || lower.includes("tuberculose")) {
-    return "TB-DOT: confirmar adesão diária (observar ingestão). Efeitos adversos comuns: náuseas, urina alaranjada (rifampicina). Sinal de alerta: icterícia ou vómitos persistentes — suspender e REFER ao médico.";
-  }
-  if (lower.includes("arv") || lower.includes("hiv")) {
-    return "Adesão ARV: tomar à mesma hora todos os dias, não falhar doses. Efeitos comuns: náuseas iniciais, sonhos vívidos (efavirenz). Se rash cutâneo difuso, SUSPENDER e ir à unidade sanitária imediatamente.";
-  }
-  if (lower.includes("gravidez") || lower.includes("pré-natal") || lower.includes("prenatal")) {
-    return "Pré-natal: pelo menos 4 consultas (OMS). Sinais de perigo obstétrico: sangramento, cefaleia intensa, visão turva, convulsões, febre alta → REFER urgente à maternidade.";
-  }
-  return "Assistente IA indisponível (região/quota). Caso clínico: avaliar sinais vitais, história e exame físico. Se gravidade, REFER à unidade sanitária mais próxima. Para emergência, ligar 117.";
+  void prompt;
+  return 'A inteligência artificial está temporariamente indisponível. Esta resposta não substitui avaliação profissional; se houver sinais graves, procure imediatamente um serviço de urgência.';
 }
