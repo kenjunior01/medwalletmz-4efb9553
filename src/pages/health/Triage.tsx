@@ -27,10 +27,14 @@ interface TriageResult {
   severity: string;
   recommendation: string;
   suggested_specialty: string;
+  summary?: string;
   red_flags?: string[];
   self_care?: string[];
   possible_causes?: { name: string; likelihood?: string }[];
   when_to_seek_help?: string;
+  follow_up_questions?: string[];
+  information_gaps?: string[];
+  data_quality?: 'insuficiente' | 'parcial' | 'adequada';
   _provider?: string;
   _note?: string;
 }
@@ -50,6 +54,9 @@ export default function Triage() {
   const [symptoms, setSymptoms] = useState('');
   const [age, setAge] = useState('');
   const [duration, setDuration] = useState('');
+  const [temperatureC, setTemperatureC] = useState('');
+  const [painLevel, setPainLevel] = useState('');
+  const [additionalContext, setAdditionalContext] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<TriageResult | null>(null);
   const [nearbyDoctors, setNearbyDoctors] = useState<any[]>([]);
@@ -174,29 +181,50 @@ export default function Triage() {
 
   const run = async () => {
     if (!symptoms.trim()) return toast.error(t('doctor_register.required_fields_error'));
+    const ageValue = age.trim() ? Number(age) : null;
+    const temperatureValue = temperatureC.trim() ? Number(temperatureC) : null;
+    const painValue = painLevel.trim() ? Number(painLevel) : null;
+    if (ageValue !== null && (!Number.isInteger(ageValue) || ageValue < 0 || ageValue > 120)) {
+      return toast.error('Confirma a idade entre 0 e 120 anos.');
+    }
+    if (temperatureValue !== null && (!Number.isFinite(temperatureValue) || temperatureValue < 30 || temperatureValue > 45)) {
+      return toast.error('Confirma a temperatura entre 30 e 45 °C.');
+    }
+    if (painValue !== null && (!Number.isInteger(painValue) || painValue < 0 || painValue > 10)) {
+      return toast.error('Indica a intensidade da dor entre 0 e 10.');
+    }
+    const fallbackSymptoms = [
+      symptoms,
+      additionalContext,
+      temperatureValue !== null ? `${temperatureValue >= 40 ? 'febre alta' : 'temperatura'} ${temperatureValue} °C` : '',
+      painValue !== null && painValue >= 9 ? 'dor intensa' : '',
+    ].filter(Boolean).join('\n');
     setLoading(true);
     setResult(null);
     try {
-      // CAMADA 0: IA via função cloud (primária), com timeout para nunca travar a UI.
-      const invokeTriage = supabase.functions.invoke('ai-triage', {
-        body: { symptoms, age: age ? Number(age) : null, duration, country: countryCode },
+      const { data, error } = await supabase.functions.invoke('ai-triage', {
+        body: {
+          symptoms,
+          age: ageValue,
+          duration,
+          temperatureC: temperatureValue,
+          painLevel: painValue,
+          additionalContext: additionalContext.trim(),
+          country: countryCode,
+        },
       });
-      const timeout = new Promise<never>((_, reject) => {
-        window.setTimeout(() => reject(new Error('A triagem cloud demorou demasiado.')), 25000);
-      });
-      const { data, error } = await Promise.race([invokeTriage, timeout]);
 
       let triageData: TriageResult | null = null;
 
       if (error || !data || data.error) {
-        // CAMADA FALLBACK: Gemini browser + regras locais (em src/lib/triageFallback.ts)
+        // Fallback local quando o serviço de triagem não responde.
         logger.warn('Edge Function ai-triage falhou, usando fallback local:', error || data?.error);
         toast.info("Assistente IA indisponível — a usar modo local seguro", {
           icon: <Sparkles className="h-4 w-4" />,
         });
         triageData = (await triageLocalFallback(
-          symptoms,
-          age ? Number(age) : null,
+          fallbackSymptoms,
+          ageValue,
           duration || null,
           countryCode,
         )) as TriageResult;
@@ -211,7 +239,7 @@ export default function Triage() {
         await (supabase as any).from('triage_logs').insert({
           patient_id: user.id,
           symptoms,
-          age: age ? Number(age) : null,
+          age: ageValue,
           duration: duration || null,
           severity: triageData.severity,
           recommendation: triageData.recommendation,
@@ -224,8 +252,8 @@ export default function Triage() {
       try {
         logger.warn('Triage crash, último recurso fallback local:', { error: e });
         const localResult = await triageLocalFallback(
-          symptoms,
-          age ? Number(age) : null,
+          fallbackSymptoms,
+          ageValue,
           duration || null,
           countryCode,
         );
@@ -259,7 +287,7 @@ export default function Triage() {
           <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Triagem Inteligente (VUI)</p>
         </div>
         <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[10px] font-black uppercase">
-          AI-Powered
+          NVIDIA IA
         </Badge>
       </header>
 
@@ -349,6 +377,33 @@ export default function Triage() {
             </div>
           </div>
 
+          <details className="space-y-3 border-t pt-4">
+            <summary className="cursor-pointer text-xs font-bold text-muted-foreground">Dados complementares (opcional)</summary>
+            <div className="space-y-3 pt-2">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Temperatura (°C)</Label>
+                  <Input type="number" min="30" max="45" step="0.1" inputMode="decimal" value={temperatureC} onChange={(e) => setTemperatureC(e.target.value)} placeholder="38.5" className="h-12 rounded-xl border-2" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Dor (0–10)</Label>
+                  <Input type="number" min="0" max="10" step="1" inputMode="numeric" value={painLevel} onChange={(e) => setPainLevel(e.target.value)} placeholder="0 a 10" className="h-12 rounded-xl border-2" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Outros dados importantes</Label>
+                <Textarea
+                  rows={3}
+                  maxLength={1200}
+                  value={additionalContext}
+                  onChange={(e) => setAdditionalContext(e.target.value)}
+                  placeholder="Doenças conhecidas, alergias, medicamentos em uso ou gravidez…"
+                  className="resize-none rounded-xl border-2 text-sm"
+                />
+              </div>
+            </div>
+          </details>
+
           <Button
             className="w-full h-14 rounded-2xl font-black text-lg shadow-premium group"
             onClick={run}
@@ -387,6 +442,10 @@ export default function Triage() {
                 </div>
 
                 <div className="space-y-3">
+                  {result.summary && (
+                    <p className="text-sm leading-relaxed text-foreground/90">{result.summary}</p>
+                  )}
+
                   <div className="flex justify-between items-start gap-4">
                     <p className="text-sm font-medium leading-relaxed italic text-foreground/90">
                       "{result.recommendation}"
@@ -407,6 +466,17 @@ export default function Triage() {
                             <span className="h-1.5 w-1.5 rounded-full bg-destructive mt-1.5 shrink-0" />
                             {r}
                           </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {result.follow_up_questions && result.follow_up_questions.length > 0 && (
+                    <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                      <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-primary">Perguntas que ajudam a esclarecer</p>
+                      <ul className="space-y-1.5">
+                        {result.follow_up_questions.map((question, index) => (
+                          <li key={index} className="text-xs text-foreground/80">{question}</li>
                         ))}
                       </ul>
                     </div>
@@ -470,15 +540,11 @@ export default function Triage() {
                   <div className="text-[10px] text-muted-foreground/70 flex items-center gap-1.5 pt-1">
                     <Sparkles className="h-3 w-3" />
                     <span>
-                      Fonte: {(result as TriageResult)._provider === 'gemini-browser'
-                        ? 'Gemini AI (browser)'
-                        : (result as TriageResult)._provider === 'groq-browser'
-                          ? 'Groq AI (browser)'
-                          : (result as TriageResult)._provider === 'openrouter-browser'
-                            ? 'OpenRouter (Llama 3.3 70B)'
-                            : (result as TriageResult)._provider === 'local_rules'
-                              ? 'Regras clínicas locais'
-                              : (result as TriageResult)._provider}
+                      Fonte: {(result as TriageResult)._provider === 'nvidia_nim'
+                        ? 'NVIDIA IA'
+                        : (result as TriageResult)._provider === 'local_rules'
+                          ? 'Regras clínicas locais'
+                          : (result as TriageResult)._provider}
                     </span>
                     {(result as TriageResult)._note && (
                       <span className="italic">— {(result as TriageResult)._note}</span>

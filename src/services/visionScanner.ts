@@ -1,12 +1,11 @@
 /**
  * Vision Scanner Service
- * Uses Gemini Vision to extract data from prescription/lab result photos.
+ * Uses NVIDIA vision models to extract data from prescription/lab result photos.
  */
 
 import { supabase as typedSupabase } from '@/integrations/supabase/client';
 // Cast para acesso a tabelas ainda não presentes nos tipos gerados
 const supabase = typedSupabase as any;
-import { geminiAnalyzeImage, geminiStructured, isGeminiConfigured } from '@/lib/gemini';
 import { nemotronChat, nemotronEmbed, isNemotronAvailable } from '@/lib/nemotron';
 
 import { logger } from '@/lib/logger';
@@ -127,8 +126,7 @@ Responde em JSON:
 // ─── F49.2 · Visão NVIDIA Nemotron VL (motor principal) ───────────────────
 
 /**
- * Extracção JSON via Nemotron VL (120B) com fallback silencioso.
- * Devolve null em qualquer falha → o chamador cai para Gemini sem quebrar.
+ * Extração JSON via NVIDIA VL. Em falha não repete uma inferência incerta.
  */
 async function nemotronVisionScan<T>(
   prompt: string, file: File, validate: (o: Record<string, unknown>) => boolean
@@ -149,7 +147,7 @@ async function nemotronVisionScan<T>(
     if (!parsed || typeof parsed !== 'object' || !validate(parsed)) return null;
     return parsed as T;
   } catch (err) {
-    logger.warn('Nemotron VL indisponível — cai para Gemini:', { error: err });
+    logger.warn('NVIDIA visual model indisponível:', { error: err });
     return null;
   }
 }
@@ -161,43 +159,14 @@ export async function scanPrescription(file: File): Promise<{
   date?: string;
   next_appointment?: string;
 }> {
-  // F49.2: Nemotron VL primeiro; Gemini só se o gateway falhar
+  // NVIDIA VL is the only inference provider for this scan.
   const nv = await nemotronVisionScan<{
     medications: DetectedMedication[];
     doctor_name?: string; facility?: string; date?: string; next_appointment?: string;
   }>(PRESCRIPTION_PROMPT, file, (o) => Array.isArray((o as any).medications));
   if (nv) return nv;
 
-  if (!isGeminiConfigured()) {
-    return { medications: [], doctor_name: undefined, facility: undefined, date: undefined, next_appointment: undefined };
-  }
-  try {
-    return await geminiStructured(
-      PRESCRIPTION_PROMPT,
-      {
-        fallback: { medications: [] },
-        models: ['gemini-2.0-flash', 'gemini-2.0-flash-lite'],
-        body: {
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: PRESCRIPTION_PROMPT },
-              {
-                inlineData: {
-                  mimeType: file.type || 'image/jpeg',
-                  data: await fileToBase64(file),
-                },
-              },
-            ],
-          }],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 1500, responseMimeType: 'application/json' },
-        },
-      }
-    );
-  } catch (err) {
-    logger.error('scanPrescription error:', { error: err });
-    return { medications: [] };
-  }
+  return { medications: [] };
 }
 
 export async function scanLabResult(file: File): Promise<{
@@ -211,31 +180,7 @@ export async function scanLabResult(file: File): Promise<{
   }>(LAB_RESULT_PROMPT, file, (o) => Array.isArray((o as any).results));
   if (nv) return nv;
 
-  if (!isGeminiConfigured()) {
-    return { results: [] };
-  }
-  try {
-    return await geminiStructured(
-      LAB_RESULT_PROMPT,
-      {
-        fallback: { results: [] },
-        models: ['gemini-2.0-flash', 'gemini-2.0-flash-lite'],
-        body: {
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: LAB_RESULT_PROMPT },
-              { inlineData: { mimeType: file.type || 'image/jpeg', data: await fileToBase64(file) } },
-            ],
-          }],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 1500, responseMimeType: 'application/json' },
-        },
-      }
-    );
-  } catch (err) {
-    logger.error('scanLabResult error:', { error: err });
-    return { results: [] };
-  }
+  return { results: [] };
 }
 
 export async function scanMedicineLabel(file: File): Promise<{
@@ -253,31 +198,7 @@ export async function scanMedicineLabel(file: File): Promise<{
   }>(MEDICINE_LABEL_PROMPT, file, (o) => typeof (o as any).name === 'string');
   if (nv) return nv;
 
-  if (!isGeminiConfigured()) {
-    return {};
-  }
-  try {
-    return await geminiStructured(
-      MEDICINE_LABEL_PROMPT,
-      {
-        fallback: {},
-        models: ['gemini-2.0-flash', 'gemini-2.0-flash-lite'],
-        body: {
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: MEDICINE_LABEL_PROMPT },
-              { inlineData: { mimeType: file.type || 'image/jpeg', data: await fileToBase64(file) } },
-            ],
-          }],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 800, responseMimeType: 'application/json' },
-        },
-      }
-    );
-  } catch (err) {
-    logger.error('scanMedicineLabel error:', { error: err });
-    return {};
-  }
+  return {};
 }
 
 // ─── Save & fetch ──────────────────────────────────────────────────────────
@@ -285,7 +206,7 @@ export async function scanMedicineLabel(file: File): Promise<{
 export async function saveScan(userId: string, scan: Omit<VisionScan, 'id' | 'user_id' | 'created_at'>): Promise<VisionScan> {
   const { data, error } = await supabase
     .from('vision_scans')
-    .insert({ user_id: userId, ...scan, model_used: 'gemini-2.0-flash' })
+    .insert({ user_id: userId, ...scan, model_used: 'nvidia/nemotron-3.5-super-vl-120b-a12b' })
     .select()
     .single();
   if (error) throw new Error(error.message);

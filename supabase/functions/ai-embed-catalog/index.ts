@@ -16,7 +16,7 @@
 // ║  authenticated por design (catálogo é conteúdo APROVADO).              ║
 // ║                                                                        ║
 // ║  PRÉ-REQUISITOS: 1) correr database/AI_ASSISTANT_SETUP.sql             ║
-// ║                  2) secrets: NVIDIA_API_KEY + EMBED_SYNC_SECRET        ║
+// ║                  2) connector NVIDIA + EMBED_SYNC_SECRET              ║
 // ║                                                                        ║
 // ║  Exemplo (supabase secrets set EMBED_SYNC_SECRET=um-segredo-longo):    ║
 // ║  curl -X POST https://<project>.supabase.co/functions/v1/\             ║

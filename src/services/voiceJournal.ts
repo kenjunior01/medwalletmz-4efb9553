@@ -5,8 +5,8 @@
  * Strategy:
  *  1. Record audio via MediaRecorder (browser-native, no SDK)
  *  2. Upload to Supabase storage (voice-journals bucket)
- *  3. Send audio to Gemini (supports audio input via inlineData)
- *     - Gemini transcribes + detects mood + symptoms + keywords + insight
+ *  3. Send audio to the NVIDIA model through the server connector
+ *     - It transcribes and detects mood, symptoms, keywords, and insight
  *  4. Fallback: Web Speech API for real-time browser transcription
  *  5. Save transcript + AI analysis to voice_journals table
  *
@@ -16,14 +16,9 @@
 import { supabase as typedSupabase } from '@/integrations/supabase/client';
 // Cast para acesso a tabelas ainda não presentes nos tipos gerados
 const supabase = typedSupabase as any;
-import { isGeminiConfigured } from '@/lib/gemini';
 import { nemotronChat, isNemotronAvailable } from '@/lib/nemotron';
 
 import { logger } from '@/lib/logger';
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
-const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
-const AUDIO_MODELS = ['gemini-2.0-flash', 'gemini-1.5-flash'];
-
 export type ProcessingStatus = 'pending' | 'transcribing' | 'analyzing' | 'completed' | 'failed';
 
 export type DetectedMood = 'happy' | 'calm' | 'sad' | 'anxious' | 'angry' | 'neutral' | 'tired';
@@ -217,14 +212,13 @@ export async function analyzeAudioWithNemotron(audioPath: string): Promise<Audio
       insight: String(parsed.insight ?? ''),
     };
   } catch (err) {
-    logger.warn('[voiceJournal] Nemotron omni indisponível — cai para Gemini:', { error: err });
+    logger.warn('[voiceJournal] NVIDIA audio analysis unavailable:', { error: err });
     return null;
   }
 }
 
 /**
- * F51 — Orquestração: converte o webm do MediaRecorder para WAV 16kHz mono
- * (o omni só aceita wav/mp3), faz upload e corre Nemotron → Gemini.
+ * Converts recorded audio to WAV and analyzes it through the NVIDIA connector.
  */
 export async function analyzeAudioSmart(
   blob: Blob,
@@ -243,9 +237,7 @@ export async function analyzeAudioSmart(
     const nv = await analyzeAudioWithNemotron(audioPath);
     if (nv) return { analysis: nv, audioPath };
   }
-  // 2. Gemini (fallback, formato original já suportado)
-  const gemini = await analyzeAudioWithGemini(blob);
-  return { analysis: gemini, audioPath };
+  return { analysis: null, audioPath };
 }
 
 /** webm/opus → WAV 16kHz mono 16-bit (via decodeAudioData + OfflineAudioContext). */
@@ -294,52 +286,6 @@ export async function convertBlobToWav16k(blob: Blob, maxSeconds = 90): Promise<
     view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
   }
   return new Blob([buffer], { type: 'audio/wav' });
-}
-
-/**
- * Send audio to Gemini for transcription + analysis (fallback F51 — o Nemotron omni é o primário).
- * Returns null if Gemini is not configured (caller should fall back to Web Speech API).
- */
-export async function analyzeAudioWithGemini(blob: Blob): Promise<AudioAnalysisResult | null> {
-  if (!isGeminiConfigured()) return null;
-
-  const base64 = await blobToBase64(blob);
-  const prompt = AUDIO_ANALYSIS_PROMPT;
-
-  const inlineData = {
-    mimeType: blob.type || 'audio/webm',
-    data: base64,
-  };
-
-  let lastError: unknown = null;
-  for (const model of AUDIO_MODELS) {
-    try {
-      const url = `${BASE_URL}/${model}:generateContent?key=${API_KEY}`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 1000, topP: 0.9 },
-        }),
-      });
-      if (!response.ok) {
-        const errBody = await response.json().catch(() => ({}));
-        throw new Error(`Gemini ${response.status}: ${(errBody as any)?.error?.message ?? response.statusText}`);
-      }
-      const data = await response.json();
-      const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? '').join('') ?? '';
-      const jsonMatch = text.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) throw new Error('Resposta sem JSON');
-      const parsed = JSON.parse(jsonMatch[0]) as AudioAnalysisResult;
-      return parsed;
-    } catch (e) {
-      lastError = e;
-      continue;
-    }
-  }
-  logger.warn('[voiceJournal] Gemini audio analysis failed:', lastError);
-  return null;
 }
 
 /* ---------- Web Speech API fallback (browser-native) ---------- */
@@ -422,7 +368,8 @@ export async function deleteVoiceJournal(id: string): Promise<void> {
 }
 
 export async function getPublicAudioUrl(audioPath: string): Promise<string | null> {
-  const { data } = supabase.storage.from('voice-journals').createSignedUrl(audioPath, 3600);
+  const { data, error } = await supabase.storage.from('voice-journals').createSignedUrl(audioPath, 3600);
+  if (error) return null;
   return data?.signedUrl ?? null;
 }
 
@@ -445,18 +392,3 @@ export function formatDuration(seconds: number): string {
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 }
 
-/* ---------- util ---------- */
-
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const result = reader.result as string;
-      // strip data URL prefix
-      const base64 = result.split(',')[1];
-      resolve(base64);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-}

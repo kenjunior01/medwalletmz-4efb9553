@@ -157,7 +157,7 @@ Deno.serve(async (req) => {
   }
 
   if (!Deno.env.get('LOVABLE_API_KEY') || !Deno.env.get('UDC_NVIDIA_NIM_API_KEY')) {
-    return new Response(JSON.stringify({ error: "no_key", detail: "NVIDIA_API_KEY não configurada nos secrets" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ error: "nvidia_not_configured", detail: "A ligação NVIDIA não está disponível no servidor." }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 
   let body: Parameters<typeof buildMessages>[0] & {

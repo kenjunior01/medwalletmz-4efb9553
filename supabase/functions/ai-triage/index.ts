@@ -46,7 +46,7 @@ interface TriageInput {
 }
 
 const EMERGENCY_KEYWORDS = [
-  'dificuldade respirar', 'nao respiro', 'sem ar', 'sufocar', 'afogar', 'falta de ar grave',
+  'dificuldade respirar', 'nao respiro', 'nao consigo respirar', 'sem ar', 'sufocar', 'afogar', 'falta de ar grave',
   'dor no peito forte', 'aperto no peito', 'opressao no peito', 'convulsao', 'convulsoes',
   'inconsciente', 'desmaio', 'desmaiou', 'perdeu os sentidos', 'hemorragia',
   'sangramento intenso', 'sangramento nao para', 'avc', 'fraqueza num lado', 'boca torta',
@@ -56,7 +56,7 @@ const EMERGENCY_KEYWORDS = [
 
 const HIGH_KEYWORDS = [
   'febre alta', 'febre 40', 'febre 41', 'calafrios intensos', 'vomitos persistentes',
-  'nao consigo comer', 'dor abdominal forte', 'dor na barriga forte', 'sangue na urina',
+  'nao consigo comer', 'dor abdominal forte', 'dor na barriga forte', 'dor intensa', 'sangue na urina',
   'sangue nas fezes', 'fezes pretas', 'ictericia', 'olhos amarelos', 'pele amarela',
   'dor lombar intensa', 'tosse com sangue', 'rigidez nuca', 'urina escassa', 'sem urina',
 ];
@@ -89,10 +89,18 @@ function detectSpecialty(text: string): string {
   return 'Clínica Geral';
 }
 
-function localTriage(symptoms: string, age: number | null, duration: string | null, config: CountryConfig): TriageResult {
+function localTriage(
+  symptoms: string,
+  age: number | null,
+  duration: string | null,
+  config: CountryConfig,
+  temperatureC: number | null = null,
+  painLevel: number | null = null,
+): TriageResult {
   const text = normalizeText(symptoms);
+  const pregnancyBleeding = /(gravida|gravidez|gestante)/.test(text) && /(sangramento|sangue|hemorragia)/.test(text);
 
-  if (EMERGENCY_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
+  if (pregnancyBleeding || EMERGENCY_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
     return {
       severity: 'emergência',
       recommendation: `Os sinais descritos podem exigir ajuda imediata. Ligue para ${config.emergency_phone} ou dirija-se agora ao serviço de urgência mais próximo. Não espere pela triagem online.`,
@@ -102,7 +110,7 @@ function localTriage(symptoms: string, age: number | null, duration: string | nu
     };
   }
 
-  if (HIGH_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
+  if ((temperatureC !== null && temperatureC >= 40) || (painLevel !== null && painLevel >= 9) || HIGH_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
     return {
       severity: 'alta',
       recommendation: `Procure avaliação médica presencial nas próximas horas em ${config.health_system}. Se houver piora ou surgir um sinal de emergência, vá imediatamente à urgência.`,
@@ -264,13 +272,18 @@ Deno.serve(async (req) => {
 
     const duration = typeof record.duration === 'string' ? record.duration.trim().slice(0, 160) || null : null;
     const additionalContext = typeof record.additionalContext === 'string' ? record.additionalContext.trim().slice(0, 1200) : '';
-    const country = typeof record.country === 'string' && record.country in COUNTRY_CONFIGS ? record.country : 'MZ';
+    const country = typeof record.country === 'string' && Object.hasOwn(COUNTRY_CONFIGS, record.country) ? record.country : 'MZ';
     const config = COUNTRY_CONFIGS[country];
     const input: TriageInput = { symptoms, age, duration, temperatureC, painLevel, additionalContext, country };
-    const emergencyText = [symptoms, additionalContext].filter(Boolean).join(' ');
+    const emergencyText = [
+      symptoms,
+      additionalContext,
+      temperatureC !== null && temperatureC >= 40 ? 'febre alta' : '',
+      painLevel !== null && painLevel >= 9 ? 'dor intensa' : '',
+    ].filter(Boolean).join(' ');
     logger.info('Triagem iniciada', { country, age, duration, symptomsLength: symptoms.length, hasAdditionalContext: Boolean(additionalContext) });
 
-    const localResult = localTriage(emergencyText, age, duration, config);
+    const localResult = localTriage(emergencyText, age, duration, config, temperatureC, painLevel);
     if (localResult.severity === 'emergência') {
       logger.warn('Sinal de emergência determinístico', { country });
       return jsonResponse({ ...localResult, _provider: 'local_rules', _request_id: requestId }, 200, jsonHeaders);
@@ -287,7 +300,7 @@ Deno.serve(async (req) => {
       logger.warn('NVIDIA indisponível; usando regras locais', { error: error instanceof Error ? error.message : 'erro desconhecido' });
     }
 
-    const result = localTriage(emergencyText || symptoms, age, duration, config);
+    const result = localTriage(emergencyText || symptoms, age, duration, config, temperatureC, painLevel);
     return jsonResponse({
       ...result,
       _provider: 'local_rules',

@@ -65,6 +65,7 @@ serve(async (req) => {
     if (typeof source_text !== 'string' || source_text.trim().length === 0 || source_text.length > 5000 || typeof record_id !== 'string' || record_id.length > 200 || !Array.isArray(target_locales) || target_locales.length < 1 || target_locales.length > 12 || !target_locales.every((locale) => typeof locale === 'string' && /^[a-zA-Z0-9_-]{2,24}$/.test(locale))) {
       throw new Error('Missing source_text or target_locales')
     }
+    const locales = target_locales as string[]
     if (typeof table_name !== 'string' || typeof column_name !== 'string' || !ALLOWED_FIELDS[table_name]?.includes(column_name)) {
       return new Response(JSON.stringify({ error: 'field_not_translatable' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -73,7 +74,7 @@ serve(async (req) => {
 
     const translations: Array<{ locale: string; translated_text: string }> = []
 
-    for (const locale of target_locales) {
+    for (const locale of locales) {
       const translated_text = await nvidiaTranslate(source_text, typeof source_lang === 'string' ? source_lang : 'pt', locale)
 
       const { error: upsertError } = await supabaseClient

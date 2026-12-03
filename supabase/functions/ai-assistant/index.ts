@@ -7,12 +7,7 @@
 //      incapaz de falar/mover, olhos revirados/corpo mole, parto urgente,
 //      auto-agressão)
 //   3. vision também passa pela detecção de urgência antes do modelo
-// A chave NVIDIA lê-se EXCLUSIVAMENTE do secret NVIDIA_API_KEY.
-// NÃO existe qualquer chave no código (segurança). Se o secret não estiver
-// definido, todas as ações devolvem um erro claro com instruções.
-// ⚠️ Se uma chave NVIDIA já foi exposta (chat, commit antigo), roda-a em
-//    build.nvidia.com e define a nova como secret:
-//    supabase secrets set NVIDIA_API_KEY=nvapi-...
+// NVIDIA credentials are accessed only by the server-side connector helper.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { nvidiaRequest } from '../_shared/nvidia.ts';
 

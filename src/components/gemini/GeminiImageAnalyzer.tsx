@@ -62,7 +62,7 @@ export function GeminiImageAnalyzer({
       setResult(
         fallback
           ? fallback(file.name)
-                  `[Indisponível] Não foi possível analisar a imagem agora. Tenta novamente mais tarde. Ficheiro: ${file.name}`,
+          : `[Indisponível] Não foi possível analisar a imagem agora. Tenta novamente mais tarde. Ficheiro: ${file.name}`,
       );
     } finally {
       setLoading(false);
@@ -133,7 +133,7 @@ export function GeminiImageAnalyzer({
               {usedFallback && (
                 <span className="flex items-center gap-1 text-amber-400 ml-2">
                   <AlertCircle className="h-3 w-3" />
-                  Simulado (quota/região)
+                  Sem análise
                 </span>
               )}
             </div>

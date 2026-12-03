@@ -1,29 +1,16 @@
 /**
- * Triage Local Fallback — mirror do Edge Function `ai-triage`
+ * Triage Local Fallback — mirror seguro do Edge Function `ai-triage`
  * -----------------------------------------------------------
- * Quando o Edge Function `ai-triage` falha (non-2xx), usamos este
- * módulo no client como fallback multicamada de IA:
+ * Quando a função de triagem falha, o cliente usa apenas regras locais:
  *
- *   1. Google Gemini direto (VITE_GEMINI_API_KEY no browser)
- *   2. Groq AI (Llama 3.3 70B — ultra-rápido, free tier)
- *   3. OpenRouter (gateway multi-modelo — Llama/Mistral/Gemma free)
- *   4. Motor local de regras clínicas (sempre funciona)
- *
- * NOTA sobre gateways de inferência:
- *   Construtores no-code não expõem
- *   API pública de inferência. Por isso, OpenRouter foi usado como 3ª
- *   camada de IA — cumpre o mesmo papel (provedor de inferência
- *   alternativo com free tier generoso e API compatível com OpenAI).
+ * This avoids a second provider call after an uncertain failure.
  *
  * Isto garante que a triagem continua a funcionar mesmo se:
  *   - O Edge Function não estiver deployed
  *   - O Edge Function estiver crashando
  *   - O Supabase estiver em manutenção
- *   - Gemini estiver em quota excedida
- *   - Groq estiver bloqueado por região
+ *   - the backend is paused or the NVIDIA provider is unavailable
  *
- * NOTA: As chaves VITE_*_API_KEY são seguras para uso client-side
- * (têm quotas por IP / por utilizador).
  */
 
 import { geminiChat } from "@/lib/gemini";
@@ -88,7 +75,7 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
 // =====================================================================
 
 const EMERGENCY_KEYWORDS = [
-  "dificuldade respirar", "nao respiro", "sem ar", "sufocar", "afogar",
+  "dificuldade respirar", "nao respiro", "nao consigo respirar", "sem ar", "sufocar", "afogar",
   "dor no peito forte", "aperto no peito", "opressao no peito",
   "convulsao", "convulsoes", "ataque",
   "inconsciente", "desmaio", "desmaiou", "perdeu os sentidos",
@@ -103,7 +90,7 @@ const EMERGENCY_KEYWORDS = [
 const HIGH_KEYWORDS = [
   "febre alta", "febre 40", "febre 41", "calafrios intensos",
   "vómitos persistentes", "nauseas e vómitos", "nao consigo comer",
-  "dor abdominal forte", "dor na barriga forte", "dor aguda",
+  "dor abdominal forte", "dor na barriga forte", "dor intensa", "dor aguda",
   "sangue na urina", "sangue nas fezes", "fezes pretas",
   "icterícia", "olhos amarelos", "pele amarela",
   "dor lombar intensa", "dor nas costas intensa",
@@ -158,6 +145,16 @@ export function localTriage(
   config: CountryConfig,
 ): TriageResult {
   const text = (symptoms || "").toLowerCase();
+  const pregnancyBleeding = /(gravida|grávida|gravidez|gestante)/.test(text) && /(sangramento|sangue|hemorragia)/.test(text);
+
+  if (pregnancyBleeding) {
+    return {
+      severity: "emergência",
+      recommendation: `Sangramento durante a gravidez pode exigir atendimento imediato. Ligue para ${config.emergency_phone} ou dirija-se agora a ${config.health_system}.`,
+      suggested_specialty: "Urgência / Obstetrícia",
+      red_flags: ["Procure atendimento imediatamente", `Contacte ${config.emergency_phone}`],
+    };
+  }
 
   for (const kw of EMERGENCY_KEYWORDS) {
     if (text.includes(kw)) {
@@ -240,7 +237,7 @@ export function localTriage(
 }
 
 // =====================================================================
-// CAMADA 1: GOOGLE GEMINI (chave do browser — VITE_GEMINI_API_KEY)
+// Compatibility helper routed through the shared NVIDIA client.
 // =====================================================================
 
 export async function triageWithGeminiLocal(
@@ -278,7 +275,7 @@ NUNCA dês diagnóstico definitivo. Em caso de "emergência" recomenda ligar par
       _provider: "gemini-browser",
     };
   } catch (e) {
-    logger.warn("Triage local Gemini falhou:", { error: e });
+    logger.warn("Triage NVIDIA falhou:", { error: e });
     return null;
   }
 }
@@ -324,7 +321,7 @@ NUNCA dês diagnóstico definitivo. Em caso de "emergência" recomenda ligar par
       _provider: "groq-browser",
     };
   } catch (e) {
-    logger.warn("Triage local Groq falhou:", { error: e });
+    logger.warn("Triage NVIDIA fallback falhou:", { error: e });
     return null;
   }
 }
@@ -377,7 +374,7 @@ NUNCA dês diagnóstico definitivo. Em caso de "emergência" recomenda ligar par
 
 // =====================================================================
 // HANDLER PRINCIPAL — chamado quando Edge Function falha
-// Cadeia: Gemini → Groq → OpenRouter → Regras locais
+// Regras locais only; avoid a second inference after an uncertain failure.
 // =====================================================================
 
 export async function triageLocalFallback(
@@ -388,29 +385,10 @@ export async function triageLocalFallback(
 ): Promise<TriageResult> {
   const config = COUNTRY_CONFIGS[countryCode] || COUNTRY_CONFIGS.MZ;
 
-  // Camada 1: Gemini browser
-  const geminiResult = await triageWithGeminiLocal(symptoms, age, duration, config);
-  if (geminiResult) return geminiResult;
-
-  // Camada 2: Groq browser (ultra-rápido, fallback de região/quota)
-  const groqResult = await triageWithGroqLocal(symptoms, age, duration, config);
-  if (groqResult) return groqResult;
-
-  // Camada 3: OpenRouter (gateway multi-modelo)
-  const openRouterResult = await triageWithOpenRouterLocal(
-    symptoms,
-    age,
-    duration,
-    config,
-  );
-  if (openRouterResult) return openRouterResult;
-
-  // Camada 4: Local rules (sempre funciona)
   const localResult = localTriage(symptoms, age, duration, config);
   return {
     ...localResult,
     _provider: "local_rules",
-    _note:
-      "Edge Function + IA cloud indisponíveis — triagem local aplicada (regras clínicas).",
+    _note: "A avaliação automática não ficou disponível; esta orientação usa regras locais e deve ser confirmada por um profissional.",
   };
 }

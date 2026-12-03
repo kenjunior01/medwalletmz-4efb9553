@@ -266,18 +266,13 @@ export async function sendMessage(
 
   // 2. Get history for context
   const history = await getConversationHistory(conversationId);
-  const geminiHistory = history.slice(-10).map(m => ({
-    role: m.role === 'assistant' ? 'model' : 'user',
-    text: m.content,
-  }));
-
   // 3. Build prompt with crisis-aware system prompt
   const systemPrompt = SYSTEM_PROMPTS[language] || SYSTEM_PROMPTS.pt;
   const finalSystemPrompt = crisisCheck.is_crisis
     ? `${systemPrompt}\n\nIMPORTANTE: O utilizador pode estar em crise emocional. Sê especialmente calmo, validante, e oferece imediatamente recursos de apoio. NUNCA ignores um pedido de ajuda.`
     : systemPrompt;
 
-  // 4. Call AI — Nemotron (NVIDIA NIM) é o motor principal; Gemini é fallback
+  // 4. Call AI through the shared NVIDIA connector
   let meddyReply: string;
   const suggestedActions: Array<{ type: string; label: string; url?: string }> = [];
 
@@ -296,26 +291,14 @@ export async function sendMessage(
       });
       if (res.text) meddyReply = res.text;
     } catch (err) {
-      logger.warn('Meddy Nemotron indisponível — tenta Gemini:', { error: err });
+      logger.warn('Meddy NVIDIA indisponível:', { error: err });
       meddyReply = '';
     }
   } else {
     meddyReply = '';
   }
 
-  if (!meddyReply && isGeminiConfigured()) {
-    try {
-      meddyReply = await geminiChat(userMessage, {
-        systemPrompt: finalSystemPrompt,
-        history: geminiHistory as any,
-        temperature: 0.8,
-        maxOutputTokens: 250,
-      });
-    } catch (err) {
-      logger.error('Meddy Gemini error:', { error: err });
-      meddyReply = getFallbackReply(language, crisisCheck.is_crisis);
-    }
-  } else if (!meddyReply) {
+  if (!meddyReply) {
     meddyReply = getFallbackReply(language, crisisCheck.is_crisis);
   }
 

@@ -21,7 +21,6 @@ import {
   GEMINI_SYSTEM_PROMPTS, type GeminiMessage,
 } from "@/lib/gemini";
 
-import { logger } from '@/lib/logger';
 type SystemPromptKey = keyof typeof GEMINI_SYSTEM_PROMPTS;
 
 export interface GeminiAssistantCardProps {

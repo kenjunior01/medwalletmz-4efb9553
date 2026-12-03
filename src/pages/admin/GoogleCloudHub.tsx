@@ -6,9 +6,9 @@
  *   - Google Maps Routes API (distância/tempo real com trânsito)
  *   - Google Maps Places API (search de farmácias/hospitais)
  *   - Google Maps Geocoding API (endereço → coords)
- *   - Google Cloud Vision API (OCR de receitas, RDTs, medicamentos)
- *   - Google Cloud Text-to-Speech (lembretes em voz pt-PT/pt-BR)
- *   - Google Cloud Translation API (multilingual)
+ *   - NVIDIA Vision API (OCR de receitas, RDTs, medicamentos)
+ *   - NVIDIA translation through the server connector
+ *   - Device speech playback (no cloud key)
  *   - Google Maps Air Quality API (qualidade do ar para APEs)
  *   - Google Routes API (otimização de rotas de entrega)
  *
@@ -26,8 +26,8 @@ import {
 import { loadGoogleMaps } from '@/lib/googleMapsLoader';
 import { fetchRouteDistance, haversineKm } from '@/lib/googleRoutes';
 import { detectText } from '@/lib/googleVision';
-import { speakText } from '@/lib/googleTTS';
 import { fetchEnvironmentalHealth } from '@/lib/googleEnvironmental';
+import { supabase } from '@/integrations/supabase/client';
 
 type ServiceStatus = 'unknown' | 'testing' | 'active' | 'simulated' | 'failed';
 
@@ -77,8 +77,8 @@ const GOOGLE_SERVICES = [
   },
   {
     id: 'vision',
-    name: 'Google Cloud Vision API',
-    description: 'OCR de receitas médicas, rótulos de medicamentos, fotos de RDT.',
+    name: 'NVIDIA Vision',
+    description: 'OCR de receitas médicas, rótulos de medicamentos e fotos de RDT.',
     icon: Eye,
     color: '#dc2626',
     usedIn: ['/manager/mz-verticals/tb-dot', '/health/records', '/manager/import'],
@@ -86,8 +86,8 @@ const GOOGLE_SERVICES = [
   },
   {
     id: 'tts',
-    name: 'Google Cloud Text-to-Speech',
-    description: 'Voz neural pt-PT/pt-BR para lembretes ARV, ANC, TB. Fallback p/ browser.',
+    name: 'Voz do dispositivo',
+    description: 'Leitura em voz alta com as vozes disponíveis no telemóvel ou computador.',
     icon: Volume2,
     color: '#ec4899',
     usedIn: ['/manager/mz-verticals/art', '/manager/mz-verticals/maternal'],
@@ -95,8 +95,8 @@ const GOOGLE_SERVICES = [
   },
   {
     id: 'translate',
-    name: 'Google Cloud Translation',
-    description: 'Tradução automática de conteúdo (via supabase function google-translate).',
+    name: 'NVIDIA Translation',
+    description: 'Tradução automática através do serviço NVIDIA ligado ao projeto.',
     icon: Languages,
     color: '#06b6d4',
     usedIn: ['/manager/curation', '/health/education'],
@@ -391,8 +391,8 @@ async function testVision(): Promise<ServiceResult> {
     const blob = await new Promise<Blob>((resolve) => canvas.toBlob(b => resolve(b!), 'image/png'));
     const file = new File([blob], 'test-ocr.png', { type: 'image/png' });
     const text = await detectText(file);
-    if (text.includes('Simulado')) {
-      return { status: 'simulated', message: 'Vision API em modo simulação (API Key não configurada ou falhou).' };
+    if (text.startsWith('Não foi possível')) {
+      return { status: 'failed', message: text };
     }
     return { status: 'active', message: `OCR detectou: "${text.substring(0, 50)}..."`, detail: 'Vision API funcional para leitura de receitas/RDTs.' };
   } catch (e: any) {
@@ -401,54 +401,25 @@ async function testVision(): Promise<ServiceResult> {
 }
 
 async function testTTS(): Promise<ServiceResult> {
-  try {
-    // Não reproduzir som automaticamente para não incomodar, apenas verificar
-    const apiKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
-    if (apiKey && !apiKey.includes('your_')) {
-      // Verificar que o endpoint responde
-      const res = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          input: { text: 'test' },
-          voice: { languageCode: 'pt-PT' },
-          audioConfig: { audioEncoding: 'MP3' },
-        }),
-      });
-      if (res.ok) {
-        return { status: 'active', message: 'TTS API respondeu. Pronto para gerar voz pt-PT/pt-BR.' };
-      }
-      return { status: 'simulated', message: `TTS API respondeu ${res.status}. Fallback p/ browser SpeechSynthesis activo.` };
-    }
-    return { status: 'simulated', message: 'TTS usando fallback do browser (SpeechSynthesis API). Funcional mas com qualidade inferior.' };
-  } catch (e: any) {
-    return { status: 'simulated', message: 'TTS usando fallback do browser. API Google indisponível.' };
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    return { status: 'active', message: 'Leitura em voz alta disponível neste dispositivo.' };
   }
+  return { status: 'failed', message: 'Este dispositivo não disponibiliza leitura em voz alta.' };
 }
 
 async function testTranslate(): Promise<ServiceResult> {
   try {
-    const apiKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
-    if (!apiKey) return { status: 'simulated', message: 'Translation API indisponível sem chave.' };
-    const url = `https://translation.googleapis.com/language/translate/v2?key=${apiKey}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        q: 'Saúde para todos',
-        source: 'pt',
-        target: 'en',
-      }),
+    const { data, error } = await supabase.functions.invoke('google-translate', {
+      body: { text: 'Saúde para todos', source_lang: 'pt', target_lang: 'en' },
     });
-    const json = await res.json();
-    if (json?.data?.translations?.[0]?.translatedText) {
+    if (!error && typeof data?.translatedText === 'string' && data.translatedText.length > 0) {
       return {
         status: 'active',
-        message: `Traduzido "Saúde para todos" → "${json.data.translations[0].translatedText}"`,
-        detail: 'Translation API funcional para i18n automático.',
+        message: `Traduzido "Saúde para todos" → "${data.translatedText}"`,
+        detail: 'Tradução NVIDIA funcional.',
       };
     }
-    return { status: 'failed', message: 'Translation API respondeu sem tradução.' };
+    return { status: 'failed', message: error?.message ?? 'O serviço de tradução não devolveu texto.' };
   } catch (e: any) {
     return { status: 'failed', message: e.message };
   }

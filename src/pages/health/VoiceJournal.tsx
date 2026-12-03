@@ -3,8 +3,8 @@
  *
  * Features:
  *  - Big record button with live waveform (analyser)
- *  - Real-time Web Speech transcript as fallback when Gemini audio unsupported
- *  - After stop: upload → Gemini analyzes (transcript + mood + symptoms + insight)
+ *  - Real-time device speech transcript as fallback when NVIDIA audio analysis is unavailable
+ *  - After stop: upload → NVIDIA analyzes (transcript + mood + symptoms + insight)
  *  - Timeline of past entries (audio player + transcript + mood badge + AI insight)
  *  - Filter by mood
  *  - Skeleton/empty/error states
@@ -20,6 +20,7 @@ import {
 } from '@/components/icons/lucide-compat';
 import { useCountry } from '@/contexts/CountryContext';
 import { logger } from '@/lib/logger';
+import { isNemotronAvailable } from '@/lib/nemotron';
 import {
   VoiceJournalEntry, DetectedMood, ProcessingStatus,
   createRecordingController, RecordingController,
@@ -48,7 +49,7 @@ export default function VoiceJournal() {
   const rafRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const geminiConfigured = useMemo(() => Boolean(import.meta.env.VITE_GEMINI_API_KEY), []);
+  const nvidiaConfigured = useMemo(() => isNemotronAvailable(), []);
 
   const loadEntries = useCallback(async () => {
     if (!user?.id) return;
@@ -116,12 +117,12 @@ export default function VoiceJournal() {
     }
 
     try {
-      // 1+2. F51: converte → upload → Nemotron omni (primário) → Gemini (fallback)
+      // 1+2. Convert, upload and analyze through the NVIDIA model
       setStage('analyzing');
       const { analysis: nvAnalysis, audioPath } = await analyzeAudioSmart(blob, user.id);
       let analysis = nvAnalysis;
 
-      // If Gemini failed and we have a Web Speech transcript, save that
+      // If NVIDIA analysis is unavailable, preserve the browser transcript when present.
       if (!analysis && finalTranscript) {
         analysis = {
           transcript: finalTranscript,
@@ -290,7 +291,7 @@ export default function VoiceJournal() {
           onCancel={handleCancelRecording}
           waveCanvasRef={waveCanvasRef}
           lastSaved={lastSaved}
-          geminiConfigured={geminiConfigured}
+              nvidiaConfigured={nvidiaConfigured}
           t={t}
         />
 
@@ -335,12 +336,12 @@ export default function VoiceJournal() {
 
 /* ---------- Recorder card ---------- */
 
-function RecorderCard({ stage, duration, onStart, onStop, onCancel, waveCanvasRef, lastSaved, geminiConfigured, t }: {
+function RecorderCard({ stage, duration, onStart, onStop, onCancel, waveCanvasRef, lastSaved, nvidiaConfigured, t }: {
   stage: Stage; duration: number;
   onStart: () => void; onStop: () => void; onCancel: () => void;
   waveCanvasRef: React.RefObject<HTMLCanvasElement | null>;
   lastSaved: VoiceJournalEntry | null;
-  geminiConfigured: boolean; t: any;
+  nvidiaConfigured: boolean; t: any;
 }) {
   return (
     <motion.section
@@ -361,9 +362,9 @@ function RecorderCard({ stage, duration, onStart, onStop, onCancel, waveCanvasRe
             </button>
             <p className="mt-6 text-base font-semibold text-slate-900">{t('voiceJournal.tapToRecord') ?? 'Toca para falar'}</p>
             <p className="mt-1 text-sm text-slate-500 max-w-xs">{t('voiceJournal.hint') ?? 'Conta como te sentes hoje. O que correu bem? O que pesa?'}</p>
-            {!geminiConfigured && (
+            {!nvidiaConfigured && (
               <p className="mt-3 text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
-                {t('voiceJournal.geminiMissing') ?? 'IA limitada — configura VITE_GEMINI_API_KEY para análise completa'}
+                A análise automática pode ficar indisponível; a transcrição do dispositivo ainda pode ser guardada.
               </p>
             )}
           </motion.div>
