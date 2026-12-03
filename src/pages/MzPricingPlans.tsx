@@ -58,7 +58,7 @@ const B2B_PLANS: B2BPlan[] = [
       "Até 200 pacientes activos",
       "Agenda inteligente com lembretes WhatsApp",
       "Receitas digitais com QR code",
-      "Prontuário IA (Gemini + Groq)",
+      "Prontuário IA (NVIDIA NIM)",
       "Videochamadas ilimitadas",
       "Comissão 0% nos primeiros 3 meses",
     ],
@@ -225,7 +225,7 @@ const B2B_PLANS: B2BPlan[] = [
 ];
 
 const FREE_PATIENT_FEATURES = [
-  { icon: Sparkles, label: "Triagem IA ilimitada", desc: "Gemini + Groq + OpenRouter" },
+  { icon: Sparkles, label: "Triagem IA ilimitada", desc: "NVIDIA NIM + regras locais" },
   { icon: Stethoscope, label: "Consultas online", desc: "Marca com médicos disponíveis" },
   { icon: Pill, label: "Encomenda de medicamentos", desc: "Com entrega ao domicílio" },
   { icon: HeartPulse, label: "Registos de saúde", desc: "Prontuário digital pessoal" },

@@ -3,11 +3,11 @@
  * Moçambique: 451 mortes maternas/100k nascimentos. Tracking gravidez + ANC + SOS obstétrico.
  * Dados 100% locais (Supabase) — sem APIs externas (WhatsApp/INE/INEM)
  *
- * INTEGRAÇÕES ATIVAS (Google Cloud + WhatsApp + Gemini AI):
+ * INTEGRAÇÕES ATIVAS (NVIDIA AI + WhatsApp):
  * - Google Maps Routes API v2: fetchRouteDistance para maternidade mais próxima (fallback haversineKm)
  * - WhatsApp via wa.me (sem API Business): buildSosObstetric + buildAncReminder
- * - Google Cloud Text-to-Speech: speakText(text, 'pt-PT') para lembretes por voz
- * - Google Gemini 2.0 Flash: conselheira pré-natal + identificação de sinais de perigo em fotos
+ * - Leitura em voz alta no dispositivo: speakText(text, 'pt-PT') para lembretes por voz
+ * - NVIDIA NIM: conselheira pré-natal + identificação de sinais de perigo em fotos
  */
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -468,12 +468,12 @@ export default function MaternalHealthPage() {
         </Card>
       </div>
 
-      {/* IA — Google Gemini 2.0 Flash */}
+      {/* IA — NVIDIA NIM */}
       <div className="px-8 pb-12">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles className="h-5 w-5 text-fuchsia-400" />
-          <h2 className="text-lg font-semibold text-slate-100">Assistente IA — Gemini</h2>
-          <Badge className="bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30 ml-2">Google Gemini 2.0 Flash</Badge>
+          <h2 className="text-lg font-semibold text-slate-100">Assistente IA — NVIDIA</h2>
+          <Badge className="bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30 ml-2">NVIDIA NIM</Badge>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <GeminiAssistantCard

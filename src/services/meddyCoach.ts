@@ -1,13 +1,12 @@
 /**
  * Meddy AI Coach Service
- * Conversas diárias com o mascote Meddy via Google Gemini.
+ * Conversas diárias com o mascote Meddy via NVIDIA NIM.
  * Multilingue, detecta crises emocionais.
  */
 
 import { supabase as typedSupabase } from '@/integrations/supabase/client';
 // Cast para acesso a tabelas ainda não presentes nos tipos gerados
 const supabase = typedSupabase as any;
-import { geminiChat, geminiStructured, isGeminiConfigured } from '@/lib/gemini';
 import { nemotronChat, isNemotronAvailable } from '@/lib/nemotron';
 import { useCountry } from '@/contexts/CountryContext';
 
@@ -173,26 +172,39 @@ export async function detectCrisis(message: string): Promise<CrisisDetection> {
     };
   }
 
-  // Use Gemini for nuanced detection
-  if (!isGeminiConfigured()) {
+  // Use NVIDIA for nuanced detection after the immediate local keyword check.
+  if (!isNemotronAvailable()) {
     return { is_crisis: false, severity: 'none', categories: [], suggested_response: '' };
   }
 
   try {
-    return await geminiStructured<CrisisDetection>(
-      `Analisa esta mensagem do utilizador e detecta se há indícios de crise emocional (suicídio, auto-mutilação, abuso, depressão severa):\n\n"${message}"\n\nResponde em JSON.`,
-      {
-        fallback: { is_crisis: false, severity: 'none', categories: [], suggested_response: '' },
-        models: ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.0-flash'],
-        body: {
-          contents: [{
-            role: 'user',
-            parts: [{ text: `Analisa esta mensagem e detecta crise emocional. Responde JSON: {is_crisis: boolean, severity: "none"|"mild"|"moderate"|"severe", categories: string[], suggested_response: string}\n\nMensagem: "${message}"` }]
-          }],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 200, responseMimeType: 'application/json' },
-        },
-      }
-    );
+    const response = await nemotronChat({
+      mode: 'raw',
+      systemPrompt: 'Classifica apenas sinais de crise emocional. Distingue sofrimento comum de perigo iminente; não diagnostiques. Responde somente com JSON válido: {"is_crisis":boolean,"severity":"none"|"mild"|"moderate"|"severe","categories":string[],"suggested_response":string}.',
+      userMessage: `Analisa esta mensagem e devolve a classificação em JSON: ${JSON.stringify(message)}`,
+      language: 'pt',
+      temperature: 0.1,
+      max_tokens: 200,
+      reasoning_budget: 256,
+    });
+    const jsonMatch = response.text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return { is_crisis: false, severity: 'none', categories: [], suggested_response: '' };
+
+    const parsed = JSON.parse(jsonMatch[0]) as Partial<CrisisDetection>;
+    const validSeverities = ['none', 'mild', 'moderate', 'severe'] as const;
+    const severity = validSeverities.includes(parsed.severity as typeof validSeverities[number])
+      ? parsed.severity as CrisisDetection['severity']
+      : 'none';
+    return {
+      is_crisis: parsed.is_crisis === true,
+      severity,
+      categories: Array.isArray(parsed.categories)
+        ? parsed.categories.filter((category): category is string => typeof category === 'string').slice(0, 8)
+        : [],
+      suggested_response: typeof parsed.suggested_response === 'string'
+        ? parsed.suggested_response.slice(0, 500)
+        : '',
+    };
   } catch {
     return { is_crisis: false, severity: 'none', categories: [], suggested_response: '' };
   }
@@ -346,13 +358,19 @@ export async function endConversation(
   const history = await getConversationHistory(conversationId);
 
   let summary: string | null = null;
-  if (isGeminiConfigured() && history.length > 2) {
+  if (isNemotronAvailable() && history.length > 2) {
     try {
       const conversationText = history.map(m => `${m.role}: ${m.content}`).join('\n');
-      summary = await geminiChat(
-        `Resume esta conversa em 1-2 frases, destacando o que foi discutido e qualquer recomendação:\n\n${conversationText}`,
-        { temperature: 0.5, maxOutputTokens: 100 }
-      );
+      const response = await nemotronChat({
+        mode: 'raw',
+        systemPrompt: 'Resume a conversa de saúde em 1-2 frases, sem inventar factos nem alterar recomendações clínicas.',
+        userMessage: conversationText,
+        language: history[history.length - 1]?.detected_language || 'pt',
+        temperature: 0.5,
+        max_tokens: 100,
+        reasoning_budget: 256,
+      });
+      summary = response.text.trim().slice(0, 500) || null;
     } catch {
       summary = null;
     }

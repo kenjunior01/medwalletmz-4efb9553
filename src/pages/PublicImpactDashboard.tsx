@@ -72,7 +72,7 @@ export default function PublicImpactDashboard() {
       value: stats?.totalTriages ?? 0,
       icon: Stethoscope,
       color: 'from-purple-500 to-purple-600',
-      hint: 'Gemini + Groq + OpenRouter',
+      hint: 'NVIDIA NIM + regras locais',
     },
     {
       label: 'Referências hospitalares',
@@ -207,10 +207,9 @@ export default function PublicImpactDashboard() {
           <Card className="border-emerald-100">
             <CardContent className="p-4">
               <Sparkles className="h-6 w-6 text-purple-500 mb-2" />
-              <h3 className="text-sm font-semibold">IA Multi-Provider</h3>
+              <h3 className="text-sm font-semibold">IA NVIDIA + local</h3>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Gemini 2.0 + Groq + OpenRouter + regras clínicas locais. Se um falha, outro responde.
-                Disponibilidade 99,9%.
+                NVIDIA NIM + regras clínicas locais. Se a ligação falhar, as regras locais continuam a orientar com cautela.
               </p>
             </CardContent>
           </Card>

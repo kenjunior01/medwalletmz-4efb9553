@@ -3,10 +3,10 @@
  * Moçambique: 8M casos/ano. Workflow: APE faz RDT → resultado em MedWallet → Coartem dispensado → dashboard nacional.
  * Dados 100% locais (Supabase) — sem APIs externas (PNM/INS)
  *
- * INTEGRAÇÕES ATIVAS (Google Cloud + WhatsApp + Gemini AI):
+ * INTEGRAÇÕES ATIVAS (NVIDIA AI + WhatsApp):
  * - Google Maps Routes API v2: fetchRouteDistance para farmácia mais próxima (fallback haversineKm)
  * - WhatsApp via wa.me (sem API Business): buildMalariaResult para envio de resultado RDT
- * - Google Gemini 2.0 Flash: interpretação de TDR por foto + conselheiro de conduta clínica
+ * - NVIDIA NIM: interpretação de TDR por foto + conselheiro de conduta clínica
  */
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -435,12 +435,12 @@ export default function MalariaWorkflowPage() {
         </Card>
       </div>
 
-      {/* IA — Google Gemini 2.0 Flash */}
+      {/* IA — NVIDIA NIM */}
       <div className="px-8 pb-12">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles className="h-5 w-5 text-fuchsia-400" />
-          <h2 className="text-lg font-semibold text-slate-100">Assistente IA — Gemini</h2>
-          <Badge className="bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30 ml-2">Google Gemini 2.0 Flash</Badge>
+          <h2 className="text-lg font-semibold text-slate-100">Assistente IA — NVIDIA</h2>
+          <Badge className="bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30 ml-2">NVIDIA NIM</Badge>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <GeminiAssistantCard

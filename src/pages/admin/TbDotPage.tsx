@@ -4,10 +4,10 @@
  * First country in the world with DOT 100% digital.
  * Dados 100% locais (Supabase) — sem integrações de vídeo/GPS externas
  *
- * INTEGRAÇÕES ATIVAS (Google Cloud + WhatsApp + Gemini AI):
- * - Google Cloud Vision OCR: verificação de rótulo de medicação TB (detectText)
+ * INTEGRAÇÕES ATIVAS (NVIDIA AI + WhatsApp):
+ * - NVIDIA Vision OCR: verificação de rótulo de medicação TB (detectText)
  * - WhatsApp via wa.me (sem API Business): buildTbReminder para lembrete de toma observada
- * - Google Gemini 2.0 Flash: assistente de adesão + efeitos adversos + interpretação de sputum
+ * - NVIDIA NIM: assistente de adesão + efeitos adversos + interpretação de sputum
  */
 import { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -224,25 +224,25 @@ export default function TbDotPage() {
         )}
       </div>
 
-      {/* TOOLS — Google Cloud Vision + WhatsApp */}
+      {/* TOOLS — NVIDIA Vision + WhatsApp */}
       <div className="px-8 pb-12">
         <div className="flex items-center gap-2 mb-4">
           <ScanLine className="h-5 w-5 text-emerald-400" />
           <h2 className="text-lg font-semibold text-slate-100">Ferramentas TB DOT</h2>
-          <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 ml-2">Google Cloud Vision + WhatsApp</Badge>
+          <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 ml-2">NVIDIA Vision + WhatsApp</Badge>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Google Vision OCR */}
+          {/* NVIDIA Vision OCR */}
           <Card className="bg-slate-900/60 border-slate-700">
             <CardHeader>
               <CardTitle className="text-slate-100 flex items-center gap-2">
                 <ScanLine className="h-4 w-4 text-sky-400" />
-                Verificação de Rótulo — Google Cloud Vision OCR
+                Verificação de Rótulo — NVIDIA Vision OCR
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-xs text-slate-400">
-                Carrega uma foto do rótulo da medicação TB (RHZE/RH) para verificar via Google Cloud Vision TEXT_DETECTION.
+                Carrega uma foto do rótulo da medicação TB (RHZE/RH) para leitura visual automática.
                 Útil para evitar erros de dispensa e auditar conformidade do esquema terapêutico.
               </p>
               <input
@@ -329,12 +329,12 @@ export default function TbDotPage() {
         </Card>
       </div>
 
-      {/* IA — Google Gemini 2.0 Flash */}
+      {/* IA — NVIDIA NIM */}
       <div className="px-8 pb-12">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles className="h-5 w-5 text-fuchsia-400" />
-          <h2 className="text-lg font-semibold text-slate-100">Assistente IA — Gemini</h2>
-          <Badge className="bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30 ml-2">Google Gemini 2.0 Flash</Badge>
+          <h2 className="text-lg font-semibold text-slate-100">Assistente IA — NVIDIA</h2>
+          <Badge className="bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30 ml-2">NVIDIA NIM</Badge>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <GeminiAssistantCard

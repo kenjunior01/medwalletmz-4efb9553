@@ -64,7 +64,7 @@ export const MZ_B2C_PLANS: MzPlan[] = [
       '1 consulta Meddy grátis por mês',
       '10% desconto em farmácia',
       'Lembretes IA de medicação (ARV/TB/malária)',
-      'Triagem IA ilimitada (Gemini + Groq)',
+      'Triagem IA ilimitada (NVIDIA NIM)',
       'Carteira digital com cashback 1%',
       'Prontuário digital seguro',
     ],

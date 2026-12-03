@@ -291,7 +291,7 @@ export default function Triage() {
         </Badge>
       </header>
 
-      <section className="p-4 space-y-6 max-w-2xl mx-auto">
+      <section className="p-4 pb-28 space-y-6 max-w-2xl mx-auto">
         <Card className="p-4 bg-destructive/10 border-destructive/20 flex gap-3 items-start">
           <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
           <div className="space-y-1">
