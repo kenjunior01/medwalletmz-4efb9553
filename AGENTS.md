@@ -1,0 +1,1 @@
+- Keep AI provider calls on the server through `supabase/functions/_shared/nvidia.ts` and the linked NVIDIA connector, so credentials never reach browsers.

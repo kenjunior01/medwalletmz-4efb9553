@@ -1,11 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createLogger, getRequestId, requestIdHeaders } from '../_shared/log.ts';
-
-// =====================================================================
-// AI TRIAGE — PRIORIDADE MÁXIMA: IA GATEWAY
-// 1. AI Gateway (endpoint OpenAI-compatível via AI_GATEWAY_URL) — PRIMÁRIA
-// 2. Motor local de regras clínicas — fallback de emergência
-// =====================================================================
+import { nvidiaRequest } from '../_shared/nvidia.ts';
 
 interface CountryConfig {
   name: string;
@@ -22,407 +17,285 @@ const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
   IN: { name: 'Índia', emergency_phone: '102/108', dialect: 'English (India)', health_system: 'Government Hospital or local Clinic' },
 };
 
+type Severity = 'baixa' | 'moderada' | 'alta' | 'emergência';
+type DataQuality = 'insuficiente' | 'parcial' | 'adequada';
+
 interface TriageResult {
-  severity: 'baixa' | 'moderada' | 'alta' | 'emergência';
+  severity: Severity;
   recommendation: string;
   suggested_specialty: string;
+  summary?: string;
   red_flags?: string[];
   self_care?: string[];
   possible_causes?: { name: string; likelihood?: 'baixa' | 'média' | 'alta' }[];
   when_to_seek_help?: string;
+  follow_up_questions?: string[];
+  information_gaps?: string[];
+  data_quality?: DataQuality;
   _provider?: string;
 }
 
-// =====================================================================
-// CAMADA 3: MOTOR LOCAL DE TRIAGEM (sempre disponível)
-// =====================================================================
+interface TriageInput {
+  symptoms: string;
+  age: number | null;
+  duration: string | null;
+  temperatureC: number | null;
+  painLevel: number | null;
+  additionalContext: string;
+  country: string;
+}
+
 const EMERGENCY_KEYWORDS = [
-  'dificuldade respirar','nao respiro','sem ar','sufocar','afogar',
-  'dor no peito forte','aperto no peito','opressao no peito',
-  'convulsao','convulsoes','ataque',
-  'inconsciente','desmaio','desmaiou','perdeu os sentidos',
-  'hemorragia','sangramento intenso','sangramento nao para',
-  'queimadura grave','queimadura extensa',
-  'acidente','acidente de via','atropelamento',
-  'avc','fraqueza num lado','boca torta','fala arrastada',
-  'anafilaxia','choque anafilático','inchaço da garganta',
-  'suicidio','pensamentos suicidas','auto-mutilação',
+  'dificuldade respirar', 'nao respiro', 'sem ar', 'sufocar', 'afogar', 'falta de ar grave',
+  'dor no peito forte', 'aperto no peito', 'opressao no peito', 'convulsao', 'convulsoes',
+  'inconsciente', 'desmaio', 'desmaiou', 'perdeu os sentidos', 'hemorragia',
+  'sangramento intenso', 'sangramento nao para', 'avc', 'fraqueza num lado', 'boca torta',
+  'fala arrastada', 'anafilaxia', 'inchaco da garganta', 'suicidio', 'pensamentos suicidas',
+  'auto-mutilacao', 'vomito com sangue', 'sangue nas fezes', 'overdose', 'envenenamento',
 ];
 
 const HIGH_KEYWORDS = [
-  'febre alta','febre 40','febre 41','calafrios intensos',
-  'vómitos persistentes','nauseas e vómitos','nao consigo comer',
-  'dor abdominal forte','dor na barriga forte','dor aguda',
-  'sangue na urina','sangue nas fezes','fezes pretas',
-  'icterícia','olhos amarelos','pele amarela',
-  'dor lombar intensa','dor nas costas intensa',
-  'tosse com sangue','hemoptise',
-  'rigidez nuca','nuca rigida','fotofobia',
-  'urina escassa','sem urina','anuria',
+  'febre alta', 'febre 40', 'febre 41', 'calafrios intensos', 'vomitos persistentes',
+  'nao consigo comer', 'dor abdominal forte', 'dor na barriga forte', 'sangue na urina',
+  'sangue nas fezes', 'fezes pretas', 'ictericia', 'olhos amarelos', 'pele amarela',
+  'dor lombar intensa', 'tosse com sangue', 'rigidez nuca', 'urina escassa', 'sem urina',
 ];
 
 const MODERATE_KEYWORDS = [
-  'febre','temperatura alta','calafrios',
-  'dor de cabeça','cefaleia','enxaqueca',
-  'tosse','tosse seca','tosse com catarro',
-  'dor de garganta','amigdalite',
-  'dor abdominal','dor na barriga','dispepsia',
-  'diarreia','diarréia','fezes liquidas',
-  'vómito','nausea','náusea',
-  'dor articular','dor nas articulacoes','artrite',
-  'dor muscular','mialgia',
-  'tontura','vertigem',
-  'erupção cutânea','manchas na pele','comichão','coceira',
-  'olho vermelho','conjuntivite',
-  'infecção urinária','ardor ao urinar','disúria',
-  'sangramento','fluxo anormal',
+  'febre', 'temperatura alta', 'calafrios', 'dor de cabeca', 'cefaleia', 'enxaqueca',
+  'tosse', 'dor de garganta', 'amigdalite', 'dor abdominal', 'dor na barriga', 'diarreia',
+  'vomito', 'nausea', 'dor articular', 'dor muscular', 'tontura', 'vertigem', 'erupcao cutanea',
+  'manchas na pele', 'comichao', 'coceira', 'olho vermelho', 'conjuntivite', 'infeccao urinaria',
+  'ardor ao urinar', 'sangramento',
 ];
 
-const LOW_KEYWORDS = [
-  'cansaço','fadiga','sem energia',
-  'dor leve','incomodoo','pequena dor',
-  'espirro','nariz entupido','coriza',
-  'olho seco','boca seca',
-  'insónia','insônia','dormir mal',
-  'pergunta','conselho','dúvida',
-];
+function normalizeText(value: string): string {
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
 
 function detectSpecialty(text: string): string {
-  if (text.includes('peito') || text.includes('coração') || text.includes('coracao')) return 'Cardiologia';
-  if (text.includes('crianca') || text.includes('criança') || text.includes('bebe') || text.includes('bebé')) return 'Pediatria';
-  if (text.includes('mulher') || text.includes('gravida') || text.includes('grávida') || text.includes('menstrua')) return 'Ginecologia / Obstetrícia';
-  if (text.includes('pele') || text.includes('cutanea') || text.includes('mancha')) return 'Dermatologia';
-  if (text.includes('olho') || text.includes('visao') || text.includes('visão')) return 'Oftalmologia';
-  if (text.includes('ouvido') || text.includes('ouvir') || text.includes('surdez')) return 'Otorrinolaringologia';
-  if (text.includes('dente') || text.includes('gengiva')) return 'Odontologia';
-  if (text.includes('mente') || text.includes('depressao') || text.includes('ansiedade')) return 'Psiquiatria';
-  if (text.includes('osso') || text.includes('fractura') || text.includes('fratura') || text.includes('articulacao')) return 'Ortopedia';
-  if (text.includes('urina') || text.includes('rim') || text.includes('bexiga')) return 'Urologia / Nefrologia';
-  if (text.includes('estomago') || text.includes('estômago') || text.includes('intestino')) return 'Gastroenterologia';
+  const value = normalizeText(text);
+  if (value.includes('peito') || value.includes('coracao')) return 'Cardiologia';
+  if (value.includes('crianca') || value.includes('bebe') || value.includes('lactente')) return 'Pediatria';
+  if (value.includes('gravida') || value.includes('menstrua') || value.includes('gestacao')) return 'Ginecologia / Obstetrícia';
+  if (value.includes('pele') || value.includes('cutanea') || value.includes('mancha')) return 'Dermatologia';
+  if (value.includes('olho') || value.includes('visao')) return 'Oftalmologia';
+  if (value.includes('ouvido') || value.includes('surdez')) return 'Otorrinolaringologia';
+  if (value.includes('dente') || value.includes('gengiva')) return 'Odontologia';
+  if (value.includes('mente') || value.includes('depressao') || value.includes('ansiedade')) return 'Saúde Mental';
+  if (value.includes('osso') || value.includes('fratura') || value.includes('articulacao')) return 'Ortopedia';
+  if (value.includes('urina') || value.includes('rim') || value.includes('bexiga')) return 'Urologia / Nefrologia';
+  if (value.includes('estomago') || value.includes('intestino')) return 'Gastroenterologia';
   return 'Clínica Geral';
 }
 
 function localTriage(symptoms: string, age: number | null, duration: string | null, config: CountryConfig): TriageResult {
-  const text = (symptoms || '').toLowerCase();
+  const text = normalizeText(symptoms);
 
-  for (const kw of EMERGENCY_KEYWORDS) {
-    if (text.includes(kw)) {
-      return {
-        severity: 'emergência',
-        recommendation: `Sintomas sugerem uma emergência médica. Ligue imediatamente para ${config.emergency_phone} ou dirija-se ao serviço de urgência do hospital mais próximo. Não aguarde.`,
-        suggested_specialty: 'Urgência / Emergência',
-        red_flags: ['Procure atendimento médico IMEDIATO', `Contacte ${config.emergency_phone}`, 'Não conduza veículo se sentir tonturas ou fraqueza'],
-      };
-    }
-  }
-
-  for (const kw of HIGH_KEYWORDS) {
-    if (text.includes(kw)) {
-      return {
-        severity: 'alta',
-        recommendation: `Sintomas exigem avaliação médica rápida (nas próximas 2-6 horas). Dirija-se a ${config.health_system} ou contacte um serviço de urgência. Mantenha-se hidratado.`,
-        suggested_specialty: 'Clínica Geral / Medicina Interna',
-        red_flags: ['Monitore temperatura e hidratação', 'Procure atendimento se sintomas piorarem', 'Não use automedicação sem orientação'],
-      };
-    }
-  }
-
-  if (age !== null && age >= 0 && (age <= 5 || age >= 65)) {
+  if (EMERGENCY_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
     return {
-      severity: 'alta',
-      recommendation: `Por ser um grupo de risco (${age <= 5 ? 'criança' : 'idoso'}), recomendamos avaliação médica nas próximas horas em ${config.health_system}. Não subestime sintomas nestas idades.`,
-      suggested_specialty: age <= 14 ? 'Pediatria' : 'Clínica Geral',
-      red_flags: ['Grupo de risco etário', 'Procure avaliação presencial'],
+      severity: 'emergência',
+      recommendation: `Os sinais descritos podem exigir ajuda imediata. Ligue para ${config.emergency_phone} ou dirija-se agora ao serviço de urgência mais próximo. Não espere pela triagem online.`,
+      suggested_specialty: 'Urgência / Emergência',
+      red_flags: ['Procure atendimento médico imediato', `Contacte ${config.emergency_phone}`, 'Peça a alguém para acompanhar a pessoa'],
+      data_quality: 'parcial',
     };
   }
 
-  for (const kw of MODERATE_KEYWORDS) {
-    if (text.includes(kw)) {
-      const longDuration = duration && (
-        duration.toLowerCase().includes('semana') ||
-        duration.toLowerCase().includes('mes') ||
-        duration.toLowerCase().includes('mês') ||
-        duration.toLowerCase().includes('ano')
-      );
-      if (longDuration) {
-        return {
-          severity: 'alta',
-          recommendation: `Sintomas persistem há bastante tempo. Recomendamos consulta médica presencial em ${config.health_system} nas próximas 24-48h para avaliação completa.`,
-          suggested_specialty: detectSpecialty(text),
-          red_flags: ['Duração prolongada aumenta preocupação', 'Não adie consulta médica'],
-        };
-      }
-      return {
-        severity: 'moderada',
-        recommendation: `Sintomas sugerem necessidade de avaliação médica. Agende consulta em ${config.health_system} nas próximas 24-48 horas. Mantenha repouso e hidratação adequada.`,
-        suggested_specialty: detectSpecialty(text),
-      };
-    }
+  if (HIGH_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
+    return {
+      severity: 'alta',
+      recommendation: `Procure avaliação médica presencial nas próximas horas em ${config.health_system}. Se houver piora ou surgir um sinal de emergência, vá imediatamente à urgência.`,
+      suggested_specialty: 'Clínica Geral / Medicina Interna',
+      red_flags: ['Monitore a evolução dos sintomas', 'Procure atendimento urgente se piorarem'],
+      data_quality: 'parcial',
+    };
   }
 
-  for (const kw of LOW_KEYWORDS) {
-    if (text.includes(kw)) {
-      return {
-        severity: 'baixa',
-        recommendation: `Sintomas leves. Repouso, hidratação e observação. Se persistirem por mais de 3 dias ou piorarem, agende consulta em ${config.health_system}.`,
-        suggested_specialty: 'Clínica Geral',
-      };
-    }
+  if (age !== null && (age <= 5 || age >= 65)) {
+    return {
+      severity: 'alta',
+      recommendation: `Por se tratar de um grupo etário mais vulnerável, recomendamos avaliação presencial nas próximas horas em ${config.health_system}.`,
+      suggested_specialty: age <= 14 ? 'Pediatria' : 'Clínica Geral',
+      red_flags: ['Idade aumenta a necessidade de avaliação cuidadosa', 'Procure atendimento se os sintomas piorarem'],
+      data_quality: 'parcial',
+    };
+  }
+
+  const longDuration = duration !== null && /(semana|mes|ano)/i.test(normalizeText(duration));
+  if (MODERATE_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
+    return {
+      severity: longDuration ? 'alta' : 'moderada',
+      recommendation: longDuration
+        ? `Como os sintomas persistem, marque uma avaliação presencial em ${config.health_system} nas próximas 24–48 horas.`
+        : `Marque uma avaliação em ${config.health_system} nas próximas 24–48 horas; procure urgência se os sintomas piorarem.`,
+      suggested_specialty: detectSpecialty(symptoms),
+      red_flags: longDuration ? ['A persistência merece avaliação presencial'] : [],
+      data_quality: 'parcial',
+    };
   }
 
   return {
     severity: 'moderada',
-    recommendation: `Não conseguimos classificar os sintomas com precisão. Recomendamos avaliação em ${config.health_system} nas próximas 24-48h para diagnóstico adequado.`,
-    suggested_specialty: 'Clínica Geral',
+    recommendation: `Não há informação suficiente para classificar os sintomas com segurança. Procure avaliação em ${config.health_system} nas próximas 24–48 horas.`,
+    suggested_specialty: detectSpecialty(symptoms),
+    data_quality: 'insuficiente',
+    information_gaps: ['Descreva melhor os sintomas, quando começaram e se estão a piorar.'],
   };
 }
 
-// =====================================================================
-// CAMADA 1: GOOGLE GEMINI API (FREE — 1500 req/dia)
-// Requer: GEMINI_API_KEY env var
-// Get key: https://aistudio.google.com/apikey
-// =====================================================================
-async function triageWithGemini(
-  symptoms: string, age: number | null, duration: string | null, config: CountryConfig
-): Promise<TriageResult | null> {
-  const KEY = Deno.env.get('GEMINI_API_KEY');
-  if (!KEY) return null;
-
-  try {
-    const system = `És um assistente de triagem médica em ${config.name}. Responde sempre em ${config.dialect}.
-Avalia sintomas e devolve APENAS JSON válido com: severity ("baixa"|"moderada"|"alta"|"emergência"), recommendation (texto curto e claro), suggested_specialty (ex: "Clínica Geral", "Pediatria", "Cardiologia"), red_flags (array de strings).
-Adapta a tua recomendação ao contexto local: ${config.health_system}.
-NUNCA dês diagnóstico definitivo. Em caso de "emergência" recomenda ligar para ${config.emergency_phone} ou ir ao hospital mais próximo.`;
-
-    const userMsg = `Sintomas: ${symptoms}\nIdade: ${age ?? 'n/d'}\nDuração: ${duration ?? 'n/d'}\nPaís: ${config.name}`;
-
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${KEY}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: 'user', parts: [{ text: userMsg }] }],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              severity: { type: 'STRING', enum: ['baixa', 'moderada', 'alta', 'emergência'] },
-              recommendation: { type: 'STRING' },
-              suggested_specialty: { type: 'STRING' },
-              red_flags: { type: 'ARRAY', items: { type: 'STRING' } },
-            },
-            required: ['severity', 'recommendation', 'suggested_specialty'],
-          },
-        },
-      }),
-    });
-
-    if (!res.ok) {
-      console.warn('Gemini error', res.status, await res.text());
-      return null;
-    }
-
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) return null;
-
-    const parsed = JSON.parse(text);
-    if (!parsed.severity || !parsed.recommendation) return null;
-
-    return { ...parsed, _provider: 'gemini' };
-  } catch (e) {
-    console.warn('Gemini exception:', e);
-    return null;
-  }
+function optionalNumber(value: unknown, min: number, max: number, integer = false): number | null | undefined {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : Number.NaN;
+  if (!Number.isFinite(parsed) || parsed < min || parsed > max || (integer && !Number.isInteger(parsed))) return undefined;
+  return parsed;
 }
 
-// =====================================================================
-// CAMADA 2: GROQ API (ultra-rápido, free tier generoso)
-// Requer: GROQ_API_KEY env var
-// Endpoint: https://api.groq.com/openai/v1/chat/completions (compatível OpenAI)
-// Modelos: llama-3.3-70b-versatile, llama-3.1-8b-instant
-// =====================================================================
-async function triageWithGroq(
-  symptoms: string, age: number | null, duration: string | null, config: CountryConfig
-): Promise<TriageResult | null> {
-  const KEY = Deno.env.get('GROQ_API_KEY');
-  if (!KEY) return null;
-
-  try {
-    const system = `És um assistente de triagem médica em ${config.name}. Responde sempre em ${config.dialect}.
-Avalia sintomas e devolve APENAS JSON válido com: severity ("baixa"|"moderada"|"alta"|"emergência"), recommendation (texto curto e claro), suggested_specialty (ex: "Clínica Geral", "Pediatria", "Cardiologia"), red_flags (array de strings).
-Adapta a tua recomendação ao contexto local: ${config.health_system}.
-NUNCA dês diagnóstico definitivo. Em caso de "emergência" recomenda ligar para ${config.emergency_phone} ou ir ao hospital mais próximo.`;
-
-    const userMsg = `Sintomas: ${symptoms}\nIdade: ${age ?? 'n/d'}\nDuração: ${duration ?? 'n/d'}\nPaís: ${config.name}\n\nDevolve APENAS o JSON, sem markdown.`;
-
-    // Tentar llama-3.3-70b-versatile primeiro, fallback para 8b-instant
-    const models = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
-    for (const model of models) {
-      try {
-        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: 'system', content: system },
-              { role: 'user', content: userMsg },
-            ],
-            temperature: 0.3,
-            max_tokens: 600,
-            response_format: { type: 'json_object' },
-          }),
-        });
-
-        if (!res.ok) {
-          console.warn(`Groq ${model} error`, res.status, await res.text());
-          continue;
-        }
-
-        const data = await res.json();
-        const text = data?.choices?.[0]?.message?.content;
-        if (!text) continue;
-
-        const parsed = JSON.parse(text);
-        if (!parsed.severity || !parsed.recommendation) continue;
-        return { ...parsed, _provider: 'groq' };
-      } catch (e) {
-        console.warn(`Groq ${model} exception:`, e);
-        continue;
-      }
-    }
-    return null;
-  } catch (e) {
-    console.warn('Groq exception:', e);
-    return null;
-  }
+function cleanList(value: unknown, maxItems = 5): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    .map((item) => item.trim().slice(0, 240)).slice(0, maxItems);
 }
 
-// =====================================================================
-// CAMADA 1: AI GATEWAY (endpoint OpenAI-compatível configurável)
-// Requer: AI_GATEWAY_URL + AI_GATEWAY_API_KEY (secrets do Supabase)
-// =====================================================================
-async function triageWithAiGateway(
-  symptoms: string, age: number | null, duration: string | null, config: CountryConfig
-): Promise<TriageResult | null> {
-  const KEY = Deno.env.get('AI_GATEWAY_API_KEY');
-  const GATEWAY_URL = Deno.env.get('AI_GATEWAY_URL');
-  if (!KEY || !GATEWAY_URL) {
-    console.error('AI Gateway não configurado (AI_GATEWAY_URL / AI_GATEWAY_API_KEY ausentes)');
-    return null;
+function extractText(content: unknown): string {
+  if (typeof content === 'string') return content.trim();
+  if (Array.isArray(content)) {
+    return content.map((part) => part && typeof part === 'object' && 'text' in part ? String(part.text) : '').join('').trim();
   }
-
-  try {
-    const system = `És um assistente de triagem médica em ${config.name}. Responde sempre em ${config.dialect}.
-Avalia os sintomas do utente e devolve um relatório clínico estruturado (JSON) com:
-- severity: "baixa" | "moderada" | "alta" | "emergência"
-- recommendation: 1-2 frases curtas com a próxima acção certa (marcar consulta, ir à urgência, cuidar em casa...)
-- suggested_specialty: especialidade médica indicada (ex: "Clínica Geral", "Pediatria", "Cardiologia")
-- red_flags: sinais de alarme que exigem urgência imediata (0-5 itens curtos)
-- self_care: 3 a 6 orientações práticas de auto-cuidado ANTES da consulta (hidratação, repouso, medicação OTC segura por idade, sinais a monitorar). NUNCA prescrever antibióticos nem doses específicas de medicação sujeita a receita.
-- possible_causes: 2 a 4 hipóteses diagnósticas prováveis, cada uma com {name, likelihood: "baixa"|"média"|"alta"}. Deixa claro que são apenas hipóteses, não diagnóstico.
-- when_to_seek_help: 1 frase indicando quando piorar deve levar à urgência.
-Adapta ao contexto local: ${config.health_system}. Em emergência recomenda ${config.emergency_phone}. NUNCA dês diagnóstico definitivo.`;
-
-    const userMsg = `Sintomas: ${symptoms}\nIdade: ${age ?? 'n/d'}\nDuração: ${duration ?? 'n/d'}\nPaís: ${config.name}`;
-
-    const aiRes = await fetch(GATEWAY_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-3.6-flash',
-        messages: [
-          { role: 'system', content: `${system}\n\nDevolve APENAS JSON válido, sem markdown, sem explicação fora do JSON.` },
-          { role: 'user', content: userMsg },
-        ],
-        temperature: 0.2,
-        max_tokens: 900,
-      }),
-    });
-
-    if (!aiRes.ok) {
-      const errTxt = await aiRes.text().catch(() => '');
-      console.error('AI Gateway error', aiRes.status, errTxt);
-      return null;
-    }
-
-    const data = await aiRes.json();
-    const content = data.choices?.[0]?.message?.content;
-    const text = typeof content === 'string'
-      ? content
-      : Array.isArray(content)
-        ? content.map((part: any) => part?.text || '').join('\n')
-        : '';
-    const jsonText = text.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
-    const parsed = jsonText ? JSON.parse(jsonText) : null;
-    if (!parsed?.severity || !parsed?.recommendation || !parsed?.suggested_specialty) {
-      console.error('AI Gateway: resposta inválida', JSON.stringify(data).slice(0, 500));
-      return null;
-    }
-    return { ...parsed, _provider: 'ai_gateway' };
-  } catch (e) {
-    console.error('AI Gateway exception:', e);
-    return null;
-  }
+  return '';
 }
 
-// =====================================================================
-// HANDLER PRINCIPAL
-// =====================================================================
+async function triageWithNvidia(input: TriageInput, config: CountryConfig): Promise<TriageResult | null> {
+  const system = `És um sistema de triagem clínica de apoio em ${config.name}. Responde sempre em ${config.dialect}.
+Não és médico, não fazes diagnóstico e não substituis avaliação presencial. Usa apenas os dados fornecidos; nunca inventes sinais vitais, antecedentes ou sintomas.
+Prioriza segurança: se houver sinal de emergência, recomenda atendimento imediato e ${config.emergency_phone}. Considera idade muito baixa/avançada, gravidez, doenças crónicas, imunidade reduzida, febre medida e dor intensa ao decidir urgência. Se faltarem dados, assume incerteza e faz até 3 perguntas úteis.
+Não recomendes medicamentos, doses, antibióticos ou alterações de tratamento. Cuidados em casa apenas quando o risco for baixo/moderado e sem atrasar procura de ajuda.
+Adapta o destino ao sistema local (${config.health_system}). Hipóteses são possibilidades educativas, nunca diagnósticos.
+Devolve APENAS JSON válido com: severity (baixa|moderada|alta|emergência), recommendation, suggested_specialty, summary, red_flags (array), self_care (array), possible_causes (array de {name, likelihood: baixa|média|alta}), when_to_seek_help, follow_up_questions (array), information_gaps (array), data_quality (insuficiente|parcial|adequada).`;
+
+  const response = await nvidiaRequest('chat/completions', {
+    method: 'POST',
+    headers: { Accept: 'application/json' },
+    body: JSON.stringify({
+      model: 'nvidia/nemotron-3-ultra-550b-a55b',
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: `Avalia este caso de triagem:\n${JSON.stringify(input)}` },
+      ],
+      temperature: 0.1,
+      max_tokens: 1800,
+      stream: false,
+    }),
+  });
+  if (!response.ok) return null;
+
+  const payload = await response.json();
+  const rawText = extractText((payload as { choices?: Array<{ message?: { content?: unknown } }> })?.choices?.[0]?.message?.content);
+  const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) return null;
+
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(jsonMatch[0]) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+
+  const allowedSeverities = new Set<Severity>(['baixa', 'moderada', 'alta', 'emergência']);
+  if (!allowedSeverities.has(parsed.severity as Severity) || typeof parsed.recommendation !== 'string' || typeof parsed.suggested_specialty !== 'string') return null;
+
+  const causes = Array.isArray(parsed.possible_causes) ? parsed.possible_causes
+    .filter((cause): cause is Record<string, unknown> => !!cause && typeof cause === 'object')
+    .slice(0, 4)
+    .map((cause) => ({
+      name: typeof cause.name === 'string' ? cause.name.trim().slice(0, 160) : '',
+      likelihood: ['baixa', 'média', 'alta'].includes(String(cause.likelihood)) ? cause.likelihood as 'baixa' | 'média' | 'alta' : undefined,
+    }))
+    .filter((cause) => cause.name) : [];
+
+  const severity = parsed.severity as Severity;
+  return {
+    severity,
+    recommendation: parsed.recommendation.trim().slice(0, 700),
+    suggested_specialty: parsed.suggested_specialty.trim().slice(0, 100),
+    summary: typeof parsed.summary === 'string' ? parsed.summary.trim().slice(0, 400) : undefined,
+    red_flags: cleanList(parsed.red_flags),
+    self_care: severity === 'baixa' || severity === 'moderada' ? cleanList(parsed.self_care, 6) : [],
+    possible_causes: causes,
+    when_to_seek_help: typeof parsed.when_to_seek_help === 'string' ? parsed.when_to_seek_help.trim().slice(0, 300) : undefined,
+    follow_up_questions: cleanList(parsed.follow_up_questions, 3),
+    information_gaps: cleanList(parsed.information_gaps, 5),
+    data_quality: ['insuficiente', 'parcial', 'adequada'].includes(String(parsed.data_quality)) ? parsed.data_quality as DataQuality : 'parcial',
+    _provider: 'nvidia_nim',
+  };
+}
+
+function jsonResponse(body: unknown, status: number, headers: HeadersInit): Response {
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   const requestId = getRequestId(req, 'ai-triage');
   const logger = createLogger('ai-triage', requestId);
   const jsonHeaders = { ...corsHeaders, ...requestIdHeaders(requestId), 'Content-Type': 'application/json' };
-  const startedAt = Date.now();
+
+  if (req.method !== 'POST') return jsonResponse({ error: 'POST obrigatório', request_id: requestId }, 405, jsonHeaders);
 
   try {
-    // NÃO exigir auth na triagem — é funcionalidade pública de saúde
-    // (qualquer pessoa deve conseguir fazer triagem, mesmo sem login)
-
-    const { symptoms, age, duration, country = 'MZ' } = await req.json();
-    if (!symptoms || typeof symptoms !== 'string') {
-      logger.warn('Pedido inválido: symptoms em falta');
-      return new Response(JSON.stringify({ error: 'symptoms obrigatório' }), {
-        status: 400, headers: jsonHeaders,
-      });
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse({ error: 'Pedido inválido', request_id: requestId }, 400, jsonHeaders);
     }
 
-    const config = COUNTRY_CONFIGS[country] || COUNTRY_CONFIGS.MZ;
-    logger.info('Triagem iniciada', { country, age, duration, symptomsLength: symptoms.length });
-
-    // CAMADA 1 (PRIORITÁRIA): AI Gateway
-    const gatewayResult = await triageWithAiGateway(symptoms, age, duration, config);
-    if (gatewayResult) {
-      logger.info('Triagem concluída via AI Gateway', { ms: Date.now() - startedAt });
-      return new Response(JSON.stringify({ ...gatewayResult, _request_id: requestId }), {
-        headers: jsonHeaders,
-      });
+    const record = body as Record<string, unknown>;
+    const symptoms = typeof record.symptoms === 'string' ? record.symptoms.trim() : '';
+    if (symptoms.length < 3 || symptoms.length > 2000) {
+      return jsonResponse({ error: 'Descreva os sintomas (3 a 2000 caracteres)', request_id: requestId }, 400, jsonHeaders);
     }
 
-    // CAMADA 2 (fallback): Regras clínicas locais
-    const localResult = localTriage(symptoms, age, duration, config);
-    logger.warn('AI Gateway indisponível — fallback local', { ms: Date.now() - startedAt });
-    return new Response(JSON.stringify({
-      ...localResult,
+    const age = optionalNumber(record.age, 0, 120, true);
+    const temperatureC = optionalNumber(record.temperatureC, 30, 45);
+    const painLevel = optionalNumber(record.painLevel, 0, 10, true);
+    if (age === undefined || temperatureC === undefined || painLevel === undefined) {
+      return jsonResponse({ error: 'Idade, temperatura ou intensidade da dor fora do intervalo permitido', request_id: requestId }, 400, jsonHeaders);
+    }
+
+    const duration = typeof record.duration === 'string' ? record.duration.trim().slice(0, 160) || null : null;
+    const additionalContext = typeof record.additionalContext === 'string' ? record.additionalContext.trim().slice(0, 1200) : '';
+    const country = typeof record.country === 'string' && record.country in COUNTRY_CONFIGS ? record.country : 'MZ';
+    const config = COUNTRY_CONFIGS[country];
+    const input: TriageInput = { symptoms, age, duration, temperatureC, painLevel, additionalContext, country };
+    const emergencyText = [symptoms, additionalContext].filter(Boolean).join(' ');
+    logger.info('Triagem iniciada', { country, age, duration, symptomsLength: symptoms.length, hasAdditionalContext: Boolean(additionalContext) });
+
+    const localResult = localTriage(emergencyText, age, duration, config);
+    if (localResult.severity === 'emergência') {
+      logger.warn('Sinal de emergência determinístico', { country });
+      return jsonResponse({ ...localResult, _provider: 'local_rules', _request_id: requestId }, 200, jsonHeaders);
+    }
+
+    try {
+      const aiResult = await triageWithNvidia(input, config);
+      if (aiResult) {
+        logger.info('Triagem concluída via NVIDIA NIM', { country, severity: aiResult.severity });
+        return jsonResponse({ ...aiResult, _request_id: requestId }, 200, jsonHeaders);
+      }
+      logger.warn('NVIDIA não devolveu uma avaliação válida; usando regras locais');
+    } catch (error) {
+      logger.warn('NVIDIA indisponível; usando regras locais', { error: error instanceof Error ? error.message : 'erro desconhecido' });
+    }
+
+    const result = localTriage(emergencyText || symptoms, age, duration, config);
+    return jsonResponse({
+      ...result,
       _provider: 'local_rules',
-      _note: 'AI Gateway indisponível — usando triagem local de fallback.',
+      _note: 'A avaliação automática não ficou disponível; esta orientação usa regras locais e deve ser confirmada por um profissional.',
       _request_id: requestId,
-    }), { headers: jsonHeaders });
-
-  } catch (e) {
-    logger.error('Erro na triagem', e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : 'Erro', request_id: requestId }),
-      { status: 500, headers: jsonHeaders });
+    }, 200, jsonHeaders);
+  } catch (error) {
+    logger.error('Erro na triagem', error);
+    return jsonResponse({ error: 'Não foi possível concluir a triagem', request_id: requestId }, 500, jsonHeaders);
   }
 });
