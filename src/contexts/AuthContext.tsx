@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { lovable } from '@/integrations/lovable/index';
 import { offlineManager } from '@/services/offline/OfflineManager';
 import { identifyUser, resetAnalytics } from '@/services/analytics';
+import { trackGaEvent } from '@/lib/analytics';
 import { logError, logInfo, logWarn, newRequestId } from '@/lib/logger';
 
 import { logger } from '@/lib/logger';
@@ -38,6 +40,7 @@ interface AuthContextType {
   signUp: (email: string, password: string, fullName: string, referralCode?: string, countryId?: string, phone?: string, userType?: 'patient' | 'health_worker' | 'rider' | 'promoter') => Promise<{ error: Error | null; user: User | null }>;
   signIn: (email: string, password: string, referralCode?: string) => Promise<{ error: Error | null; user: User | null }>;
   signInWithGoogle: (referralCode?: string, nextPath?: string | null) => Promise<{ error: Error | null }>;
+  signInWithProvider: (provider: 'google' | 'apple' | 'microsoft', referralCode?: string, nextPath?: string | null) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   hasRole: (role: AppRole) => boolean;
   refreshRoles: () => Promise<void>;
@@ -279,7 +282,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error as Error | null, user: data.user as User | null };
   };
 
-  const signInWithGoogle = async (referralCode?: string, nextPath?: string | null) => {
+  const signInWithProvider = async (
+    provider: 'google' | 'apple' | 'microsoft',
+    referralCode?: string,
+    nextPath?: string | null
+  ) => {
     if (referralCode) {
       localStorage.setItem('pending_referral_code', referralCode);
     }
@@ -288,25 +295,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       localStorage.removeItem('pending_auth_next');
     }
-    // OAuth nativo do Supabase: redirect para o Google e regresso à origem da
-    // app com os tokens no hash da URL, processados pelo OAuthCallbackHandler.
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: window.location.origin,
-          queryParams: { prompt: 'select_account' },
-        },
+      trackGaEvent('login', { method: provider });
+      const result = await lovable.auth.signInWithOAuth(provider, {
+        redirect_uri: window.location.origin,
+        ...(provider === 'google' ? { extraParams: { prompt: 'select_account' } } : {}),
       });
-      if (error) {
-        return { error };
+      if (result.error) {
+        return { error: result.error instanceof Error ? result.error : new Error(String(result.error)) };
       }
-      // A página está a redireccionar para o Google
       return { error: null };
     } catch (e) {
       return { error: e instanceof Error ? e : new Error(String(e)) };
     }
   };
+
+  const signInWithGoogle = (referralCode?: string, nextPath?: string | null) =>
+    signInWithProvider('google', referralCode, nextPath);
 
   const signOut = async () => {
     // Analytics: reset identity on sign-out
@@ -323,7 +328,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{
       user, session, roles, userRoles, loading,
-      signUp, signIn, signInWithGoogle, signOut, hasRole,
+      signUp, signIn, signInWithGoogle, signInWithProvider, signOut, hasRole,
       refreshRoles,
     }}>
       {children}

@@ -5,6 +5,9 @@ import "./index.css";
 import { HelmetProvider } from "react-helmet-async";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { logError, SESSION_ID } from "./lib/logger";
+import { initGoogleAnalytics } from "./lib/analytics";
+
+initGoogleAnalytics();
 
 // Garantir que React está disponível globalmente se alguma lib antiga precisar
 if (typeof window !== 'undefined') {

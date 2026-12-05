@@ -69,7 +69,7 @@ const DynamicBackground = () => {
 export default function Auth() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, signIn, signUp, signInWithGoogle, loading: authLoading } = useAuth();
+  const { user, signIn, signUp, signInWithProvider, loading: authLoading } = useAuth();
   const { t, country } = useCountry();
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<'login' | 'register'>('login');
@@ -168,13 +168,13 @@ export default function Auth() {
   };
 
   const GOOGLE_AUTH_ENABLED = true;
-  const handleGoogle = async () => {
+  const handleSocialLogin = async (provider: 'google' | 'apple' | 'microsoft') => {
     if (cooldownRemaining > 0) return;
     setLoading(true);
     try {
-      const { error } = await signInWithGoogle(referralCode, safeNextPath);
+      const { error } = await signInWithProvider(provider, referralCode, safeNextPath);
       if (error) {
-        logger.error("Google Auth Error:", error);
+        logger.error("Social Auth Error:", { provider, error });
         toast.error(t('auth.error_google_title'), {
           description: error.message.includes('configuration')
             ? t('auth.error_google_config')
@@ -401,16 +401,42 @@ export default function Auth() {
                 <div key={tab} className="animate-fade-in">
                     {GOOGLE_AUTH_ENABLED && (
                       <>
-                        <Button
-                          onClick={handleGoogle}
-                          disabled={loading || cooldownRemaining > 0}
-                          variant="outline"
-                          aria-label={t('auth.continue_with_google')}
-                          className="w-full h-12 rounded-2xl font-black mb-4 flex items-center justify-center gap-3 border-2 border-white/30 min-h-[44px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                        >
-                          <svg width="18" height="18" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.4 0 10.3-2 14-5.4l-6.5-5.3C29.5 34.9 26.9 36 24 36c-5.3 0-9.7-3.4-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.6l6.5 5.3C41.7 35.1 44 30 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
-                          {t('auth.continue_with_google')}
-                        </Button>
+                        <div className="space-y-2.5 mb-4">
+                          <Button
+                            type="button"
+                            onClick={() => handleSocialLogin('google')}
+                            disabled={loading || cooldownRemaining > 0}
+                            variant="outline"
+                            aria-label={t('auth.continue_with_google')}
+                            className="w-full h-12 rounded-2xl font-medium flex items-center justify-center gap-2.5 px-3 bg-[#FFFFFF] text-[#1F1F1F] border border-[#747775] hover:bg-[#F2F2F2] dark:bg-[#131314] dark:text-[#E3E3E3] dark:border-[#8E918F] dark:hover:bg-[#1f1f21] min-h-[44px]"
+                          >
+                            <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                            <span>{t('auth.continue_with_google')}</span>
+                          </Button>
+
+                          <Button
+                            type="button"
+                            onClick={() => handleSocialLogin('apple')}
+                            disabled={loading || cooldownRemaining > 0}
+                            variant="outline"
+                            aria-label="Continue with Apple"
+                            className="w-full h-12 rounded-2xl font-medium flex items-center justify-center gap-2.5 px-3 bg-[#000000] text-[#FFFFFF] border border-[#000000] hover:bg-[#1a1a1a] dark:bg-[#FFFFFF] dark:text-[#000000] dark:border-[#FFFFFF] dark:hover:bg-[#f0f0f0] min-h-[44px]"
+                          >
+                            <span>Continue with Apple</span>
+                          </Button>
+
+                          <Button
+                            type="button"
+                            onClick={() => handleSocialLogin('microsoft')}
+                            disabled={loading || cooldownRemaining > 0}
+                            variant="outline"
+                            aria-label="Continuar com Microsoft"
+                            className="w-full h-12 rounded-2xl font-medium flex items-center justify-center gap-2.5 px-3 bg-[#FFFFFF] text-[#1F1F1F] border border-[#747775] hover:bg-[#F2F2F2] dark:bg-[#131314] dark:text-[#E3E3E3] dark:border-[#8E918F] dark:hover:bg-[#1f1f21] min-h-[44px]"
+                          >
+                            <svg width="18" height="18" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
+                            <span>Continuar com Microsoft</span>
+                          </Button>
+                        </div>
                         <div className="mb-6 flex items-center gap-2 text-[10px] uppercase tracking-widest font-black text-muted-foreground" role="separator" aria-orientation="horizontal">
                           <span className="flex-1 h-px bg-border" aria-hidden="true" /> {t('auth.or_divider')} <span className="flex-1 h-px bg-border" aria-hidden="true" />
                         </div>
