@@ -43,6 +43,13 @@
       "when": 1796533359124,
       "tag": "0005_allow_server_validated_free_trial_payment_method",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796533966607,
+      "tag": "0006_restrict_selected_medical_image_reads_to_owner",
+      "breakpoints": true
     }
   ]
 }

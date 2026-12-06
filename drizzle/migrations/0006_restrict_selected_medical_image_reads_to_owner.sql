@@ -1,0 +1,1 @@
+ALTER POLICY med_images_public_read ON storage.objects TO authenticated USING (bucket_id='med-images' AND owner_id=(SELECT auth.uid()::text));

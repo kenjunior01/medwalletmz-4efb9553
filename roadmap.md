@@ -28,3 +28,10 @@
 - [x] Remover palavras-passe fixas dos exemplos; conta indiana inexistente confirmada.
 - [ ] Invalidar credenciais existentes do gestor nacional e cinco pacientes demo: aguarda confirmação do utilizador.
 - [x] Executar testes reais autenticados, verificar ecrãs e atualizar os oito alertas corrigidos.
+
+# Segurança: catálogos e imagens médicas
+- [x] Rever os doze alertas selecionados e distinguir dados públicos de documentos privados.
+- [x] Tornar imagens médicas privadas e limitar leitura ao titular.
+- [x] Testar isolamento de imagens e verificar catálogos públicos sem expor licenças.
+- [x] Atualizar um alerta corrigido e nove catálogos intencionalmente públicos.
+- [ ] Invalidar credenciais do gestor nacional e cinco pacientes de demonstração: aguarda autorização do utilizador.

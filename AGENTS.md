@@ -6,3 +6,4 @@
 - Use the linked ElevenLabs account only for server-side speech synthesis, keeping NVIDIA responsible for clinical reasoning.
 - Validate subscription activation and educational answers in authenticated database functions; clients submit choices, never trusted scores or activation status.
 - Require administrator-verified challenge progress and donation completion before rewards; preserve completed records to prevent replay.
+- Keep the medical-image bucket private with owner-bound reads; use short-lived signed URLs for authenticated access.
