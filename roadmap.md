@@ -26,7 +26,7 @@
 - [x] Validar respostas educativas e períodos gratuitos no servidor.
 - [x] Restringir alterações de métricas às pessoas autorizadas.
 - [x] Remover palavras-passe fixas dos exemplos; conta indiana inexistente confirmada.
-- [ ] Invalidar credenciais existentes do gestor nacional e cinco pacientes demo: aguarda confirmação do utilizador.
+- [ ] Invalidar credenciais existentes do gestor nacional e cinco pacientes demo: autorizado; executar e verificar a invalidação.
 - [x] Executar testes reais autenticados, verificar ecrãs e atualizar os oito alertas corrigidos.
 
 # Segurança: catálogos e imagens médicas
@@ -34,4 +34,4 @@
 - [x] Tornar imagens médicas privadas e limitar leitura ao titular.
 - [x] Testar isolamento de imagens e verificar catálogos públicos sem expor licenças.
 - [x] Atualizar um alerta corrigido e nove catálogos intencionalmente públicos.
-- [ ] Invalidar credenciais do gestor nacional e cinco pacientes de demonstração: aguarda autorização do utilizador.
+- [ ] Invalidar credenciais do gestor nacional e cinco pacientes de demonstração: autorizado; verificar redefinição individual e atualizar os dois alertas.

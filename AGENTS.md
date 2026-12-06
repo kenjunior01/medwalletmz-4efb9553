@@ -7,3 +7,4 @@
 - Validate subscription activation and educational answers in authenticated database functions; clients submit choices, never trusted scores or activation status.
 - Require administrator-verified challenge progress and donation completion before rewards; preserve completed records to prevent replay.
 - Keep the medical-image bucket private with owner-bound reads; use short-lived signed URLs for authenticated access.
+- Repair compromised seed credentials only through the Auth admin API with a fixed account allowlist and idempotent server-owned marker; this preserves managed auth tables and avoids repeated resets.

@@ -12,6 +12,9 @@ import { ArrowLeft, Eye, EyeOff, Loader2, KeyRound, CheckCircle2, ShieldCheck } 
 export default function ChangePassword() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  // This flag only selects the form; the server still requires a valid
+  // recovery session before accepting updateUser.
+  const isRecovery = new URLSearchParams(window.location.search).get('recovery') === '1';
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -26,7 +29,7 @@ export default function ChangePassword() {
   const validate = (): boolean => {
     const newErrors: { current?: string; new?: string; confirm?: string } = {};
 
-    if (!currentPassword.trim()) {
+    if (!isRecovery && !currentPassword.trim()) {
       newErrors.current = t('changePassword.errors.currentRequired') || 'A senha atual é obrigatória';
     }
 
@@ -96,13 +99,15 @@ export default function ChangePassword() {
         throw new Error(t('changePassword.errors.invalidSession') || 'Sessão inválida. Faça login novamente.');
       }
 
-      const { error: signInErr } = await supabase.auth.signInWithPassword({
+      if (!isRecovery) {
+        const { error: signInErr } = await supabase.auth.signInWithPassword({
         email: user.email,
         password: currentPassword,
       });
       if (signInErr) {
         setErrors({ current: t('changePassword.errors.wrongPassword') || 'Senha atual incorreta' });
         throw new Error(t('changePassword.errors.wrongPassword') || 'Senha atual incorreta');
+      }
       }
 
       // Update the password
@@ -197,7 +202,7 @@ export default function ChangePassword() {
           <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
               {/* Current Password */}
-              <div className="space-y-2">
+              {!isRecovery && <div className="space-y-2">
                 <Label htmlFor="current-password" className="text-sm font-semibold">
                   {t('changePassword.current') || 'Senha atual'}
                 </Label>
@@ -233,7 +238,7 @@ export default function ChangePassword() {
                     {errors.current}
                   </p>
                 )}
-              </div>
+              </div>}
 
               {/* New Password */}
               <div className="space-y-2">
