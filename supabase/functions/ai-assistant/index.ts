@@ -122,8 +122,10 @@ async function buildChatMessages(supabase: any, message: string, history: { role
       }
     } catch { /* sem RAG disponível — segue sem contexto */ }
   }
-  if (approved) msgs.push({ role: "system", content: approved.trim() });
-  for (const h of history) msgs.push({ role: h.role, content: h.content });
+  if (approved) msgs.push({ role: "user", content: approved.trim() });
+  for (const h of history) {
+    if (h.role === 'user' || h.role === 'assistant') msgs.push({ role: h.role, content: h.content });
+  }
   msgs.push({ role: "user", content: message });
   return msgs;
 }
@@ -150,10 +152,6 @@ Deno.serve(async (req: Request) => {
       }, 500);
     }
 
-    // v2: ping NÃO exige login — serve apenas para diagnóstico da ligação
-    // NVIDIA, não acede a dados de utilizador (frontend usa a chave pública).
-    if (action === "ping") return await ping();
-
     const auth = req.headers.get("Authorization") ?? "";
     if (!auth.startsWith("Bearer ")) return json({ error: "Falta o token de autenticação." }, 401);
 
@@ -166,6 +164,7 @@ Deno.serve(async (req: Request) => {
     if (userError || !userData?.user) return json({ error: "Sessão inválida. Entra de novo na app." }, 401);
     const userId = userData.user.id;
 
+    if (action === "ping") return await ping();
     if (action === "chat") return await chat(supabase, userId, body);
     if (action === "embed") return await embed(body);
     if (action === "vision") return await vision(supabase, userId, body);

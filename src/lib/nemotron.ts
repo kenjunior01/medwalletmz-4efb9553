@@ -4,8 +4,9 @@
  * via anon key Supabase (nível de segurança igual às restantes functions).
  */
 
+import { supabase } from '@/integrations/supabase/client';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
 export class NemotronUnavailableError extends Error {
   constructor(message: string) {
@@ -63,6 +64,8 @@ function endpoint(): string {
 
 async function post(body: Record<string, unknown>, signal?: AbortSignal): Promise<Response> {
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new NemotronUnavailableError('credenciais ausentes');
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.access_token) throw new NemotronUnavailableError('Inicie sessão para usar a IA.');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90_000);
   const onOuterAbort = () => controller.abort();
@@ -70,7 +73,7 @@ async function post(body: Record<string, unknown>, signal?: AbortSignal): Promis
   try {
     const resp = await fetch(endpoint(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${SUPABASE_KEY}`, apikey: SUPABASE_KEY },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_KEY },
       body: JSON.stringify(body),
       signal: controller.signal,
     });

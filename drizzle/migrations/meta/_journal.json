@@ -8,6 +8,13 @@
       "when": 1796353524748,
       "tag": "0000_fix_selected_rls_and_storage_security_findings",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796532004815,
+      "tag": "0001_protect_selected_verification_and_role_boundaries",
+      "breakpoints": true
     }
   ]
 }

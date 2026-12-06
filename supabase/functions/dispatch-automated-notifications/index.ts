@@ -1,3 +1,4 @@
+import { isInternalRequest } from '../_shared/requestAuth.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -7,18 +8,11 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get('Authorization');
-    const token = authHeader?.replace('Bearer ', '').trim();
-    if (!token) return json({ error: 'Token obrigatorio' }, 401);
-
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    if (payload?.role !== 'service_role') {
-      return json({ error: 'Acesso negado: apenas service_role' }, 403);
-    }
+    if (!isInternalRequest(req)) return json({ error: 'Acesso interno necessário' }, 401);
 
     const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
     const body = await req.json().catch(() => ({}));

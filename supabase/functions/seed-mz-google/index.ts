@@ -1,4 +1,5 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { isAdminOrInternal } from '../_shared/requestAuth.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 // Importa institui\u00e7\u00f5es de MZ via Google Places API (New) e persiste em clinics/stores.
@@ -64,6 +65,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
+    if (!await isAdminOrInternal(req)) return new Response(JSON.stringify({ error: 'Acesso administrativo necessário' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     const { city, types = ['pharmacy','hospital','clinic','laboratory','veterinary'], reset = false } = await req.json();
     if (!city) throw new Error('city required');
 

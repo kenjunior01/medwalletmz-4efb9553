@@ -32,6 +32,11 @@ Deno.serve(async (req) => {
         return json({ error: 'adherence_log_id obrigatorio' }, 400);
       }
 
+      const { data: ownedLog, error: ownershipError } = await supabase
+        .from('art_adherence_logs').select('id')
+        .eq('id', body.adherence_log_id).eq('patient_user_id', user.id).maybeSingle();
+      if (ownershipError || !ownedLog) return json({ error: 'Registo indisponível' }, 403);
+
       const { data, error } = await supabase.rpc('process_art_checkin', {
         _patient_user_id: user.id,
         _adherence_log_id: body.adherence_log_id,

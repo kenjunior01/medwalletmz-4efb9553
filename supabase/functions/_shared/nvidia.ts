@@ -1,4 +1,5 @@
 const GATEWAY_BASE = 'https://connector-gateway.lovable.dev/udc_nvidia_nim';
+import { safeLanguageTag } from './aiInputPolicy.ts';
 
 const ALLOWED_PATHS = new Set(['chat/completions', 'embeddings', 'models']);
 const RIVA_LANGUAGE_CODES = new Set([
@@ -53,13 +54,16 @@ function readChatText(payload: unknown): string {
 
 /** Uses NVIDIA's dedicated translation model where its language tags apply, otherwise Nemotron. */
 export async function nvidiaTranslate(text: string, sourceLanguage: string, targetLanguage: string): Promise<string> {
+  const validSource = safeLanguageTag(sourceLanguage);
+  const validTarget = safeLanguageTag(targetLanguage);
+  if (!validSource || !validTarget || validTarget === 'auto') throw new Error('Invalid translation language');
   const source = normalizeRivaLanguage(sourceLanguage);
   const target = normalizeRivaLanguage(targetLanguage);
   const useRiva = source !== null && target !== null;
   const model = useRiva ? 'nvidia/riva-translate-4b-instruct-v2' : 'nvidia/nemotron-3-ultra-550b-a55b';
   const system = useRiva
     ? `Translate faithfully from ${source} to ${target}. Use the language-pair tag [${source}-${target}]. Preserve names, numbers, placeholders, and line breaks. Return only the translation.`
-    : `Translate faithfully from ${sourceLanguage || 'the detected source language'} to ${targetLanguage}. Preserve names, numbers, placeholders, and line breaks. Return only the translation.`;
+    : `Translate faithfully from ${validSource === 'auto' ? 'the detected source language' : validSource} to ${validTarget}. Preserve names, numbers, placeholders, and line breaks. Return only the translation.`;
 
   const response = await nvidiaRequest('chat/completions', {
     method: 'POST',

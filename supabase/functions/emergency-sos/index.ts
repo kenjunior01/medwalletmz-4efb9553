@@ -6,6 +6,7 @@
 // Returns: { success: boolean, alert_id: string, contacts_notified: number }
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sosOwner } from '../_shared/sosIdentity.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -42,9 +43,7 @@ Deno.serve(async (req) => {
     }
 
     // Use service role key to bypass RLS (this is a server-side function)
-    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-      global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
-    });
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Verify user JWT if provided
     let authenticatedUserId: string | null = null;
@@ -61,8 +60,16 @@ Deno.serve(async (req) => {
 
     const body: SOSRequest = await req.json().catch(() => ({}));
 
-    // Use authenticated user_id if available, otherwise fall back to body.user_id
-    const userId = authenticatedUserId || body.user_id || null;
+    let userId: string | null;
+    try {
+      userId = sosOwner(authenticatedUserId, body.user_id);
+    } catch {
+      return new Response(JSON.stringify({ error: 'Acesso negado' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+    if ((body.chronic_conditions !== undefined && (!Array.isArray(body.chronic_conditions) || !body.chronic_conditions.every((x) => typeof x === 'string')))
+      || (body.allergies !== undefined && (!Array.isArray(body.allergies) || !body.allergies.every((x) => typeof x === 'string')))) {
+      return new Response(JSON.stringify({ error: 'Dados clínicos inválidos' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
 
     // 1. Insert the emergency alert
     const { data: alert, error: alertError } = await supabase
@@ -136,7 +143,7 @@ Deno.serve(async (req) => {
             //   }),
             // });
 
-            console.log(`SMS would be sent to ${contact.phone}: ${message.substring(0, 50)}...`);
+            console.info('Contacto de emergência colocado em fila');
 
             return {
               type: "sms",
@@ -146,7 +153,7 @@ Deno.serve(async (req) => {
               status: "queued", // Will be "sent" once SMS provider is integrated
             };
           } catch (e) {
-            console.error(`Failed to notify contact ${contact.phone}:`, e);
+            console.error('Falha ao preparar aviso ao contacto de emergência');
             return {
               type: "sms",
               name: contact.name,

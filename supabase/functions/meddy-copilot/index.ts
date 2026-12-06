@@ -1,3 +1,4 @@
+import { currentUser } from '../_shared/requestAuth.ts';
 // ============================================================
 // Meddy Copilot · Supabase Edge Function
 // supabase/functions/meddy-copilot/index.ts
@@ -58,6 +59,7 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    if (!await currentUser(req)) return jsonResponse({ error: 'Sessão necessária' }, 401);
     const body: RequestBody = await req.json();
     const { query, context } = body;
 

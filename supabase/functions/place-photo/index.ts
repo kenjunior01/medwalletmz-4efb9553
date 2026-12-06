@@ -1,4 +1,5 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { currentUser } from '../_shared/requestAuth.ts';
 
 // Proxy for Google Places photo. Query: ?name=<photoResourceName>&max=<px>
 const GATEWAY = Deno.env.get('MAPS_GATEWAY_URL') ?? '';
@@ -8,10 +9,11 @@ const MAPS_KEY = Deno.env.get('GOOGLE_MAPS_API_KEY')!;
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
+    if (!await currentUser(req)) return new Response('Sessão necessária', { status: 401, headers: corsHeaders });
     const url = new URL(req.url);
     const name = url.searchParams.get('name');
     const max = url.searchParams.get('max') || '600';
-    if (!name) return new Response('missing name', { status: 400, headers: corsHeaders });
+    if (!name || !/^places\/[A-Za-z0-9_-]+\/photos\/[A-Za-z0-9_-]+$/.test(name)) return new Response('invalid name', { status: 400, headers: corsHeaders });
 
     // Ask Google for signed URL (skip redirect so we can cache)
     const resp = await fetch(
