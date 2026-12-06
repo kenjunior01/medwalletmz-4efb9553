@@ -15,3 +15,7 @@
 - [ ] Configurar lembretes Brevo: confirmar remetente, canais e saldo disponíveis.
 - [ ] Usar a agenda pessoal de cada médico; não enviar consultas à conta do proprietário.
 - [ ] Manter login gerido sem botão Lovable; marca na autorização depende de credenciais próprias ainda não fornecidas.
+
+# Segurança selecionada
+- [ ] Carregar os 56 alertas selecionados, agrupar por causa e corrigir apenas os selecionados.
+- [ ] Verificar alterações e atualizar os estados dos alertas corrigidos.
