@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { speakText } from '@/lib/googleTTS';
+import { playElevenLabsSpeech } from '@/lib/voiceTts';
 import { triageLocalFallback } from '@/lib/triageFallback';
 import { getSpeechLocale } from '@/lib/speechLocale';
 
@@ -58,6 +59,7 @@ export default function Triage() {
   const [painLevel, setPainLevel] = useState('');
   const [additionalContext, setAdditionalContext] = useState('');
   const [loading, setLoading] = useState(false);
+  const [audioLoading, setAudioLoading] = useState(false);
   const [result, setResult] = useState<TriageResult | null>(null);
   const [nearbyDoctors, setNearbyDoctors] = useState<any[]>([]);
   const [nearbyFacilities, setNearbyFacilities] = useState<{ hospitals: any[]; clinics: any[]; pharmacies: any[] }>({ hospitals: [], clinics: [], pharmacies: [] });
@@ -269,9 +271,17 @@ export default function Triage() {
   };
 
   const speakRecommendation = async () => {
-    if (!result) return;
-    toast.info(t('health.generating_audio'), { icon: <Volume2 className="h-4 w-4" /> });
-    await speakText(result.recommendation, locale);
+    if (!result || audioLoading) return;
+    setAudioLoading(true);
+    try {
+      if (user) await playElevenLabsSpeech(result.recommendation);
+      else await speakText(result.recommendation, locale);
+    } catch {
+      toast.warning('Voz online indisponível; a usar a voz do dispositivo.');
+      await speakText(result.recommendation, locale);
+    } finally {
+      setAudioLoading(false);
+    }
   };
 
   return (
@@ -450,8 +460,8 @@ export default function Triage() {
                     <p className="text-sm font-medium leading-relaxed italic text-foreground/90">
                       "{result.recommendation}"
                     </p>
-                    <Button variant="ghost" size="icon" className="shrink-0 rounded-full bg-muted/50" onClick={speakRecommendation}>
-                      <Volume2 className="h-4 w-4" />
+                    <Button variant="ghost" size="icon" className="shrink-0 rounded-full bg-muted/50" onClick={speakRecommendation} disabled={audioLoading} aria-label="Ouvir recomendação">
+                      {audioLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
                     </Button>
                   </div>
 

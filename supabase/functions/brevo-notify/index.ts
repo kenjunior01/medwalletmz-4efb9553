@@ -1,3 +1,4 @@
+import { isAdminOrInternal } from '../_shared/requestAuth.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
@@ -9,6 +10,7 @@ Deno.serve(async (req) => {
   }
 
   try {
+    if (!await isAdminOrInternal(req)) return new Response(JSON.stringify({ error: 'Acesso administrativo necessário' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     const authHeader = req.headers.get('Authorization');
     if (!authHeader?.startsWith('Bearer ')) {
       return new Response(JSON.stringify({ error: 'Sessão necessária' }), {

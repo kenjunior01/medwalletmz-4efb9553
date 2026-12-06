@@ -7,6 +7,7 @@
 import { nvidiaRequest } from '../_shared/nvidia.ts';
 import { currentUser } from '../_shared/requestAuth.ts';
 import { safeClientMessages, safeLanguageTag } from '../_shared/aiInputPolicy.ts';
+import { allowedAudioSource } from '../_shared/audioSourcePolicy.ts';
 
 const TIMEOUT_MS = 45_000;
 
@@ -63,7 +64,9 @@ Devolves análise curta: onde compensa, diferença de preço e 1 dica prática (
 interface ChatMsg { role: "system" | "user" | "assistant"; content: unknown }
 
 async function fetchAudioB64(url: string): Promise<string> {
-  const resp = await fetch(url, { signal: AbortSignal.timeout(45_000) });
+  const source = allowedAudioSource(url, Deno.env.get('SUPABASE_URL') ?? '');
+  if (!source) throw new Error('audio_source_not_allowed');
+  const resp = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(45_000) });
   if (!resp.ok) throw new Error(`audio_fetch_${resp.status}`);
   const buf = new Uint8Array(await resp.arrayBuffer());
   if (buf.length > 12 * 1024 * 1024) throw new Error("audio_too_large");
@@ -214,7 +217,12 @@ Deno.serve(async (req) => {
     }
   }
 
-  const msgs = await buildMessages(body);
+  let msgs: ChatMsg[];
+  try {
+    msgs = await buildMessages(body);
+  } catch {
+    return new Response(JSON.stringify({ error: 'Conteúdo ou origem de áudio inválidos' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  }
   const stream = body.stream === true;
   const hasImages = Array.isArray(body.images) && body.images.length > 0;
   const hasAudio = !!(body.audio?.url || body.audio?.b64);

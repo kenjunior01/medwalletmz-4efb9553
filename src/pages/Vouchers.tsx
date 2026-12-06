@@ -318,7 +318,7 @@ export default function Vouchers() {
                   value={redeemCode}
                   onChange={(e) => setRedeemCode(e.target.value.toUpperCase())}
                   className="font-mono tracking-wider"
-                  maxLength={16}
+                  maxLength={64}
                 />
               </div>
               <Button

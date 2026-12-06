@@ -15,6 +15,13 @@
       "when": 1796532004815,
       "tag": "0001_protect_selected_verification_and_role_boundaries",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796532247704,
+      "tag": "0002_secure_health_voucher_generation",
+      "breakpoints": true
     }
   ]
 }

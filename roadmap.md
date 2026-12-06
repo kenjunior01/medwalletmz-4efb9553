@@ -8,14 +8,15 @@
 
 # Integrações selecionadas
 - [x] Ligar Google Analytics, ElevenLabs, Google Calendar e Brevo.
-- [ ] Confirmar credenciais próprias para Google/Apple sem marca Lovable (aguarda escolha do utilizador).
+- [ ] Remover marca na autorização Google/Apple (aguarda credenciais próprias; pergunta ignorada, manter login gerido).
 - [ ] Ativar Google Analytics com consentimento e proteção de dados clínicos (configuração de recolha segura pendente).
-- [ ] Integrar leitura ElevenLabs na triagem e verificar áudio real.
-- [ ] Sincronizar consultas: agenda central ou por médico (aguarda escolha do utilizador).
-- [ ] Configurar lembretes Brevo: confirmar remetente, canais e saldo disponíveis.
+- [x] Integrar leitura ElevenLabs na triagem e verificar áudio real (200, MP3 válido).
+- [ ] Sincronizar consultas na agenda de cada médico (cliente ligado; falta configuração do retorno Google e implementação individual).
+- [ ] Configurar lembretes Brevo (credencial recusada: API Key is not enabled; requer ativação na Brevo).
 - [ ] Usar a agenda pessoal de cada médico; não enviar consultas à conta do proprietário.
 - [ ] Manter login gerido sem botão Lovable; marca na autorização depende de credenciais próprias ainda não fornecidas.
 
 # Segurança selecionada
-- [ ] Carregar os 56 alertas selecionados, agrupar por causa e corrigir apenas os selecionados.
-- [ ] Verificar alterações e atualizar os estados dos alertas corrigidos.
+- [x] Carregar os 56 alertas selecionados e agrupar por causa.
+- [x] Corrigir e verificar 36 alertas de autenticação, aprovação profissional, informações privadas e códigos de voucher.
+- [ ] Resolver 20 restantes: contas de demonstração, regras de prémios/planos e exposição intencional dos catálogos exigem confirmação contextual.

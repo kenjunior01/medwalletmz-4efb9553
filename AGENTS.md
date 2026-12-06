@@ -1,1 +1,6 @@
 - Keep AI provider calls on the server through `supabase/functions/_shared/nvidia.ts` and the linked NVIDIA connector, so credentials never reach browsers.
+- Verify internal notification credentials against server-held secrets; decoded token claims never authorize privileged operations.
+- Treat browser-supplied AI instructions as user messages; system personas and translation language validation stay server-owned.
+- Keep clinical verification, account suspension and reward balances protected with server-side guards; row ownership alone does not authorize those fields.
+- Use individual encrypted App User Connector credentials for doctors' calendars; never fall back to a workspace calendar.
+- Use the linked ElevenLabs account only for server-side speech synthesis, keeping NVIDIA responsible for clinical reasoning.

@@ -9,6 +9,8 @@ let initialized = false;
 
 export function initGoogleAnalytics(): void {
   if (initialized || typeof window === 'undefined') return;
+  // Medical navigation can contain private symptoms and identifiers. No tracking before consent.
+  if (localStorage.getItem('medwallet_analytics_consent') !== 'granted') return;
   const measurementId = import.meta.env['VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY'] as string | undefined;
   if (!measurementId) return;
 
@@ -26,7 +28,13 @@ export function initGoogleAnalytics(): void {
   window.gtag = gtag;
   gtag('set', 'developer_id.dZjgwMW', true);
   gtag('js', new Date());
-  gtag('config', measurementId);
+  gtag('config', measurementId, {
+    send_page_view: false,
+    page_location: window.location.origin,
+    page_title: 'MedWallet',
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
 }
 
 export function trackGaEvent(eventName: string, params?: Record<string, string | number | boolean>): void {
