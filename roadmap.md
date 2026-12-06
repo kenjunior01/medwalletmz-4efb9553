@@ -20,3 +20,11 @@
 - [x] Carregar os 56 alertas selecionados e agrupar por causa.
 - [x] Corrigir e verificar 36 alertas de autenticação, aprovação profissional, informações privadas e códigos de voucher.
 - [ ] Resolver 20 restantes: contas de demonstração, regras de prémios/planos e exposição intencional dos catálogos exigem confirmação contextual.
+
+# Segurança: dez alertas selecionados
+- [x] Bloquear prémios de doação e desafios sem atividade validada.
+- [x] Validar respostas educativas e períodos gratuitos no servidor.
+- [x] Restringir alterações de métricas às pessoas autorizadas.
+- [x] Remover palavras-passe fixas dos exemplos; conta indiana inexistente confirmada.
+- [ ] Invalidar credenciais existentes do gestor nacional e cinco pacientes demo: aguarda confirmação do utilizador.
+- [x] Executar testes reais autenticados, verificar ecrãs e atualizar os oito alertas corrigidos.

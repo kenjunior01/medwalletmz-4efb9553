@@ -22,9 +22,9 @@
 --
 -- CREDENCIAIS GESTOR NACIONAL:
 --   Email:    gestor.nacional@medwalletmz.online
---   Password: GestorNacional2026
+--   Password: redefinição individual obrigatória
 --
--- UTENTES DEMO (todos com password: Utente2026):
+-- UTENTES DEMO (todos com password: redefinição individual obrigatória):
 --   utente.ana@medwalletmz.online      — Ana Macuácua (Maputo)
 --   utente.carlos@medwalletmz.online   — Carlos Mondlane (Beira)
 --   utente.fatima@medwalletmz.online   — Fátima Sibil (Nampula)
@@ -413,31 +413,13 @@ DO $$
 DECLARE
   v_user_id uuid;
   v_email text := 'gestor.nacional@medwalletmz.online';
-  v_password text := 'GestorNacional2026';
+
   v_full_name text := 'Gestor Nacional Moçambique';
 BEGIN
   SELECT id INTO v_user_id FROM auth.users WHERE email = v_email;
   IF v_user_id IS NULL THEN
-    -- INSERT minimalista: apenas colunas que existem em TODAS as versões do Supabase
-    INSERT INTO auth.users (
-      instance_id, id, aud, role, email,
-      encrypted_password, email_confirmed_at,
-      created_at, updated_at, last_sign_in_at,
-      raw_app_meta_data, raw_user_meta_data,
-      phone
-    ) VALUES (
-      '00000000-0000-0000-0000-000000000000',
-      gen_random_uuid(),
-      'authenticated',
-      'authenticated',
-      v_email,
-      crypt(v_password, gen_salt('bf', 10)),
-      now(), now(), now(), now(),
-      '{"provider":"email","providers":["email"]}'::jsonb,
-      jsonb_build_object('full_name', v_full_name, 'country_id','MZ','role','country_manager'),
-      '+258840000000'
-    )
-    RETURNING id INTO v_user_id;
+    RAISE NOTICE 'Create the manager account through secure registration before assigning its role.';
+    RETURN;
   END IF;
 
   INSERT INTO public.profiles (user_id, full_name, phone, default_city, country_id, avatar_url)
@@ -493,24 +475,8 @@ BEGIN
 
     SELECT id INTO v_uid FROM auth.users WHERE email = v_email;
     IF v_uid IS NULL THEN
-      -- INSERT minimalista: apenas colunas que existem em TODAS as versões do Supabase
-      INSERT INTO auth.users (
-        instance_id, id, aud, role, email,
-        encrypted_password, email_confirmed_at,
-        created_at, updated_at, last_sign_in_at,
-        raw_app_meta_data, raw_user_meta_data,
-        phone
-      ) VALUES (
-        '00000000-0000-0000-0000-000000000000',
-        gen_random_uuid(),
-        'authenticated','authenticated', v_email,
-        crypt('Utente2026', gen_salt('bf', 10)),
-        now(), now(), now(), now(),
-        '{"provider":"email","providers":["email"]}'::jsonb,
-        jsonb_build_object('full_name', v_name, 'country_id','MZ','role','customer','province',v_province),
-        v_phone
-      )
-      RETURNING id INTO v_uid;
+      RAISE NOTICE 'Demo account missing; provision it through secure registration.';
+      CONTINUE;
     END IF;
 
     INSERT INTO public.profiles (user_id, full_name, phone, default_city, country_id)
@@ -1452,7 +1418,7 @@ ALTER TABLE public.country_management
 -- =====================================================================
 SELECT
   '✅ INSTALAÇÃO COMPLETA' as status,
-  'gestor.nacional@medwalletmz.online / GestorNacional2026' as gestor_nacional,
+  'gestor.nacional@medwalletmz.online / redefinição individual obrigatória' as gestor_nacional,
   (SELECT count(*) FROM public.stores WHERE country_id='MZ') as farmacias,
   (SELECT count(*) FROM public.clinics WHERE country_id='MZ') as hospitais_clinicas,
   (SELECT count(*) FROM public.laboratories WHERE country_id='MZ') as laboratorios,
@@ -1468,8 +1434,8 @@ SELECT
 -- =====================================================================
 -- RESUMO FINAL
 -- =====================================================================
--- ✅ GESTOR NACIONAL: gestor.nacional@medwalletmz.online / GestorNacional2026
--- ✅ 5 UTENTES DEMO (password: Utente2026):
+-- ✅ GESTOR NACIONAL: gestor.nacional@medwalletmz.online / redefinição individual obrigatória
+-- ✅ 5 UTENTES DEMO (password: redefinição individual obrigatória):
 --    - utente.ana@medwalletmz.online
 --    - utente.carlos@medwalletmz.online
 --    - utente.fatima@medwalletmz.online

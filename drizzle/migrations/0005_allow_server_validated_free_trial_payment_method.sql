@@ -1,0 +1,2 @@
+ALTER TABLE public.subscriptions DROP CONSTRAINT subscriptions_payment_method_check;
+ALTER TABLE public.subscriptions ADD CONSTRAINT subscriptions_payment_method_check CHECK(payment_method IN ('mpesa','emola','mkesh','manual','free_trial'));

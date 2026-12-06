@@ -7,7 +7,7 @@
 --
 --   1. Cria o utilizador GESTOR NACIONAL (acesso a todo o país MZ)
 --      - Email:    gestor.nacional@medwalletmz.online
---      - Password: GestorNacional2026
+--      - Password: redefinição individual obrigatória
 --      - Role:     country_manager (scoped to MZ, sem province_scope)
 --
 --   2. Restaura referências a M-Pesa nas micro-insurance products
@@ -32,31 +32,13 @@ DO $$
 DECLARE
   v_user_id uuid;
   v_email text := 'gestor.nacional@medwalletmz.online';
-  v_password text := 'GestorNacional2026';
+
   v_full_name text := 'Gestor Nacional Moçambique';
 BEGIN
   SELECT id INTO v_user_id FROM auth.users WHERE email = v_email;
   IF v_user_id IS NULL THEN
-    INSERT INTO auth.users (
-      instance_id, id, aud, role, email,
-      encrypted_password, email_confirmed_at,
-      created_at, updated_at, last_sign_in_at,
-      raw_app_meta_data, raw_user_meta_data,
-      phone, phone_change_token, email_change, email_change_token, email_change_confirm_status,
-      recovery_token, confirmation_token, confirmation_sent_at
-    ) VALUES (
-      '00000000-0000-0000-0000-000000000000',
-      gen_random_uuid(),
-      'authenticated',
-      'authenticated',
-      v_email,
-      crypt(v_password, gen_salt('bf', 10)),
-      now(), now(), now(), now(),
-      '{"provider":"email","providers":["email"]}'::jsonb,
-      jsonb_build_object('full_name', v_full_name, 'country_id','MZ','role','country_manager'),
-      '', '', '', '', 0, '', '', now()
-    )
-    RETURNING id INTO v_user_id;
+    RAISE NOTICE 'Create the manager account through secure registration before assigning its role.';
+    RETURN;
   END IF;
 
   -- Profile
@@ -125,24 +107,8 @@ BEGIN
     DECLARE v_uid uuid; BEGIN
       SELECT id INTO v_uid FROM auth.users WHERE email = v_email;
       IF v_uid IS NULL THEN
-        INSERT INTO auth.users (
-          instance_id, id, aud, role, email,
-          encrypted_password, email_confirmed_at,
-          created_at, updated_at, last_sign_in_at,
-          raw_app_meta_data, raw_user_meta_data,
-          phone, phone_change_token, email_change, email_change_token, email_change_confirm_status,
-          recovery_token, confirmation_token, confirmation_sent_at
-        ) VALUES (
-          '00000000-0000-0000-0000-000000000000',
-          gen_random_uuid(),
-          'authenticated','authenticated', v_email,
-          crypt('Utente2026', gen_salt('bf', 10)),
-          now(), now(), now(), now(),
-          '{"provider":"email","providers":["email"]}'::jsonb,
-          jsonb_build_object('full_name', v_name, 'country_id','MZ','role','patient','province',v_province),
-          v_phone, '', '', '', 0, '', '', now()
-        )
-        RETURNING id INTO v_uid;
+        RAISE NOTICE 'Demo account missing; provision it through secure registration.';
+        CONTINUE;
       END IF;
 
       INSERT INTO public.profiles (user_id, full_name, phone, default_city, country_id)
@@ -510,7 +476,7 @@ ON CONFLICT DO NOTHING;
 
 -- ---------- 11. CONFIRMAR ESTADO FINAL ----------
 SELECT
-  'Gestor Nacional: gestor.nacional@medwalletmz.online / GestorNacional2026' as gestor_nacional,
+  'Gestor Nacional: gestor.nacional@medwalletmz.online / redefinição individual obrigatória' as gestor_nacional,
   (SELECT count(*) FROM public.ape_visits) as ape_visits_count,
   (SELECT count(*) FROM public.tb_dot_records) as tb_dot_count,
   (SELECT count(*) FROM public.art_adherence_logs) as art_adherence_count,
@@ -522,8 +488,8 @@ SELECT
 -- RESUMO DA MIGRATION
 -- =====================================================================
 -- ✅ Gestor Nacional criado: gestor.nacional@medwalletmz.online
--- ✅ Password: GestorNacional2026
--- ✅ 5 utentes de demonstração criados (utente.X@medwalletmz.online / Utente2026)
+-- ✅ Password: redefinição individual obrigatória
+-- ✅ 5 utentes de demonstração criados (utente.X@medwalletmz.online / redefinição individual obrigatória)
 -- ✅ 12 visitas APE seed
 -- ✅ 8 casos TB DOT seed
 -- ✅ 10 logs ART adherence seed

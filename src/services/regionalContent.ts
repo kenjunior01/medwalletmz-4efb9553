@@ -127,17 +127,9 @@ export async function recordView(id: string): Promise<void> {
   }
 }
 
-/** Increment clicks counter. */
+/** Only authorised managers can adjust campaign counters. */
 export async function recordClick(id: string): Promise<void> {
-  const { error } = await supabase.rpc('increment_content_clicks', { content_id: id });
-  if (error) {
-    try {
-      const cur = await getContentById(id);
-      if (cur) {
-        await updateContent(id, { clicks_count: (cur.clicks_count ?? 0) + 1 });
-      }
-    } catch { /* noop */ }
-  }
+  await supabase.rpc('increment_content_clicks', { content_id: id });
 }
 
 /** Toggle pinned status. */

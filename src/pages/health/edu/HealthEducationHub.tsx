@@ -426,19 +426,21 @@ function QuizInline({
   onDone,
 }: {
   quiz: ArticleQuiz;
-  onDone: (correct: number) => void;
+  onDone: (correct: number, answers: number[]) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [correct, setCorrect] = useState(0);
   const [finished, setFinished] = useState(false);
   const [recorded, setRecorded] = useState(false);
+  const [answers, setAnswers] = useState<number[]>([]);
 
   const q = quiz.questions[index];
 
   const pick = (i: number) => {
     if (picked !== null) return;
     setPicked(i);
+    setAnswers((previous) => [...previous, i]);
     if (i === q.correct) setCorrect((c) => c + 1);
   };
 
@@ -455,9 +457,9 @@ function QuizInline({
   useEffect(() => {
     if (finished && !recorded) {
       setRecorded(true);
-      onDone(correct);
+      onDone(correct, answers);
     }
-  }, [finished, recorded, correct, onDone]);
+  }, [finished, recorded, correct, answers, onDone]);
 
   if (finished) {
     const best = loadPulse().quizBest[quiz.articleId] ?? 0;
@@ -480,6 +482,7 @@ function QuizInline({
             setCorrect(0);
             setFinished(false);
             setRecorded(false);
+            setAnswers([]);
           }}
         >
           <RotateCcw className="mr-1 h-3 w-3" /> Tentar outra vez
@@ -777,21 +780,22 @@ export default function HealthEducationHub() {
                       </p>
                     ))}
                   </div>
-                  {quizFor(selected.id) && (
+                  {(() => {
+                    const quiz = quizFor(selected.id);
+                    return quiz ? (
                     <div className="mt-6">
                       <QuizInline
-                        quiz={quizFor(selected.id)!}
-                        onDone={(correct) => {
+                        quiz={quiz}
+                        onDone={(correct, answers) => {
                           const { state } = recordQuiz(selected.id, correct);
                           setPulse(state);
                           // F39 — sincroniza os Pulse points no servidor (melhor
                           // score por quiz, tecto diário; silencioso se offline/anónimo).
                           if (user) {
                             (supabase as any)
-                              .rpc('award_pulse_points', {
+                              .rpc('submit_education_quiz', {
                                 p_article_id: selected.id,
-                                p_correct: correct,
-                                p_points_per_correct: POINTS_PER_CORRECT,
+                                p_answers: answers,
                               })
                               .then(({ data }: { data: unknown }) => {
                                 const r = data as { success?: boolean; points_awarded?: number } | null;
@@ -806,7 +810,8 @@ export default function HealthEducationHub() {
                         }}
                       />
                     </div>
-                )}
+                    ) : null;
+                  })()}
                   <div className="mt-6 rounded-xl bg-amber-50 border border-amber-200 p-3 flex items-start gap-2">
                     <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
                     <p className="text-xs text-amber-900">

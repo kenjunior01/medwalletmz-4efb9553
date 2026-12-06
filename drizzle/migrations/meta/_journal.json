@@ -22,6 +22,27 @@
       "when": 1796532247704,
       "tag": "0002_secure_health_voucher_generation",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796533023141,
+      "tag": "0003_secure_selected_rewards_subscriptions_and_campaign_metrics",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796533301754,
+      "tag": "0004_preserve_nonrecursive_donation_participant_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796533359124,
+      "tag": "0005_allow_server_validated_free_trial_payment_method",
+      "breakpoints": true
     }
   ]
 }

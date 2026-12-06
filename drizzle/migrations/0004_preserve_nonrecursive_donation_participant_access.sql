@@ -1,0 +1,5 @@
+CREATE OR REPLACE FUNCTION public.can_manage_blood_match(p_request_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT auth.uid() IS NOT NULL AND (public.has_role(auth.uid(),'admin') OR EXISTS(SELECT 1 FROM public.blood_requests WHERE id=p_request_id AND created_by=auth.uid())); $$;
+REVOKE ALL ON FUNCTION public.can_manage_blood_match(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.can_manage_blood_match(uuid) TO authenticated;
+ALTER POLICY "donor sees own matches" ON public.blood_donation_matches USING (donor_user_id=(SELECT auth.uid()) OR public.can_manage_blood_match(request_id));
+ALTER POLICY "involved updates match" ON public.blood_donation_matches USING (donor_user_id=(SELECT auth.uid()) OR public.can_manage_blood_match(request_id)) WITH CHECK (donor_user_id=(SELECT auth.uid()) OR public.can_manage_blood_match(request_id));

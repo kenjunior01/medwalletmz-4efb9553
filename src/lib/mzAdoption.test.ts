@@ -16,6 +16,7 @@ const mockOrder = vi.fn();
 const mockLimit = vi.fn();
 const mockMaybeSingle = vi.fn();
 const mockSingle = vi.fn();
+const mockRpc = vi.fn();
 
 const chain = {
   select: mockSelect,
@@ -32,6 +33,7 @@ Object.values(chain).forEach((fn) => fn.mockReturnValue(chain));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: vi.fn(() => chain),
+    rpc: (...args: unknown[]) => mockRpc(...args),
   },
 }));
 
@@ -110,6 +112,21 @@ describe('startFreeTrial', () => {
     expect(result.success).toBe(false);
     expect(result.errorCode).toBe('PLAN_NOT_ELIGIBLE');
   });
+
+  it('o servidor escolhe o titular e recusa repetir o período gratuito', async () => {
+    mockRpc.mockResolvedValue({ data: { success: false, errorCode: 'ALREADY_USED_TRIAL' }, error: null });
+    const result = await startFreeTrial({ userId: 'untrusted-user-id', planSlug: 'plus-individual' });
+    expect(mockRpc).toHaveBeenCalledWith('start_free_trial', { p_plan_slug: 'plus-individual' });
+    expect(mockInsert).not.toHaveBeenCalled();
+    expect(result.errorCode).toBe('ALREADY_USED_TRIAL');
+  });
+
+  it('devolve a assinatura criada pelo servidor', async () => {
+    mockRpc.mockResolvedValue({ data: { success: true, subscriptionId: 'verified-sub', expiresAt: '2027-01-05T00:00:00Z' }, error: null });
+    const result = await startFreeTrial({ userId: 'u1', planSlug: 'plus-individual' });
+    expect(result).toEqual({ success: true, subscriptionId: 'verified-sub', expiresAt: '2027-01-05T00:00:00Z' });
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
 });
 
 describe('getFreeTrialDaysRemaining', () => {
@@ -131,8 +148,8 @@ describe('getFreeTrialDaysRemaining', () => {
     });
     const result = await getFreeTrialDaysRemaining('u1');
     expect(result).not.toBeNull();
-    expect(result!).toBeGreaterThan(13);
-    expect(result!).toBeLessThanOrEqual(15);
+    expect(result).toBeGreaterThan(13);
+    expect(result).toBeLessThanOrEqual(15);
   });
 
   it('retorna 0 se trial já expirou', async () => {

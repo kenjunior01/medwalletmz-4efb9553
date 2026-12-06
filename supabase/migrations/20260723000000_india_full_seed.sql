@@ -28,7 +28,7 @@ VALUES (
 ON CONFLICT (id) DO NOTHING;
 
 -- ---------- 3. CREATE medhindi USER (COUNTRY MANAGER FOR INDIA) ----------
--- Password: Medhindi2026 (bcrypt-hashed via pgcrypto)
+-- Password: redefinição individual obrigatória (bcrypt-hashed via pgcrypto)
 -- Email:    medhindi@medwallet.in
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -40,29 +40,8 @@ BEGIN
   -- Skip if user already exists
   SELECT id INTO v_user_id FROM auth.users WHERE email = v_email;
   IF v_user_id IS NULL THEN
-    INSERT INTO auth.users (
-      instance_id, id, aud, role, email,
-      encrypted_password, email_confirmed_at,
-      created_at, updated_at, last_sign_in_at,
-      raw_app_meta_data, raw_user_meta_data,
-      phone, phone_change_token, email_change, email_change_token, email_change_confirm_status,
-      recovery_token, confirmation_token, confirmation_sent_at
-    ) VALUES (
-      '00000000-0000-0000-0000-000000000000',
-      gen_random_uuid(),
-      'authenticated',
-      'authenticated',
-      v_email,
-      crypt('Medhindi2026', gen_salt('bf', 10)),
-      now(),
-      now(),
-      now(),
-      now(),
-      '{"provider":"email","providers":["email"]}'::jsonb,
-      '{"full_name":"MedHindi Regional Manager","country_id":"IN","role":"country_manager"}'::jsonb,
-      '', '', '', '', 0, '', '', now()
-    )
-    RETURNING id INTO v_user_id;
+    RAISE NOTICE 'Create the manager account through secure registration before assigning its role.';
+    RETURN;
   END IF;
 
   -- Profile (idempotent)

@@ -4,3 +4,5 @@
 - Keep clinical verification, account suspension and reward balances protected with server-side guards; row ownership alone does not authorize those fields.
 - Use individual encrypted App User Connector credentials for doctors' calendars; never fall back to a workspace calendar.
 - Use the linked ElevenLabs account only for server-side speech synthesis, keeping NVIDIA responsible for clinical reasoning.
+- Validate subscription activation and educational answers in authenticated database functions; clients submit choices, never trusted scores or activation status.
+- Require administrator-verified challenge progress and donation completion before rewards; preserve completed records to prevent replay.

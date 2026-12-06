@@ -5985,6 +5985,7 @@ export type Database = {
           created_at: string
           current_value: number
           id: string
+          progress_verified_at: string | null
           user_id: string
         }
         ComputedFields: never
@@ -5994,6 +5995,7 @@ export type Database = {
           created_at?: string
           current_value?: number
           id?: string
+          progress_verified_at?: string | null
           user_id: string
         }
         Update: {
@@ -6002,6 +6004,7 @@ export type Database = {
           created_at?: string
           current_value?: number
           id?: string
+          progress_verified_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -6934,6 +6937,10 @@ export type Database = {
         Returns: Json
       }
       bootstrap_admin: { Args: Record<PropertyKey, never>; Returns: Json }
+      can_manage_blood_match: {
+        Args: { p_request_id: string }
+        Returns: boolean
+      }
       cancel_health_voucher: {
         Args: { p_voucher_id: string }
         Returns: boolean
@@ -7521,8 +7528,17 @@ export type Database = {
         }
         Returns: Json
       }
+      score_education_answers: {
+        Args: { p_answers: number[]; p_article_id: string }
+        Returns: number
+      }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      start_free_trial: { Args: { p_plan_slug: string }; Returns: Json }
+      submit_education_quiz: {
+        Args: { p_answers: number[]; p_article_id: string }
+        Returns: Json
+      }
       update_vehicle_photos: {
         Args: {
           p_driver_id: string

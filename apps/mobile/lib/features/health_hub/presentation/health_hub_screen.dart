@@ -911,10 +911,12 @@ class _QuizCardState extends State<_QuizCard> {
   int? _picked;
   bool _finished = false;
   bool _recorded = false;
+  final List<int> _answers = [];
 
   void _pick(int i) {
     if (_picked != null) return;
     setState(() => _picked = i);
+    _answers.add(i);
     if (i == widget.quiz.questions[_index].correct) _correct++;
   }
 
@@ -939,10 +941,9 @@ class _QuizCardState extends State<_QuizCard> {
     final uid = Supabase.instance.client.auth.currentUser?.id;
     if (uid != null) {
       try {
-        await Supabase.instance.client.rpc('award_pulse_points', params: {
+        await Supabase.instance.client.rpc('submit_education_quiz', params: {
           'p_article_id': widget.quiz.articleId,
-          'p_correct': _correct,
-          'p_points_per_correct': kPointsPerCorrect,
+          'p_answers': _answers,
         });
       } catch (_) {
         // falha de rede: ignora — a sincronização do melhor score ocorre
@@ -959,6 +960,7 @@ class _QuizCardState extends State<_QuizCard> {
       _picked = null;
       _finished = false;
       _recorded = false;
+      _answers.clear();
     });
   }
 

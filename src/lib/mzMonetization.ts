@@ -639,8 +639,7 @@ export async function hasUsedFreeTrial(userId: string): Promise<boolean> {
 
 /**
  * Activa um free trial de 30 dias num plano elegível, sem pagamento.
- * Cria subscription com status='active' directamente, amount_paid=0,
- * e metadata FREE_TRIAL no admin_notes.
+ * O servidor valida elegibilidade, sessão e uso único antes de activar.
  */
 export async function startFreeTrial(opts: {
   userId: string;
@@ -657,66 +656,17 @@ export async function startFreeTrial(opts: {
       errorMessage: `Plano não elegível para trial. Elegíveis: ${FREE_TRIAL_PLAN_SLUGS.join(', ')}`,
     };
   }
-  if (await hasUsedFreeTrial(userId)) {
-    return {
-      success: false,
-      errorCode: 'ALREADY_USED_TRIAL',
-      errorMessage: 'Já usou o seu período gratuito de 30 dias.',
-    };
-  }
-
-  // Verifica se já tem subscrição activa
-  const current = await getUserActiveSubscription(userId);
-  if (current.status === 'active') {
-    return {
-      success: false,
-      errorCode: 'ALREADY_ACTIVE',
-      errorMessage: 'Já tem uma subscrição activa.',
-    };
-  }
-
-  const planId = await fetchPlanIdBySlug(planSlug);
-  if (!planId) {
-    return {
-      success: false,
-      errorCode: 'PLAN_NO_UUID',
-      errorMessage: 'ID do plano não encontrado. Aplica o migration SQL.',
-    };
-  }
-
-  const startedAt = new Date();
-  const expiresAt = new Date(startedAt);
-  expiresAt.setDate(expiresAt.getDate() + FREE_TRIAL_DAYS);
-
   try {
-    const { data, error } = await supabase
-      .from('subscriptions')
-      .insert({
-        user_id: userId,
-        plan_id: planId,
-        status: 'active',
-        payment_method: 'free_trial',
-        amount_paid: 0,
-        started_at: startedAt.toISOString(),
-        expires_at: expiresAt.toISOString(),
-        admin_notes: `FREE_TRIAL · ${planSlug} · ${FREE_TRIAL_DAYS}d · iniciado ${startedAt.toISOString()}`,
-      })
-      .select('id')
-      .single();
-
-    if (error || !data?.id) {
+    const { data, error } = await supabase.rpc('start_free_trial', { p_plan_slug: planSlug });
+    const result = data as unknown as FreeTrialResult | null;
+    if (error || !result) {
       return {
         success: false,
         errorCode: 'INSERT_FAILED',
-        errorMessage: error?.message ?? 'Falha ao activar trial.',
+        errorMessage: 'Falha ao activar o período gratuito. Tente novamente.',
       };
     }
-
-    return {
-      success: true,
-      subscriptionId: data.id as string,
-      expiresAt: expiresAt.toISOString(),
-    };
+    return result;
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : String(e);
     return { success: false, errorCode: 'INSERT_FAILED', errorMessage: msg };
