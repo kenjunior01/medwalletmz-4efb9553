@@ -872,6 +872,8 @@
     "tab_pharmacies": "Farmacias",
     "tab_drivers": "Entregadores",
     "no_plans": "Sem planos disponiveis para este perfil por enquanto.",
+    "uk_plans_coming_soon": "UK plans are billed monthly in GBP and include a 14-day trial for eligible new subscribers.",
+    "uk_view_plans": "View UK plans",
     "month": "mes",
     "year": "ano",
     "subscribe_btn": "Subscrever"

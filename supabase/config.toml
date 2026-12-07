@@ -12,3 +12,9 @@ verify_jwt = false
 
 [functions.dispatch-automated-notifications]
 verify_jwt = false
+
+[functions.uk-paypal-subscriptions]
+verify_jwt = false
+
+[functions.uk-paypal-webhook]
+verify_jwt = false

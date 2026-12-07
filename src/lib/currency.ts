@@ -1,4 +1,4 @@
-export type CurrencyCode = 'MZN' | 'BRL' | 'AOA' | 'INR' | 'EUR' | 'USD' | 'ZAR';
+export type CurrencyCode = 'MZN' | 'BRL' | 'AOA' | 'INR' | 'EUR' | 'GBP' | 'USD' | 'ZAR';
 
 export const CURRENCIES: Record<CurrencyCode, { symbol: string; locale: string; name: string }> = {
   MZN: { symbol: 'MT', locale: 'pt-MZ', name: 'Metical' },
@@ -6,6 +6,7 @@ export const CURRENCIES: Record<CurrencyCode, { symbol: string; locale: string; 
   AOA: { symbol: 'Kz', locale: 'pt-AO', name: 'Kwanza' },
   INR: { symbol: '₹', locale: 'en-IN', name: 'Rupia' },
   EUR: { symbol: '€', locale: 'pt-PT', name: 'Euro' },
+  GBP: { symbol: '£', locale: 'en-GB', name: 'Pound sterling' },
   USD: { symbol: '$', locale: 'en-US', name: 'Dólar' },
   ZAR: { symbol: 'R', locale: 'en-ZA', name: 'Rand' },
 };

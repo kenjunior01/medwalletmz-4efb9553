@@ -15,7 +15,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, type MotionStyle } from 'framer-motion';
 import {
   Bike, Car, Footprints, Power, PowerOff, TrendingUp,
   Package, Clock, DollarSign, Star, CheckCircle2, AlertTriangle,
@@ -525,7 +525,7 @@ function ReviewRow({ label, value }: { label: string; value?: string }) {
 /* ============ Dashboard (Uber-inspired, dark theme) ============ */
 
 /** Subtle map-like gradient backdrop (pure CSS, no real map). */
-const MAP_BACKDROP_STYLE: React.CSSProperties = {
+const MAP_BACKDROP_STYLE: MotionStyle = {
   backgroundColor: '#020617',
   backgroundImage: `
     radial-gradient(circle at 18% 28%, rgba(16,185,129,0.10) 0%, transparent 38%),

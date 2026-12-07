@@ -45,6 +45,11 @@ export default function SubscribePlans() {
   useEffect(() => {
     (async () => {
       setLoading(true);
+      if (country?.id === 'GB') {
+        setPlans([]);
+        setLoading(false);
+        return;
+      }
       const { data } = await supabase
         .from("subscription_plans")
         .select("*")
@@ -54,7 +59,7 @@ export default function SubscribePlans() {
       setPlans((data as any) || []);
       setLoading(false);
     })();
-  }, [audience]);
+  }, [audience, country?.id]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -81,6 +86,13 @@ export default function SubscribePlans() {
 
         {loading ? (
           <p className="text-center text-muted-foreground py-8">{t('common.loading')}</p>
+        ) : country?.id === 'GB' ? (
+          <Card className="p-8 text-center text-muted-foreground space-y-4">
+            <p>{t('subscribe.uk_plans_coming_soon')}</p>
+            <Button className="mx-auto" onClick={() => nav('/uk/plans')}>
+              {t('subscribe.uk_view_plans')}
+            </Button>
+          </Card>
         ) : plans.length === 0 ? (
           <Card className="p-8 text-center text-muted-foreground">
             {t('subscribe.no_plans')}

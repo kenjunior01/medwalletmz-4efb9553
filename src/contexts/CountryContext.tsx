@@ -188,6 +188,26 @@ const STATIC_COUNTRIES: Country[] = [
     }
   },
   {
+    id: 'GB', name: 'United Kingdom', currency_code: 'GBP', currency_symbol: '£', phone_code: '44',
+    default_locale: 'en', supported_locales: ['en'], timezone: 'Europe/London',
+    region: 'europe', region_label: 'Europa',
+    branding_config: {
+      primary_color: '#1e3a8a',
+      secondary_color: '#ffffff',
+      accent_color: '#dc2626',
+    },
+    config: {
+      cities: ['London', 'Manchester', 'Birmingham', 'Glasgow', 'Leeds', 'Bristol'],
+      phone_placeholder: '+44 7XXX XXXXXX',
+      health_categories: ['clinic', 'hospital', 'laboratory'],
+      features: ['health_records', 'medication_reminders', 'family_profiles', 'document_sharing'],
+      payment_methods: [
+        { id: 'stripe', name: 'Credit/Debit Card', type: 'card', icon: '💳' },
+        { id: 'apple_pay', name: 'Apple Pay', type: 'wallet', icon: '🍎' },
+      ],
+    },
+  },
+  {
     id: 'PT', name: 'Portugal', currency_code: 'EUR', currency_symbol: '€', phone_code: '351',
     default_locale: 'pt', supported_locales: ['pt', 'en', 'es', 'fr', 'af', 'hi', 'pt-BR'], timezone: 'Europe/Lisbon',
     region: 'europe', region_label: 'Europa',
@@ -535,7 +555,7 @@ export const REGIONS = [
   { id: 'africa_north', label: 'África do Norte', emoji: '🏜️', countries: ['MA', 'EG'] },
   { id: 'africa_central', label: 'África Central', emoji: '🌳', countries: ['CM', 'CD', 'ST'] },
   { id: 'latam', label: 'América Latina', emoji: '🌎', countries: ['BR'] },
-  { id: 'europe', label: 'Europa', emoji: '🏰', countries: ['PT'] },
+  { id: 'europe', label: 'Europa', emoji: '🏰', countries: ['GB', 'PT'] },
   { id: 'asia', label: 'Ásia', emoji: '🌏', countries: ['IN'] },
 ] as const;
 

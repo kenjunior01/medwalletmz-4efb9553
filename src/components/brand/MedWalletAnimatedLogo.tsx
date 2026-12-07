@@ -129,8 +129,8 @@ export function MedWalletAnimatedLogo({
             strokeWidth="4"
             strokeLinecap="round"
             strokeLinejoin="round"
-            initial={animated ? { pathLength: 0 } : false}
-            animate={{ pathLength: 1 }}
+            initial={animated ? { opacity: 0 } : false}
+            animate={{ opacity: 1 }}
             transition={{ delay: 0.4, duration: 0.6, ease: 'easeOut' }}
           />
         </motion.g>
@@ -158,8 +158,8 @@ export function MedWalletAnimatedLogo({
             strokeWidth="4"
             strokeLinecap="round"
             strokeLinejoin="round"
-            initial={animated ? { pathLength: 0 } : false}
-            animate={{ pathLength: 1 }}
+            initial={animated ? { opacity: 0 } : false}
+            animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 0.6, ease: 'easeOut' }}
           />
         </motion.g>

@@ -38,6 +38,7 @@ const CITY_COORDINATES: Record<string, Coordinates & { country: string }> = {
   'Luanda': { latitude: -8.8390, longitude: 13.2894, country: 'AO' },
   'Lisboa': { latitude: 38.7223, longitude: -9.1393, country: 'PT' },
   'Johannesburg': { latitude: -26.2041, longitude: 28.0473, country: 'ZA' },
+  'London': { latitude: 51.5072, longitude: -0.1276, country: 'GB' },
   'Mumbai': { latitude: 19.0760, longitude: 72.8777, country: 'IN' },
 };
 
@@ -46,6 +47,7 @@ const DEFAULT_CITY_BY_COUNTRY: Record<string, string> = {
   'BR': 'São Paulo',
   'AO': 'Luanda',
   'ZA': 'Johannesburg',
+  'GB': 'London',
   'IN': 'Mumbai',
   'PT': 'Lisboa',
 };
@@ -55,6 +57,7 @@ const guessCountryFromTimezone = (): string => {
   if (tz.includes('Sao_Paulo') || tz.includes('Brazil')) return 'BR';
   if (tz.includes('Luanda')) return 'AO';
   if (tz.includes('Johannesburg')) return 'ZA';
+  if (tz.includes('London')) return 'GB';
   if (tz.includes('Kolkata')) return 'IN';
   if (tz.includes('Lisbon')) return 'PT';
   if (tz.includes('Maputo')) return 'MZ';

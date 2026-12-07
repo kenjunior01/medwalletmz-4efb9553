@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCountry } from '@/contexts/CountryContext';
 import { Button } from '@/components/ui/button';
@@ -123,7 +124,7 @@ export default function PharmacyProfile() {
   const handleSave = async () => {
     if (!user || !profile) return;
     setSaving(true);
-    const updates: Record<string, any> = {};
+    const updates: TablesUpdate<'stores'> = {};
     if (editForm.name) updates.name = editForm.name;
     if (editForm.description !== undefined) updates.description = editForm.description;
     if (editForm.phone) updates.phone = editForm.phone;

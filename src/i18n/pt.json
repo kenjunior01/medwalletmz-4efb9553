@@ -913,6 +913,8 @@
     "tab_pharmacies": "Farmacias",
     "tab_drivers": "Entregadores",
     "no_plans": "Sem planos disponiveis para este perfil por enquanto.",
+    "uk_plans_coming_soon": "Os planos do Reino Unido sao mensais em GBP e incluem 14 dias de trial para novos subscritores elegiveis.",
+    "uk_view_plans": "Ver planos do Reino Unido",
     "month": "mes",
     "year": "ano",
     "subscribe_btn": "Subscrever"

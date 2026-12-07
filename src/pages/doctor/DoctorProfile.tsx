@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCountry } from '@/contexts/CountryContext';
 import { Button } from '@/components/ui/button';
@@ -104,7 +105,7 @@ export default function DoctorProfile() {
   const handleSave = async () => {
     if (!user || !profile) return;
     setSaving(true);
-    const updates: Record<string, any> = {};
+    const updates: TablesUpdate<'doctor_profiles'> = {};
     if (editForm.full_name) updates.full_name = editForm.full_name;
     if (editForm.specialization) updates.specialization = editForm.specialization;
     if (editForm.bio !== undefined) updates.bio = editForm.bio;
