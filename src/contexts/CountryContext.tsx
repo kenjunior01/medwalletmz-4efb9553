@@ -4,7 +4,7 @@ import { useLocation } from '@/contexts/LocationContext';
 import { hexToHslComponents } from '@/lib/colors';
 import { RegionThemeProvider } from '@/themes/RegionThemeProvider';
 
-// Translations — only pt is loaded eagerly (default locale).
+// Translations — only pt is loaded eagerly as a fallback.
 // All other locales are loaded on-demand via dynamic import().
 import pt from '@/i18n/pt.json';
 
@@ -547,6 +547,8 @@ const STATIC_COUNTRIES: Country[] = [
   }
 ];
 
+const UK_LAUNCH_COUNTRY = STATIC_COUNTRIES.find(country => country.id === 'GB') || STATIC_COUNTRIES[0];
+
 /** Regional groupings — used for Regional Manager hierarchy */
 export const REGIONS = [
   { id: 'africa_south', label: 'África Austral', emoji: '🌍', countries: ['MZ', 'AO', 'ZA'] },
@@ -585,30 +587,25 @@ const CountryContext = createContext<CountryContextType | undefined>(undefined);
 
 export function CountryProvider({ children }: { children: ReactNode }) {
   const { countryCode: gpsCountry, setCountryCode } = useLocation();
-  const [country, setCountry] = useState<Country | null>(null);
+  const [country, setCountry] = useState<Country | null>(() => {
+    try {
+      const savedCountryId = localStorage.getItem('selectedCountryId') || gpsCountry;
+      return STATIC_COUNTRIES.find(item => item.id === savedCountryId) || UK_LAUNCH_COUNTRY;
+    } catch {
+      return UK_LAUNCH_COUNTRY;
+    }
+  });
   const [allCountries, setAllCountries] = useState<Country[]>(STATIC_COUNTRIES);
   const [locale, setLocale] = useState(() => {
-    let detected = 'pt';
     try {
       const saved = localStorage.getItem('appLocale');
-      if (saved) { detected = saved; }
-      else {
-        const detectedCountry = STATIC_COUNTRIES.find(c => c.id === gpsCountry);
-        if (detectedCountry) detected = detectedCountry.default_locale;
-        else {
-          const browserLang = navigator.language.split('-')[0];
-          const map: Record<string, string> = {
-            'pt': 'pt', 'en': 'en', 'hi': 'hi', 'es': 'es', 'fr': 'fr', 'af': 'af'
-          };
-          detected = map[browserLang] || 'en';
-        }
-      }
+      if (saved) return saved;
     } catch {
-      detected = 'pt';
+      // Fall back to the product's launch language when storage is unavailable.
     }
-    // Fire-and-forget preload for non-pt locales
-    if (detected !== 'pt') ensureLocale(detected);
-    return detected;
+    // Fire-and-forget preload for the default locale.
+    ensureLocale('en');
+    return 'en';
   });
   const [loading, setLoading] = useState(true);
 
@@ -646,6 +643,21 @@ export function CountryProvider({ children }: { children: ReactNode }) {
     // Preload the selected locale translation if not already loaded
     ensureLocale(locale);
   }, [locale]);
+
+  useEffect(() => {
+    const portugueseTags: Record<string, string> = {
+      MZ: 'pt-MZ',
+      BR: 'pt-BR',
+      AO: 'pt-AO',
+      PT: 'pt-PT',
+    };
+    const languageTag = locale === 'en' && country?.id === 'GB'
+      ? 'en-GB'
+      : locale === 'pt'
+        ? portugueseTags[country?.id ?? ''] || 'pt'
+        : locale;
+    document.documentElement.lang = languageTag;
+  }, [country?.id, locale]);
 
   useEffect(() => {
     if (country?.branding_config) {
@@ -686,7 +698,7 @@ export function CountryProvider({ children }: { children: ReactNode }) {
 
       if (error) {
         logger.warn('Countries table query failed, using static definitions:', error.message);
-        const initialCountry = STATIC_COUNTRIES.find(c => c.id === gpsCountry) || STATIC_COUNTRIES[0];
+        const initialCountry = STATIC_COUNTRIES.find(c => c.id === gpsCountry) || UK_LAUNCH_COUNTRY;
         setCountry(initialCountry);
         return;
       }
@@ -696,14 +708,17 @@ export function CountryProvider({ children }: { children: ReactNode }) {
         const staticC = STATIC_COUNTRIES.find(s => s.id === dbC.id);
         return { ...staticC, ...dbC };
       });
+      if (!merged.some(country => country.id === 'GB')) merged.push(UK_LAUNCH_COUNTRY);
 
-      setAllCountries(merged.length > 0 ? merged : STATIC_COUNTRIES);
+      setAllCountries(merged);
       const savedCountryId = localStorage.getItem('selectedCountryId') || gpsCountry;
-      const initialCountry = merged.find((c: any) => c.id === savedCountryId) || merged[0] || STATIC_COUNTRIES[0];
+      const initialCountry = merged.find((c: any) => c.id === savedCountryId)
+        || merged.find((c: any) => c.id === 'GB')
+        || UK_LAUNCH_COUNTRY;
       if (initialCountry) setCountry(initialCountry);
     } catch (error) {
       logger.error('Error fetching countries:', { error: error });
-      setCountry(STATIC_COUNTRIES[0]);
+      setCountry(STATIC_COUNTRIES.find(c => c.id === gpsCountry) || UK_LAUNCH_COUNTRY);
     } finally {
       setLoading(false);
     }
@@ -723,7 +738,7 @@ export function CountryProvider({ children }: { children: ReactNode }) {
     <CountryContext.Provider value={{
       country, allCountries, setCountryById, locale, setLocale, t, loading, reload: fetchCountries
     }}>
-      <RegionThemeProvider countryId={country?.id || 'MZ'}>
+      <RegionThemeProvider countryId={country?.id || 'GB'}>
         {children}
       </RegionThemeProvider>
     </CountryContext.Provider>

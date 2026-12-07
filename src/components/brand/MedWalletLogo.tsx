@@ -8,7 +8,7 @@
  * - A medical cross (+) is formed by the shared vertical crossing a horizontal stroke
  * - A heartbeat/ECG line weaves through the entire mark left to right
  * - A wallet silhouette (rounded rectangle) frames the letterforms
- * - A Mozambique 5-pointed star crowns the fusion point
+ * - A regional star accent is shown only for the Mozambique theme
  *
  * Animation sequence (GSAP):
  *  Phase 1: Wallet silhouette draws (stroke-dasharray)
@@ -47,7 +47,7 @@ export function MedWalletLogo({
 }: MedWalletLogoProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const { country } = useCountry();
-  const theme = getTheme(country?.id || 'MZ');
+  const theme = getTheme(country?.id || 'GB');
 
   const height = variant === 'icon' ? size : size * 0.5;
   const viewBox =
@@ -127,7 +127,7 @@ export function MedWalletLogo({
       tl.to(hb, { strokeDashoffset: 0, duration: 0.8 }, '-=0.5');
     }
 
-    // Phase 6: Star appears with sparkle
+    // Phase 6: Regional accent appears with sparkle
     const star = svgRef.current.querySelector('#mw-star');
     if (star) {
       gsap.set(star, {
@@ -279,12 +279,13 @@ export function MedWalletLogo({
           strokeLinecap="round" strokeLinejoin="round" opacity="0.6"
         />
 
-        {/* Mozambique 5-pointed star at the fusion apex */}
-        <polygon
-          id="mw-star"
-          points="50,8 51.1,10.5 53.8,10.8 51.7,12.6 52.4,15.2 50,13.8 47.6,15.2 48.3,12.6 46.2,10.8 48.9,10.5"
-          fill={theme.logo.accent} opacity="0.9" filter="url(#mw-glow-accent)"
-        />
+        {country?.id === 'MZ' && (
+          <polygon
+            id="mw-star"
+            points="50,8 51.1,10.5 53.8,10.8 51.7,12.6 52.4,15.2 50,13.8 47.6,15.2 48.3,12.6 46.2,10.8 48.9,10.5"
+            fill={theme.logo.accent} opacity="0.9" filter="url(#mw-glow-accent)"
+          />
+        )}
       </svg>
     );
   }
@@ -348,12 +349,13 @@ export function MedWalletLogo({
           strokeLinecap="round" strokeLinejoin="round" opacity="0.55"
         />
 
-        {/* Mozambique star */}
-        <polygon
-          id="mw-star"
-          points="70,1.5 70.9,3.8 73.3,3.9 71.4,5.5 72.1,7.8 70,6.5 67.9,7.8 68.6,5.5 66.7,3.9 69.1,3.8"
-          fill={theme.logo.accent} opacity="0.85" filter="url(#mw-glow-accent)"
-        />
+        {country?.id === 'MZ' && (
+          <polygon
+            id="mw-star"
+            points="70,1.5 70.9,3.8 73.3,3.9 71.4,5.5 72.1,7.8 70,6.5 67.9,7.8 68.6,5.5 66.7,3.9 69.1,3.8"
+            fill={theme.logo.accent} opacity="0.85" filter="url(#mw-glow-accent)"
+          />
+        )}
       </svg>
     );
   }
@@ -437,12 +439,13 @@ export function MedWalletLogo({
         strokeLinecap="round" strokeLinejoin="round" opacity="0.6"
       />
 
-      {/* Mozambique 5-pointed star at the fusion apex (top center) */}
-      <polygon
-        id="mw-star"
-        points="100,2 101.5,5.9 105.7,6.2 102.5,8.8 103.5,12.9 100,10.6 96.5,12.9 97.5,8.8 94.3,6.2 98.5,5.9"
-        fill={theme.logo.accent} opacity="0.9" filter="url(#mw-glow-accent)"
-      />
+      {country?.id === 'MZ' && (
+        <polygon
+          id="mw-star"
+          points="100,2 101.5,5.9 105.7,6.2 102.5,8.8 103.5,12.9 100,10.6 96.5,12.9 97.5,8.8 94.3,6.2 98.5,5.9"
+          fill={theme.logo.accent} opacity="0.9" filter="url(#mw-glow-accent)"
+        />
+      )}
 
       {/* Brand text */}
       {showText && (

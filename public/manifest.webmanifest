@@ -1,7 +1,7 @@
 {
-  "name": "MedWallet — Saúde, Farmácia e Veterinária",
+  "name": "MedWallet — Your health, organised",
   "short_name": "MedWallet",
-  "description": "Plataforma integrada de saúde, farmácia e veterinária com pagamentos localizados. Consultas médicas, telemedicina, triagem IA e carteira de saúde digital.",
+  "description": "A global platform for organising health information and care, launching first in the United Kingdom.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,7 +9,7 @@
   "orientation": "portrait-primary",
   "background_color": "#F0F4FF",
   "theme_color": "#1E6B9C",
-  "lang": "pt-MZ",
+  "lang": "en-GB",
   "dir": "ltr",
   "categories": ["health", "medical", "lifestyle", "shopping"],
   "id": "/?source=pwa",
@@ -22,30 +22,30 @@
   ],
   "shortcuts": [
     {
-      "name": "Marcar consulta",
-      "short_name": "Consulta",
-      "description": "Agendar uma consulta médica",
+      "name": "Book an appointment",
+      "short_name": "Appointments",
+      "description": "Find and book healthcare appointments",
       "url": "/health/doctors?source=shortcut",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Farmácia",
-      "short_name": "Farmácia",
-      "description": "Encomendar medicamentos",
+      "name": "Pharmacy",
+      "short_name": "Pharmacy",
+      "description": "Browse pharmacy services",
       "url": "/pharmacy?source=shortcut",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Triagem IA",
-      "short_name": "Meddy",
-      "description": "Falar com o assistente de saúde IA",
+      "name": "Health assistant",
+      "short_name": "Assistant",
+      "description": "Open the MedWallet health assistant",
       "url": "/health/triage?source=shortcut",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Minha carteira",
-      "short_name": "Carteira",
-      "description": "Ver saldo e histórico de pagamentos",
+      "name": "My wallet",
+      "short_name": "Wallet",
+      "description": "View your wallet and payment history",
       "url": "/wallet?source=shortcut",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }
@@ -56,7 +56,7 @@
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "MedWallet — Saúde, Farmácia e Veterinária"
+      "label": "MedWallet — Your health, organised"
     }
   ],
   "share_target": {

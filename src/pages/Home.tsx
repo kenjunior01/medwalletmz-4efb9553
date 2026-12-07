@@ -156,7 +156,17 @@ export default function Home() {
     });
 
     const recognition = new SpeechRecognition();
-    recognition.lang = country?.id === 'MZ' ? 'pt-MZ' : country?.id === 'BR' ? 'pt-BR' : 'pt-PT';
+    recognition.lang = country?.id === 'GB'
+      ? 'en-GB'
+      : country?.id === 'MZ'
+        ? 'pt-MZ'
+        : country?.id === 'BR'
+          ? 'pt-BR'
+          : country?.id === 'AO'
+            ? 'pt-AO'
+            : country?.id === 'PT'
+              ? 'pt-PT'
+              : country?.default_locale || 'en';
     recognition.continuous = false;
     recognition.maxAlternatives = 1;
 
@@ -176,7 +186,7 @@ export default function Home() {
     };
 
     recognition.start();
-  }, [country?.id, navigate, t]);
+  }, [country?.default_locale, country?.id, navigate, t]);
 
   const handleRefresh = useCallback(async () => {
     await Promise.all([
@@ -190,8 +200,8 @@ export default function Home() {
   return (
     <>
       <Seo
-        title={`MedWallet Global ${country?.id || ''} — Saúde, Farmácia e Veterinária`}
-        description={`Plataforma global de saúde. Consultas, farmácia 24h e veterinária com pagamentos em ${country?.currency_code || 'MZN'}.`}
+        title={`MedWallet — Your health, organised${country?.name ? ` | ${country.name}` : ''}`}
+        description="A global platform for organising health information and care, launching first in the United Kingdom."
         path="/"
       />
 
@@ -334,14 +344,14 @@ export default function Home() {
                   ) : (
                     <button
                       onClick={() => navigate('/wallet')}
-                      aria-label={`${t('home.wallet_card')} - ${wallet?.balance ?? 0} ${country?.currency_code || 'MZN'}`}
+                      aria-label={`${t('home.wallet_card')} - ${wallet?.balance ?? 0} ${country?.currency_code || 'GBP'}`}
                       className="bento-card p-5 bg-gradient-to-br from-primary to-primary/80 text-white flex flex-col justify-between h-40 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       <div>
                         <p className="text-[10px] uppercase font-bold tracking-widest opacity-70">{t('home.wallet_card')}</p>
                         <div className="flex items-baseline gap-1 mt-1">
                           <span className="text-3xl font-black tabular-nums">{Number(wallet?.balance ?? 0).toLocaleString()}</span>
-                          <span className="text-xs font-bold opacity-80">{country?.currency_code || 'MZN'}</span>
+                          <span className="text-xs font-bold opacity-80">{country?.currency_code || 'GBP'}</span>
                         </div>
                       </div>
                       <div className="flex items-center justify-between">
@@ -592,7 +602,7 @@ export default function Home() {
               <section className="px-4 mb-6">
                 <button
                   onClick={() => navigate('/suggest-place')}
-                  aria-label={`${t('health.suggest_place')} - +${country?.config?.registration_defaults?.reward_amount || 25} ${country?.currency_code || 'MZN'}`}
+                  aria-label={`${t('health.suggest_place')} - +${country?.config?.registration_defaults?.reward_amount || 25} ${country?.currency_code || 'GBP'}`}
                   className="w-full bento-card p-5 text-left bg-gold/5 border-gold/20 relative overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
                 >
                   <div className="relative flex items-center gap-4">
@@ -602,9 +612,9 @@ export default function Home() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <p className="font-black text-base">{t('health.suggest_place')}</p>
-                        <Badge className="bg-gold text-gold-foreground border-0 text-[10px] font-black">+{country?.config?.registration_defaults?.reward_amount || 25} {country?.currency_code || 'MZN'}</Badge>
+                        <Badge className="bg-gold text-gold-foreground border-0 text-[10px] font-black">+{country?.config?.registration_defaults?.reward_amount || 25} {country?.currency_code || 'GBP'}</Badge>
                       </div>
-                      <p className="text-xs text-muted-foreground font-medium mt-0.5">{t('health.map_health_country', { country: country?.name || 'Moçambique' })}</p>
+                      <p className="text-xs text-muted-foreground font-medium mt-0.5">{t('health.map_health_country', { country: country?.name || 'United Kingdom' })}</p>
                     </div>
                     <ArrowRight className="h-5 w-5 text-gold group-hover:translate-x-1 transition" />
                   </div>

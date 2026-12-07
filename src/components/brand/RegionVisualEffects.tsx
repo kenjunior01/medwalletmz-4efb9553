@@ -351,7 +351,7 @@ function OverlayPattern({ pattern, theme }: { pattern: string; theme: RegionThem
 // ─── Main Component ─────────────────────────────────────────────────────────
 
 export function RegionVisualEffects({
-  countryCode = 'MZ',
+  countryCode = 'GB',
   intensity = 'normal',
   className,
 }: RegionVisualEffectsProps) {

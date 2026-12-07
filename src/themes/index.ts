@@ -8,8 +8,49 @@ import { ke, tz, ug, et, rw } from './africa-east';
 import { ng, gh, sn, ci, ma, eg, cm, cd, st, gw } from './africa-west-north';
 
 /** Complete theme registry — all 21 countries */
+const gb: RegionTheme = {
+  id: 'GB',
+  name: 'United Kingdom',
+  flag: '🇬🇧',
+  region: 'europe',
+  colors: {
+    primary: '#0F766E',
+    primaryLight: '#2DD4BF',
+    primaryDark: '#115E59',
+    secondary: '#1D4ED8',
+    secondaryLight: '#60A5FA',
+    accent: '#D97706',
+    accentLight: '#FBBF24',
+    background: '#F8FAFC',
+    surface: '#FFFFFF',
+    text: '#0F172A',
+    textMuted: '#64748B',
+  },
+  gradients: {
+    hero: 'linear-gradient(135deg, #0F766E 0%, #1D4ED8 100%)',
+    heroSubtle: 'linear-gradient(135deg, #F0FDFA 0%, #EFF6FF 100%)',
+    card: 'linear-gradient(145deg, #F0FDFA, #FFFFFF)',
+    accent: 'linear-gradient(135deg, #1D4ED8, #60A5FA)',
+    dark: 'linear-gradient(135deg, #134E4A, #1E3A8A)',
+  },
+  particles: {
+    colors: ['#2DD4BF', '#60A5FA', '#FBBF24'],
+    count: 20,
+    speed: 0.4,
+    size: 2,
+    opacity: 0.4,
+    shape: 'circle',
+    pattern: 'fireflies',
+  },
+  logo: { primary: '#0F766E', secondary: '#1D4ED8', accent: '#D97706', glow: '#0F766E40' },
+  pattern: { type: 'dots', opacity: 0.03, color: '#0F766E' },
+  symbol: '✚',
+};
+
+/** Complete theme registry — supported country themes */
 export const THEMES: Record<string, RegionTheme> = {
   MZ: mz,
+  GB: gb,
   BR: br,
   AO: ao,
   ZA: za,
@@ -35,7 +76,7 @@ export const THEMES: Record<string, RegionTheme> = {
 
 /** Get theme by country code */
 export function getTheme(countryCode: string): RegionTheme {
-  return THEMES[countryCode] || THEMES['MZ']; // Fallback to Mozambique
+  return THEMES[countryCode] || THEMES.GB;
 }
 
 /** Get all themes as array */

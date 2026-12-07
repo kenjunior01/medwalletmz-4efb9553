@@ -61,7 +61,7 @@ const guessCountryFromTimezone = (): string => {
   if (tz.includes('Kolkata')) return 'IN';
   if (tz.includes('Lisbon')) return 'PT';
   if (tz.includes('Maputo')) return 'MZ';
-  return 'MZ';
+  return 'GB';
 };
 
 export function LocationProvider({ children }: { children: ReactNode }) {
@@ -69,15 +69,19 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     try {
       return localStorage.getItem('selectedCountry') || guessCountryFromTimezone();
     } catch {
-      return 'MZ';
+      return 'GB';
     }
   });
 
   const [city, setCityState] = useState<string>(() => {
     try {
-      return localStorage.getItem('selectedCity') || DEFAULT_CITY_BY_COUNTRY[countryCode] || 'Maputo';
+      const savedCountry = localStorage.getItem('selectedCountry');
+      const savedCity = localStorage.getItem('selectedCity');
+      return savedCountry === countryCode && savedCity
+        ? savedCity
+        : DEFAULT_CITY_BY_COUNTRY[countryCode] || 'London';
     } catch {
-      return 'Maputo';
+      return 'London';
     }
   });
 

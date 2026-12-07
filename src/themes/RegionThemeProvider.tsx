@@ -18,7 +18,7 @@ interface RegionThemeProviderProps {
  * Can be used in any component to access region-specific styling.
  */
 export function useRegionTheme(countryId?: string): RegionTheme {
-  return useMemo(() => getTheme(countryId || 'MZ'), [countryId]);
+  return useMemo(() => getTheme(countryId || 'GB'), [countryId]);
 }
 
 /**

@@ -4,7 +4,7 @@
  * Creative combination of:
  * - M + W letterforms forming a wallet shape
  * - Health cross in the center
- * - Star element from Mozambique flag (configurable per region)
+ * - Optional Mozambique star accent
  * - Smooth gradient transitions matching the region theme
  */
 
@@ -164,18 +164,19 @@ export function MedWalletAnimatedLogo({
           />
         </motion.g>
 
-        {/* Star accent (top-right) */}
-        <motion.g
-          initial={animated ? { scale: 0, opacity: 0 } : false}
-          animate={{ scale: 1, opacity: 0.8 }}
-          transition={{ delay: 0.9, duration: 0.3, type: 'spring' }}
-        >
-          <polygon
-            points="95,18 97,24 104,24 99,28 101,35 95,31 89,35 91,28 86,24 93,24"
-            fill="white"
-            opacity="0.7"
-          />
-        </motion.g>
+        {theme.id === 'MZ' && (
+          <motion.g
+            initial={animated ? { scale: 0, opacity: 0 } : false}
+            animate={{ scale: 1, opacity: 0.8 }}
+            transition={{ delay: 0.9, duration: 0.3, type: 'spring' }}
+          >
+            <polygon
+              points="95,18 97,24 104,24 99,28 101,35 95,31 89,35 91,28 86,24 93,24"
+              fill="white"
+              opacity="0.7"
+            />
+          </motion.g>
+        )}
 
         {/* Pulse ring animation */}
         {animated && (

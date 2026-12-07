@@ -9,8 +9,8 @@ interface SEOHeadProps {
 }
 
 export function SEOHead({
-  title = 'MedWallet — Saúde, Farmácia e Veterinária',
-  description = 'Plataforma integrada de saúde, farmácia e veterinária com pagamentos localizados em Moçambique.',
+  title = 'MedWallet — Your health, organised',
+  description = 'A global platform for organising health information and care, launching first in the United Kingdom.',
   path = '/',
   type = 'website',
   image = 'https://medwalletmz.online/og-image.png',

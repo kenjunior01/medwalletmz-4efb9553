@@ -161,7 +161,7 @@ export function ConsultationCalendar({
   const { t, locale, country } = useCountry();
 
   const dateFnsLocale = DATE_FNS_LOCALES[locale] || pt;
-  const theme = getTheme(country?.id || 'MZ');
+  const theme = getTheme(country?.id || 'GB');
 
   // State
   const [view, setView] = useState<CalendarView>(defaultView);

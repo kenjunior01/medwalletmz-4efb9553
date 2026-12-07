@@ -131,7 +131,7 @@ const COUNTRY_SYMBOLS: Record<string, {
 };
 
 export function CountrySymbol({
-  countryCode = 'MZ',
+  countryCode = 'GB',
   size = 48,
   className,
   animated = false,

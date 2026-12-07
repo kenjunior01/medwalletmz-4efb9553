@@ -59,7 +59,7 @@ export function HealthCard({ patient, className }: HealthCardProps) {
   const { t, country } = useCountry();
   const [isFlipped, setIsFlipped] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
-  const theme = getTheme(country?.id || 'MZ');
+  const theme = getTheme(country?.id || 'GB');
 
   // Generate QR code from patient data (always called — conditionally skips inside)
   const generateQR = useCallback(async () => {

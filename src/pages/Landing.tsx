@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
 import {
   ArrowRight, Calendar, FileText, Heart, Pill, ShieldCheck, Users,
 } from '@/components/icons/lucide-compat';
 import { SEOHead } from '@/components/seo';
 import AnimatedBackground from '@/components/brand/AnimatedBackground';
+import { useCountry } from '@/contexts/CountryContext';
 
 const FEATURES = [
   {
@@ -35,6 +37,12 @@ const PLANS = [
 ];
 
 export default function Landing() {
+  const { setCountryById } = useCountry();
+
+  useEffect(() => {
+    setCountryById('GB');
+  }, [setCountryById]);
+
   return (
     <div lang="en-GB" className="relative min-h-screen overflow-x-hidden bg-slate-950 text-white">
       <AnimatedBackground variant="hero" className="fixed inset-0" />

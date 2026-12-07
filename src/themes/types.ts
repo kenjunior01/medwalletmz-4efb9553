@@ -64,4 +64,4 @@ export interface RegionTheme {
   symbol?: string;
 }
 
-export type RegionID = 'MZ' | 'BR' | 'AO' | 'ZA' | 'PT' | 'IN' | 'CV' | 'ST' | 'GW' | 'KE' | 'TZ' | 'UG' | 'ET' | 'RW' | 'NG' | 'GH' | 'SN' | 'CI' | 'MA' | 'EG' | 'CM' | 'CD';
+export type RegionID = 'MZ' | 'GB' | 'BR' | 'AO' | 'ZA' | 'PT' | 'IN' | 'CV' | 'ST' | 'GW' | 'KE' | 'TZ' | 'UG' | 'ET' | 'RW' | 'NG' | 'GH' | 'SN' | 'CI' | 'MA' | 'EG' | 'CM' | 'CD';

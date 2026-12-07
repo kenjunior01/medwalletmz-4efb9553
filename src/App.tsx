@@ -33,6 +33,7 @@ const DeepLinkHandler = lazy(() => import("@/components/growth/DeepLinkHandler")
 // ---- Páginas (lazy-loaded) ----
 const Home = lazy(() => import("./pages/Home"));
 const Landing = lazy(() => import("./pages/Landing"));
+const GlobalLanding = lazy(() => import("./pages/GlobalLanding"));
 const UkPlans = lazy(() => import("./pages/uk/UkPlans"));
 const UkSubscriptions = lazy(() => import("./pages/uk/UkSubscriptions"));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -434,7 +435,7 @@ const App = () => {
                   <Route path="/admin/bootstrap" element={<AdminBootstrap />} />
 
                   {/* Landing — public marketing page, no layout */}
-                  <Route path="/landing" element={<Landing />} />
+                  <Route path="/landing" element={<GlobalLanding />} />
                   <Route path="/uk" element={<Landing />} />
                   <Route path="/uk/plans" element={<UkPlans />} />
                   <Route path="/uk/subscriptions" element={<UkSubscriptions />} />

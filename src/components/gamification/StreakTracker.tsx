@@ -40,7 +40,7 @@ export default function StreakTracker() {
   const { user } = useAuth();
   const { streak, streakDays, checkStreak } = useGamification();
   const queryClient = useQueryClient();
-  const theme = getTheme(country?.id || 'MZ');
+  const theme = getTheme(country?.id || 'GB');
   const [checking, setChecking] = useState(false);
   const [checkedToday, setCheckedToday] = useState(false);
 
