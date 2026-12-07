@@ -81,14 +81,17 @@ RLS: tudo isolado por `auth.uid()`. Escrita em `ai_med_embeddings` só via servi
 1. **SQL:** rodar `database/AI_ASSISTANT_SETUP.sql` no SQL Editor (idempotente).
 2. **Edge Function:** o push em `main` sincroniza via Lovable; manual:
    `supabase functions deploy ai-assistant`.
-3. **Secret NVIDIA (recomendado):**
-   ```bash
-   supabase secrets set NVIDIA_API_KEY=nvapi-...
-   ```
-   Depois de o secret existir, **apagar** a constante `FALLBACK_NVIDIA_KEY` da
-   Edge Function. ⚠️ A chave atual ficou exposta numa conversa — **roda-a** em
-   [build.nvidia.com](https://build.nvidia.com) assim que possível.
-4. **Testar:** na app → `/assistente-ia` → «Diagnóstico da API» deve responder OK;
+3. **Conector NVIDIA NIM (obrigatório):** as Edge Functions usam
+   `supabase/functions/_shared/nvidia.ts`, que encaminha os pedidos pelo
+   conector NVIDIA NIM ligado ao projeto. O runtime das Edge Functions precisa
+   das credenciais server-side `LOVABLE_API_KEY` e `UDC_NVIDIA_NIM_API_KEY`.
+   Configure/ligue o conector no ambiente de deploy e confirme que estas
+   credenciais estão disponíveis às funções. Uma chave NVIDIA `nvapi-*` não
+   substitui as credenciais do conector usado por este código. Não coloque
+   chaves no frontend, em `VITE_*`, nem em ficheiros versionados.
+4. **Segurança:** se uma chave NVIDIA foi partilhada fora do cofre de segredos,
+   revogue-a e crie outra no painel NVIDIA. Não reutilize a chave exposta.
+5. **Testar:** na app → `/assistente-ia` → «Diagnóstico da API» deve responder OK;
    «Validar embeddings (4096)» deve confirmar 4096.
 
 ## 7. Testes rápidos
