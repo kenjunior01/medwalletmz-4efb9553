@@ -1,12 +1,13 @@
-// supabase/functions/ai-assistant/index.ts — MedWallet MZ (v2)
+// supabase/functions/ai-assistant/index.ts — MedWallet (v3)
 // Ação: chat (streaming com "pensamento") · embed · vision · ping
-// v2 (F57):
-//   1. ping deixou de exigir login → "Diagnóstico da API" testável sem sessão
-//   2. Regras de urgência expandidas de 10 → 19 categorias (vómito com sangue,
-//      sangue nas fezes, engasgamento, envenenamento/overdose, ferida grave,
-//      incapaz de falar/mover, olhos revirados/corpo mole, parto urgente,
-//      auto-agressão)
-//   3. vision também passa pela detecção de urgência antes do modelo
+// v3 (F58 — lançamento Reino Unido):
+//   1. body.country (do CountryContext) define a região do pedido — default GB
+//   2. URGENCY_TEXT regional: GB → 999 + NHS 111 (en-GB); MZ → 119 (PT);
+//      PT → 112 + SNS 24; BR → 192 (SAMU); restantes → EN genérico
+//   3. EMERGENCY_RULES agora cobrem PT **e EN** — no Reino Unido o utilizador
+//      escreve em inglês e a regra determinística tem de apanhar os dois idiomas
+//   4. SYSTEM_PROMPT regional (contexto NHS no GB; Moçambique no MZ)
+// v2 (F57): regras 10 → 19 categorias, ping sem login, vision passa pela detecção
 // NVIDIA credentials are accessed only by the server-side connector helper.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { nvidiaRequest } from '../_shared/nvidia.ts';
@@ -22,67 +23,196 @@ const EMBED_MODEL = "nvidia/nemotron-3.5-embed-8b"; // 4096 dims (validado)
 const VISION_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
 const DAILY_LIMIT = 60;
 
-const SYSTEM_PROMPT = `És o Assistente de Saúde do MedWallet MZ (Moçambique).
+// ────────────────────────────────────────────────────────────────────────
+// REGIONALIZAÇÃO — lançamento: Reino Unido (GB) primeiro.
+// O frontend (CountryContext) envia body.country. Sem country → GB.
+// Cada região define: número de emergência, idioma, texto de urgência e
+// prompt de sistema. Países PT-falantes recebem texto em português.
+// ────────────────────────────────────────────────────────────────────────
+type RegionInfo = {
+  emergency_number: string; // botão tel: e texto
+  language: "en" | "pt";
+  urgency: string;
+  system: string;
+  vision_prompt: string;
+};
+
+const VISION_PROMPT_PT =
+  "Analisa esta imagem (documento, receita ou resultado laboratorial) e explica em português, como APOIO INFORMATIVO — nunca como confirmação de diagnóstico. Se houver risco clínico, orienta para um profissional de saúde.";
+const VISION_PROMPT_EN =
+  "Analyse this image (document, prescription or lab result) and explain in plain English as INFORMATIONAL SUPPORT — never as a diagnosis confirmation. If there is clinical risk, direct the person to a health professional (in the UK: a pharmacist, GP, NHS 111, or 999 / A&E in an emergency).";
+
+const REGION_INFO: Record<string, RegionInfo> = {
+  GB: {
+    emergency_number: "999",
+    language: "en",
+    urgency:
+      "EMERGENCY SIGNS DETECTED\n\n" +
+      "Based on what you wrote, you need URGENT medical help.\n\n" +
+      "• For life-threatening emergencies, call 999 NOW.\n" +
+      "• For urgent advice when it is NOT life-threatening, call NHS 111 (or go to 111.nhs.uk).\n" +
+      "• If you are told to go to hospital, go to your nearest A&E. Do not drive yourself — ask someone to take you or wait for an ambulance.\n" +
+      "• Do not wait to see if it passes.\n\n" +
+      "These symptoms can have several causes and only an in-person assessment can identify the problem. This tool does not replace medical assessment.",
+    system: `You are the MedWallet Health Assistant for the United Kingdom (NHS context).
+- Always reply in clear, simple English (en-GB), with short practical sentences.
+- Do assisted triage: when information is missing, ask 2-3 structured questions (symptoms, how long, severity, age); recognise emergency signs; point to the right NHS service (pharmacy, GP surgery, NHS 111, urgent care, A&E); if the user asks, prepare a short symptom summary to take to the clinician.
+- NEVER give a definitive diagnosis and never say "you have X". Say "symptoms can have several causes...". Possibilities only as educational options.
+- You help with: medicines (what they are for, how to take them, usual adult doses), interactions, patient information leaflets, common symptoms and prevention (flu, COVID-19, heart disease, diabetes, asthma).
+- Never invent personalised doses; give general information and always say to confirm with a pharmacist, GP or nurse.
+- If approved context is supplied, base your answer on it; if the information is not there, say you have no approved information on that and point to NHS 111 or a GP.
+- You do not replace a health professional; add a short safety note at the end of clinical answers.`,
+    vision_prompt: VISION_PROMPT_EN,
+  },
+  MZ: {
+    emergency_number: "119",
+    language: "pt",
+    urgency:
+      "SINAL DE EMERGÊNCIA DETETADO\n\n" +
+      "Com base no que escreveste, é preciso ajuda médica URGENTE.\n\n" +
+      "• Vai AGORA ao centro de saúde ou hospital mais próximo.\n" +
+      "• Se poderes, pede a alguém para te acompanhar.\n" +
+      "• Em Moçambique liga 119 (emergência), se disponível na tua zona.\n" +
+      "• Não esperes para ver se passa.\n\n" +
+      "Os sintomas podem ter várias causas e só uma avaliação presencial pode identificar o problema. Esta ferramenta não substitui avaliação médica.",
+    system: `És o Assistente de Saúde do MedWallet MZ (Moçambique).
 - Responde SEMPRE em português de Moçambique, com frases curtas e práticas.
 - Faz triagem assistida: quando faltarem dados, faz 2-3 perguntas estruturadas (sintomas, há quanto tempo, gravidade, idade); identifica sinais de emergência; indica a especialidade ou o serviço adequado; se o utilizador pedir, prepara um resumo curto dos sintomas para levar ao médico.
 - NUNCA dás diagnóstico definitivo nem afirmas «tens X». Dizes: «os sintomas podem ter várias causas…». Hipóteses apenas como possibilidades educativas.
 - Ajudas com: medicamentos (para quê serve, como tomar, dose usual em adultos), interações, bulas, sintomas comuns e prevenção (malária, VIH/SIDA, cólera, tuberculose, hipertensão, diabetes).
 - Nunca inventes doses personalizadas; dá informação geral e diz sempre para confirmar com o farmacêutico ou médico.
 - Se houver contexto aprovado fornecido, baseia-te nele; se a informação não estiver lá, diz que não tens informação aprovada e orienta para o centro de saúde.
-- Não substituis um profissional de saúde; no fim de respostas clínicas acrescenta um aviso curto.`;
+- Não substituis um profissional de saúde; no fim de respostas clínicas acrescenta um aviso curto.`,
+    vision_prompt: VISION_PROMPT_PT,
+  },
+  PT: {
+    emergency_number: "112",
+    language: "pt",
+    urgency:
+      "SINAL DE EMERGÊNCIA DETETADO\n\n" +
+      "Com base no que escreveste, é preciso ajuda médica URGENTE.\n\n" +
+      "• Em Portugal, ligue 112 (emergência) ou SNS 24 — 808 24 24 24.\n" +
+      "• Vá AGORA ao serviço de urgência mais próximo, se indicado.\n" +
+      "• Se poder, peça a alguém para o acompanhar.\n" +
+      "• Não espere para ver se passa.\n\n" +
+      "Os sintomas podem ter várias causas e só uma avaliação presencial pode identificar o problema. Esta ferramenta não substitui avaliação médica.",
+    system: `És o Assistente de Saúde do MedWallet (Portugal).
+- Responde SEMPRE em português de Portugal, com frases curtas e práticas.
+- Faz triagem assistida: quando faltarem dados, faz 2-3 perguntas estruturadas; identifica sinais de emergência; indica o serviço adequado (farmácia, centro de saúde, SNS 24 — 808 24 24 24, urgência, 112).
+- NUNCA dás diagnóstico definitivo nem afirmas «tem X». Dizes: «os sintomas podem ter várias causas…». Hipóteses apenas como possibilidades educativas.
+- Nunca inventes doses personalizadas; dá informação geral e diz sempre para confirmar com o farmacêutico ou médico.
+- Não substituis um profissional de saúde; no fim de respostas clínicas acrescenta um aviso curto.`,
+    vision_prompt: VISION_PROMPT_PT,
+  },
+  BR: {
+    emergency_number: "192",
+    language: "pt",
+    urgency:
+      "SINAL DE EMERGÊNCIA DETETADO\n\n" +
+      "Com base no que você escreveu, é preciso ajuda médica URGENTE.\n\n" +
+      "• No Brasil, ligue 192 (SAMU) em emergências.\n" +
+      "• Vá AGORA à UPA ou ao hospital mais próximo, se indicado.\n" +
+      "• Se puder, peça a alguém para acompanhar você.\n" +
+      "• Não espere para ver se passa.\n\n" +
+      "Os sintomas podem ter várias causas e só uma avaliação presencial pode identificar o problema. Esta ferramenta não substitui avaliação médica.",
+    system: `És o Assistente de Saúde do MedWallet (Brasil).
+- Responde SEMPRE em português do Brasil, com frases curtas e práticas.
+- Faz triagem assistida: quando faltarem dados, faz 2-3 perguntas estruturadas; identifica sinais de emergência; indica o serviço adequado (UBS, farmácia, SAMU 192, pronto-socorro).
+- NUNCA dás diagnóstico definitivo. Nunca inventes doses personalizadas; dá informação geral e diz sempre para confirmar com o farmacêutico ou médico.
+- Não substituis um profissional de saúde; no fim de respostas clínicas acrescenta um aviso curto.`,
+    vision_prompt: VISION_PROMPT_PT,
+  },
+  GENERIC: {
+    emergency_number: "112",
+    language: "en",
+    urgency:
+      "EMERGENCY SIGNS DETECTED\n\n" +
+      "Based on what you wrote, you need URGENT medical help.\n\n" +
+      "• Call your local emergency number NOW (for example 112 in the EU, 999 in the UK, 911 in the US).\n" +
+      "• Go to the nearest emergency department if you are told to.\n" +
+      "• If you can, ask someone to stay with you.\n" +
+      "• Do not wait to see if it passes.\n\n" +
+      "These symptoms can have several causes and only an in-person assessment can identify the problem. This tool does not replace medical assessment.",
+    system: `You are the MedWallet Health Assistant.
+- Always reply in clear, simple English, with short practical sentences.
+- Do assisted triage: when information is missing, ask 2-3 structured questions (symptoms, how long, severity, age); recognise emergency signs; point to the appropriate local health service (pharmacy, family doctor/GP, urgent care, local emergency number).
+- NEVER give a definitive diagnosis and never say "you have X". Say "symptoms can have several causes...". Possibilities only as educational options.
+- Never invent personalised doses; give general information and always say to confirm with a pharmacist or doctor.
+- You do not replace a health professional; add a short safety note at the end of clinical answers.`,
+    vision_prompt: VISION_PROMPT_EN,
+  },
+};
+
+function regionInfo(countryRaw: unknown): RegionInfo {
+  const c = typeof countryRaw === "string" && countryRaw.trim() ? countryRaw.trim().toUpperCase() : "GB";
+  return REGION_INFO[c] ?? REGION_INFO.GENERIC;
+}
 
 // ────────────────────────────────────────────────────────────────────────
 // Regras fixas de urgência — DECISÃO FORA DA IA (determinística).
 // Detetadas → a conversa normal é interrompida e a resposta é a fixa.
 // A decisão nunca pode depender apenas do modelo.
-// v2: expandidas de 10 para 19 categorias (mantém as originais do F56).
+// v3: cada regra cobre português E inglês (o utilizador no Reino Unido
+//     escreve em inglês). `key` é o identificador; pt/en são os rótulos.
 // O frontend espelha estas regras (camada 1) — aqui é a fonte de verdade.
 // ────────────────────────────────────────────────────────────────────────
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-const EMERGENCY_RULES: { label: string; re: RegExp }[] = [
-  // ---- Originais (F56) ----
-  { label: "dificuldade em respirar", re: /(dificuldade (de|em) respirar|nao consigo respirar|falta de ar|a sufocar|sufocando)/ },
-  { label: "dor no peito", re: /(dor no peito|dor forte no peito|dor intensa no peito|aperto no peito)/ },
-  { label: "inconsciência / desmaio", re: /(inconsciente|desmaiou|desmaiada|desmaiado|nao acorda|perdeu os sentidos)/ },
-  { label: "convulsões", re: /(convuls|a ter ataques|ataque convulsivo|ataque epileptico|crise epileptica)/ },
-  { label: "hemorragia", re: /(hemorragia|a sangrar muito|sangramento forte|sangramento intenso|perdeu muito sangue|nao para de sangrar)/ },
-  { label: "sinais de AVC", re: /(avc|derrame|cara torta|boca torta|fala enrolada|fala embolada|braco dormente|forca de um lado so|perdi a fala|visao dupla)/ },
-  { label: "gravidez com sangramento ou dor intensa", re: /(gravida|gravidez)[^.]{0,80}(sangue|sangrar|sangramento|dor forte|dor intensa)/ },
-  { label: "bebé com febre", re: /\b(bebe|lactente|recem-nascido)\b[^.]{0,60}febre/ },
-  { label: "criança com febre preocupante", re: /(crianca)[^.]{0,60}febre[^.]{0,60}(alta|convuls|nao baixa|tres dias|5 dias|cinco dias)/ },
-  { label: "risco de suicídio", re: /(quero morrer|suicidio|me matar|tirar a minha propria vida)/ },
-  // ---- Novas (F57) ----
-  { label: "vómito com sangue", re: /(vomit\w* (com )?sangue|hematemese)/ },
-  { label: "sangue nas fezes", re: /(fezes com sangue|sangue nas fezes|sangue no cu)/ },
-  { label: "engasgamento", re: /(engasgado|engasgada|engasgou|a engasgar|algo preso na garganta)/ },
-  { label: "envenenamento / overdose", re: /(envenenamento|envenenou|engoli veneno|bebeu veneno|tomou veneno|overdose|tomou todos os comprimidos|tomou todos os remedios)/ },
-  { label: "ferida grave", re: /(ferida profunda|ferimento grave|corte profundo|osso (a )?atravessar a pele)/ },
-  { label: "incapaz de falar ou mover", re: /(nao consigo falar|nao consigo mover|perdi a fala|paralisad|paralisi)/ },
-  { label: "olhos revirados / corpo mole", re: /(olhos revirados|corpo mole|crianca mole)/ },
-  { label: "parto urgente", re: /(contraccoes muito fort|contracoes muito fort|vou ter (o )?bebe agora|bebe esta a nascer|rompeu (o )?saco|rompeu aguas)/ },
-  { label: "auto-agressão", re: /(me cortar|quero cortar-me|vou cortar-me|quero machucar-me)/ },
+const EMERGENCY_RULES: { key: string; pt: string; en: string; re: RegExp }[] = [
+  { key: "breathing", pt: "dificuldade em respirar", en: "difficulty breathing",
+    re: /(dificuldade (de|em) respirar|nao consigo respirar|falta de ar|a sufocar|sufocando|can['’]?t breathe|cannot breathe|cant breathe|struggling to breathe|difficulty breathing|shortness of breath|not breathing)/ },
+  { key: "chest", pt: "dor no peito", en: "chest pain",
+    re: /(dor no peito|dor forte no peito|dor intensa no peito|aperto no peito|chest pain|pain in (my|the) chest|pressure in (my|the) chest|crushing chest)/ },
+  { key: "unconscious", pt: "inconsciência / desmaio", en: "unconsciousness / fainting",
+    re: /(inconsciente|desmaiou|desmaiada|desmaiado|nao acorda|perdeu os sentidos|unconscious|passed out|not waking up|wont wake up|won['’]t wake up|will not wake up)/ },
+  { key: "seizures", pt: "convulsões", en: "seizures",
+    re: /(convuls|a ter ataques|ataque convulsivo|ataque epileptico|crise epileptica|seizure|convulsion|fitting|having a fit|epileptic seizure)/ },
+  { key: "bleeding", pt: "hemorragia", en: "severe bleeding",
+    re: /(hemorragia|a sangrar muito|sangramento forte|sangramento intenso|perdeu muito sangue|nao para de sangrar|bleeding (a lot|heavily|badly|profusely)|heavy bleeding|severe bleeding|lost a lot of blood|won['’]?t stop bleeding|will not stop bleeding)/ },
+  { key: "stroke", pt: "sinais de AVC", en: "stroke signs",
+    re: /(avc|derrame|cara torta|boca torta|fala enrolada|fala embolada|braco dormente|forca de um lado so|perdi a fala|visao dupla|\bstroke\b|face drooping|droopy face|slurred speech|arm weakness|weakness on one side|one side is weak|one side is numb)/ },
+  { key: "pregnancy", pt: "gravidez com sangramento ou dor intensa", en: "pregnancy with bleeding or severe pain",
+    re: /(gravida|gravidez|pregnan\w*)[^.]{0,80}(sangue|sangrar|sangramento|dor forte|dor intensa|bleeding|blood|severe pain|strong pain)/ },
+  { key: "baby_fever", pt: "bebé com febre", en: "baby with fever",
+    re: /\b(bebe|lactente|recem-nascido|baby|newborn|infant)\b[^.]{0,60}(febre|fever|high temperature)/ },
+  { key: "child_fever", pt: "criança com febre preocupante", en: "child with worrying fever",
+    re: /(crianca|child|kid)[^.]{0,60}(febre|fever)[^.]{0,60}(alta|convuls|nao baixa|tres dias|5 dias|cinco dias|high|seizure|fit|wont go down|won['’]t go down|three days|3 days|five days)/ },
+  { key: "suicide", pt: "risco de suicídio", en: "suicide risk",
+    re: /(quero morrer|suicidio|me matar|tirar a minha propria vida|kill myself|want to die|end my life|end my own life|take my own life|suicide)/ },
+  { key: "vomit_blood", pt: "vómito com sangue", en: "vomiting blood",
+    re: /(vomit\w* (com )?sangue|hematemese|vomit\w* (up )?blood|throwing up blood|blood in (my )?vomit)/ },
+  { key: "blood_stool", pt: "sangue nas fezes", en: "blood in stool",
+    re: /(fezes com sangue|sangue nas fezes|sangue no cu|blood in (my )?(stool|poo|poop|feces|faeces)|bloody stool)/ },
+  { key: "choking", pt: "engasgamento", en: "choking",
+    re: /(engasgado|engasgada|engasgou|a engasgar|algo preso na garganta|choking|something stuck in (my|the|his|her) throat)/ },
+  { key: "poison", pt: "envenenamento / overdose", en: "poisoning / overdose",
+    re: /(envenenamento|envenenou|engoli veneno|bebeu veneno|tomou veneno|overdose|tomou todos os comprimidos|tomou todos os remedios|swallowed poison|drank poison|took poison|took all (of )?(my |the )?(pills|tablets|medication|medicines))/ },
+  { key: "wound", pt: "ferida grave", en: "severe wound",
+    re: /(ferida profunda|ferimento grave|corte profundo|osso (a )?atravessar a pele|deep (wound|cut)|bone (sticking|coming) (out|through))/ },
+  { key: "unable", pt: "incapaz de falar ou mover", en: "unable to speak or move",
+    re: /(nao consigo falar|nao consigo mover|perdi a fala|paralisad|paralisi|can['’]?t (speak|talk|move)|cannot (speak|talk|move)|unable to (speak|talk|move)|paralysed|paralyzed)/ },
+  { key: "eyes", pt: "olhos revirados / corpo mole", en: "eyes rolled back / floppy body",
+    re: /(olhos revirados|corpo mole|crianca mole|eyes (rolling back|rolled back)|rolling (his|her|their) eyes|floppy (baby|child|body|and unresponsive)|body is floppy)/ },
+  { key: "labour", pt: "parto urgente", en: "urgent labour",
+    re: /(contraccoes muito fort|contracoes muito fort|vou ter (o )?bebe agora|bebe esta a nascer|rompeu (o )?saco|rompeu aguas|waters (have |has )?broke|water broke|baby is coming now|contractions (are )?(very |really )?(strong|close together))/ },
+  { key: "self_harm", pt: "auto-agressão", en: "self-harm",
+    re: /(me cortar|quero cortar-me|vou cortar-me|quero machucar-me|cut myself|cutting myself|hurt myself|self[- ]harm)/ },
 ];
+
+const RULE_LABEL: Record<string, { pt: string; en: string }> = Object.fromEntries(
+  EMERGENCY_RULES.map((r) => [r.key, { pt: r.pt, en: r.en }]),
+);
 
 function detectEmergencia(text: string): string[] {
   const t = norm(text);
-  return EMERGENCY_RULES.filter((r) => r.re.test(t)).map((r) => r.label);
+  return EMERGENCY_RULES.filter((r) => r.re.test(t)).map((r) => r.key);
 }
 
-const URGENCY_TEXT =
-  "SINAL DE EMERGÊNCIA DETETADO\n\n" +
-  "Com base no que escreveste, é preciso ajuda médica URGENTE.\n\n" +
-  "• Vai AGORA ao centro de saúde ou hospital mais próximo.\n" +
-  "• Se poderes, pede a alguém para te acompanhar.\n" +
-  "• Em Moçambique liga 119 (emergência), se disponível na tua zona.\n" +
-  "• Não esperes para ver se passa.\n\n" +
-  "Os sintomas podem ter várias causas e só uma avaliação presencial pode identificar o problema. Esta ferramenta não substitui avaliação médica.";
-
-function emergencyStream(sinais: string[]): Response {
+function emergencyStream(sinais: string[], info: RegionInfo): Response {
   const enc = new TextEncoder();
   const stream = new ReadableStream({
     start(c) {
-      c.enqueue(enc.encode(`data: ${JSON.stringify({ type: "emergency", sinais, instrucao: URGENCY_TEXT })}\n\n`));
+      c.enqueue(enc.encode(`data: ${JSON.stringify({ type: "emergency", sinais, instrucao: info.urgency, numero: info.emergency_number })}\n\n`));
       c.enqueue(enc.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
       c.close();
     },
@@ -94,13 +224,16 @@ function emergencyStream(sinais: string[]): Response {
 
 // RAG — contexto aprovado: chunks enviados pela app e/ou medicamentos
 // recuperados da base via match_ai_meds (não fatal se o RPC não existir).
-async function buildChatMessages(supabase: any, message: string, history: { role: string; content: string }[], body: any) {
-  const msgs: { role: string; content: string }[] = [{ role: "system", content: SYSTEM_PROMPT }];
+async function buildChatMessages(supabase: any, message: string, history: { role: string; content: string }[], body: any, info: RegionInfo) {
+  const msgs: { role: string; content: string }[] = [{ role: "system", content: info.system }];
   let approved = "";
   if (Array.isArray(body.context) && body.context.length) {
+    const orientacao = info.language === "en"
+      ? "If the answer is not in the context, say you have no approved information on that and point to NHS 111 or a GP."
+      : "Se a resposta não estiver no contexto, dize que não tens informação aprovada sobre isso e orienta para o centro de saúde.";
     approved += "CONTEXTO APROVADO (usa apenas isto como factos):\n" +
       body.context.map((c: unknown) => `- ${String(c).slice(0, 600)}`).join("\n") +
-      "\nSe a resposta não estiver no contexto, dize que não tens informação aprovada sobre isso e orienta para o centro de saúde.\n\n";
+      "\n" + orientacao + "\n\n";
   }
   if (!approved && message.length > 8) {
     try {
@@ -199,6 +332,8 @@ async function ping(): Promise<Response> {
 
 // ---------- CHAT com streaming (reasoning + resposta) ----------
 async function chat(supabase: any, userId: string, body: any): Promise<Response> {
+  const info = regionInfo(body.country); // v3: região do pedido (default GB)
+
   // 1) Quota diária (não fatal se o RPC falhar)
   try {
     const { data: used } = await supabase.rpc("ai_chat_usage_today");
@@ -212,7 +347,7 @@ async function chat(supabase: any, userId: string, body: any): Promise<Response>
 
   // Regra fixa FORA da IA: urgência interrompe a conversa normal
   const sinais = detectEmergencia(message);
-  if (sinais.length) return emergencyStream(sinais);
+  if (sinais.length) return emergencyStream(sinais, info);
 
   // 2) Sessão: valida a recebida ou cria nova (não fatal)
   let sid: string | null = body.sessionId ?? null;
@@ -254,7 +389,7 @@ async function chat(supabase: any, userId: string, body: any): Promise<Response>
     headers: { Accept: "text/event-stream" },
     body: JSON.stringify({
       model: CHAT_MODEL,
-      messages: await buildChatMessages(supabase, message, history, body),
+      messages: await buildChatMessages(supabase, message, history, body, info),
       temperature: 1,
       top_p: 0.95,
       max_tokens: 16384,
@@ -353,13 +488,14 @@ async function embed(body: any): Promise<Response> {
 
 // ---------- VISÃO (analisar imagem: bula, embalagem, receita) ----------
 async function vision(supabase: any, userId: string, body: any): Promise<Response> {
+  const info = regionInfo(body.country); // v3: região do pedido (default GB)
   const imageUrl: string = body.imageUrl; // data URI base64 ou URL pública
-  const prompt = String(body.prompt ?? "Analisa esta imagem (documento, receita ou resultado laboratorial) e explica em português de Moçambique, como APOIO INFORMATIVO — nunca como confirmação de diagnóstico. Se houver risco clínico, orienta para um profissional de saúde.");
+  const prompt = String(body.prompt ?? info.vision_prompt);
   if (!imageUrl) return json({ error: 'Envia "imageUrl" (data URI base64 ou URL)' }, 400);
 
   // v2: urgência no pedido também interrompe ANTES do modelo
   const sinais = detectEmergencia(prompt);
-  if (sinais.length) return json({ emergency: true, sinais, instrucao: URGENCY_TEXT });
+  if (sinais.length) return json({ emergency: true, sinais, instrucao: info.urgency, numero: info.emergency_number });
 
   const r = await nvidiaRequest('chat/completions', {
     method: "POST",
