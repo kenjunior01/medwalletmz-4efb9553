@@ -78,7 +78,7 @@ export function LoadingScreen({ message = 'A carregar...' }: { message?: string 
         {/* Nome + Spinner */}
         <div className="flex flex-col items-center gap-2">
           <h1 className="text-lg font-black text-emerald-700 tracking-tight dark:text-white">
-            MedWallet <span className="text-emerald-500">MZ</span>
+            MedWallet
           </h1>
           <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-gray-400">
             <Loader2 className="h-4 w-4 animate-spin" />

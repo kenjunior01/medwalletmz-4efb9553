@@ -589,7 +589,9 @@ export function CountryProvider({ children }: { children: ReactNode }) {
   const { countryCode: gpsCountry, setCountryCode } = useLocation();
   const [country, setCountry] = useState<Country | null>(() => {
     try {
-      const savedCountryId = localStorage.getItem('selectedCountryId') || gpsCountry;
+      const savedCountryId = localStorage.getItem('selectedCountryId')
+        || localStorage.getItem('selectedCountry')
+        || gpsCountry;
       return STATIC_COUNTRIES.find(item => item.id === savedCountryId) || UK_LAUNCH_COUNTRY;
     } catch {
       return UK_LAUNCH_COUNTRY;
@@ -672,18 +674,13 @@ export function CountryProvider({ children }: { children: ReactNode }) {
   }, [country]);
 
   useEffect(() => {
-    if (gpsCountry && allCountries.length > 0) {
-      const detected = allCountries.find(c => c.id === gpsCountry);
-      if (detected && country?.id !== gpsCountry) {
-        setCountry(detected);
-        // Always sync locale to country's default when country changes
-        if (!detected.supported_locales?.includes(locale)) {
-          setLocale(detected.default_locale);
-          localStorage.removeItem('appLocale');
-        }
-      }
+    if (!country) return;
+    if (country.id !== gpsCountry) setCountryCode(country.id);
+    if (!country.supported_locales?.includes(locale)) {
+      setLocale(country.default_locale);
+      localStorage.removeItem('appLocale');
     }
-  }, [gpsCountry, allCountries]);
+  }, [country?.id, country?.default_locale, country?.supported_locales, gpsCountry, locale]);
 
   useEffect(() => {
     fetchCountries();
@@ -698,7 +695,10 @@ export function CountryProvider({ children }: { children: ReactNode }) {
 
       if (error) {
         logger.warn('Countries table query failed, using static definitions:', error.message);
-        const initialCountry = STATIC_COUNTRIES.find(c => c.id === gpsCountry) || UK_LAUNCH_COUNTRY;
+        const preferredId = localStorage.getItem('selectedCountryId')
+          || localStorage.getItem('selectedCountry')
+          || gpsCountry;
+        const initialCountry = STATIC_COUNTRIES.find(c => c.id === preferredId) || UK_LAUNCH_COUNTRY;
         setCountry(initialCountry);
         return;
       }
@@ -711,14 +711,15 @@ export function CountryProvider({ children }: { children: ReactNode }) {
       if (!merged.some(country => country.id === 'GB')) merged.push(UK_LAUNCH_COUNTRY);
 
       setAllCountries(merged);
-      const savedCountryId = localStorage.getItem('selectedCountryId') || gpsCountry;
+      const savedCountryId = localStorage.getItem('selectedCountryId')
+        || localStorage.getItem('selectedCountry')
+        || gpsCountry;
       const initialCountry = merged.find((c: any) => c.id === savedCountryId)
         || merged.find((c: any) => c.id === 'GB')
         || UK_LAUNCH_COUNTRY;
       if (initialCountry) setCountry(initialCountry);
     } catch (error) {
       logger.error('Error fetching countries:', { error: error });
-      setCountry(STATIC_COUNTRIES.find(c => c.id === gpsCountry) || UK_LAUNCH_COUNTRY);
     } finally {
       setLoading(false);
     }
@@ -729,6 +730,7 @@ export function CountryProvider({ children }: { children: ReactNode }) {
     if (selected) {
       setCountry(selected);
       localStorage.setItem('selectedCountryId', id);
+      localStorage.setItem('selectedCountry', id);
       setCountryCode(id);
       if (!selected.supported_locales?.includes(locale)) setLocale(selected.default_locale);
     }

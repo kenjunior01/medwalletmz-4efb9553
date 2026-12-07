@@ -1,13 +1,14 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { bottomNavByRole, sidebarByRole } from '@/config/navigation';
+import { bottomNavByRole, sidebarByRole, type NavItem } from '@/config/navigation';
 import { usePrimaryRole } from '@/hooks/usePrimaryRole';
 import { useUserType } from '@/hooks/useUserType';
 import {
   Menu, ChevronRight, MapPin, PhoneCall, Globe, Sparkles, Stethoscope,
   Building2, FlaskConical, Truck, Store, ArrowRight, Briefcase, ChevronDown,
   ChevronUp, Home, Bike, Heart, Users, Megaphone, Gift, Wallet, UserPlus, CheckCircle2, Plus,
+  Calendar, FileText, Pill, Shield,
   Share2,
 } from '@/components/icons/lucide-compat';
 import {
@@ -32,10 +33,24 @@ const INSTITUTION_ROLES = [
 ] as const;
 
 const ROLE_LABELS: Record<string, string> = {
-  doctor: 'Médico', clinic: 'Clínica', hospital: 'Hospital', store_owner: 'Farmácia/Loja',
-  lab: 'Laboratório', driver: 'Condutor', veterinary: 'Veterinário',
+  doctor: 'Doctor', clinic: 'Clinic', hospital: 'Hospital', store_owner: 'Pharmacy',
+  lab: 'Laboratory', driver: 'Driver', veterinary: 'Veterinarian',
 };
 
+const UK_NAV_ITEMS: NavItem[] = [
+  { path: '/app', icon: Home, label: 'nav.home' },
+  { path: '/health/records', icon: FileText, label: 'nav.records' },
+  { path: '/health/triage', icon: Stethoscope, label: 'nav.triage', highlight: true },
+  { path: '/health/meds', icon: Pill, label: 'nav.medication' },
+  { path: '/profile', icon: Users, label: 'nav.profile' },
+];
+
+const UK_MENU_ITEMS: NavItem[] = [
+  { path: '/health/family', icon: Heart, label: 'nav.family_care', group: 'nav_group.health' },
+  { path: '/health/consultations', icon: Calendar, label: 'nav.consultations', group: 'nav_group.health' },
+  { path: '/uk/plans', icon: Shield, label: 'nav.subscriptions', group: 'nav_group.account' },
+  { path: '/help', icon: PhoneCall, label: 'nav.help', group: 'nav_group.account' },
+];
 
 
 export function BottomNav() {
@@ -50,8 +65,8 @@ export function BottomNav() {
   const [institutionsOpen, setInstitutionsOpen] = useState(true);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
 
-  const navItems = bottomNavByRole[role] ?? bottomNavByRole.customer;
-  const allItems = sidebarByRole[role] ?? sidebarByRole.customer;
+  const navItems = country?.id === 'GB' ? UK_NAV_ITEMS : bottomNavByRole[role] ?? bottomNavByRole.customer;
+  const allItems = country?.id === 'GB' ? [...UK_NAV_ITEMS, ...UK_MENU_ITEMS] : sidebarByRole[role] ?? sidebarByRole.customer;
   const { userType } = useUserType();
 
   const TYPE_NAV: Record<string, typeof navItems> = {
@@ -75,7 +90,11 @@ export function BottomNav() {
     ],
   };
 
-  const finalNavItems = userType && TYPE_NAV[userType] ? TYPE_NAV[userType] : navItems;
+  const finalNavItems = country?.id === 'GB'
+    ? UK_NAV_ITEMS
+    : userType && TYPE_NAV[userType]
+      ? TYPE_NAV[userType]
+      : navItems;
   const bottomPaths = new Set(finalNavItems.map(i => i.path));
   const moreItems = allItems.filter(i => !bottomPaths.has(i.path));
 
@@ -192,7 +211,7 @@ export function BottomNav() {
                       {country?.id === 'MZ' ? '🇲🇿' : country?.id === 'BR' ? '🇧🇷' : <Globe className="h-4 w-4" />}
                     </div>
                     <div>
-                      <p className="text-[10px] text-muted-foreground">{t('bottomnav.current_location') || 'Localização'}</p>
+                      <p className="text-[10px] text-muted-foreground">                      {country?.id === 'GB' ? 'Location' : t('bottomnav.current_location') || 'Localização'}</p>
                       <p className="font-bold text-sm">{city}, {country?.name}</p>
                     </div>
                   </div>
@@ -202,7 +221,7 @@ export function BottomNav() {
                 </div>
 
                 {/* Invite Friends */}
-                {user && (
+                {user && country?.id !== 'GB' && (
                   <button
                     onClick={() => { setOpen(false); setShareSheetOpen(true); }}
                     className="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-primary/5 border border-primary/15 mb-5 active:scale-[0.99] transition-transform"
@@ -219,7 +238,7 @@ export function BottomNav() {
                 )}
 
                 {/* My Institutions */}
-                <div className="mb-6">
+                {country?.id !== 'GB' && <div className="mb-6">
                   <button
                     onClick={() => setInstitutionsOpen(!institutionsOpen)}
                     className="flex items-center gap-2 w-full mb-3 px-1"
@@ -292,12 +311,12 @@ export function BottomNav() {
                       )}
                     </>
                   )}
-                </div>
+                </div>}
 
                 <div className="space-y-6">
                   {Object.entries(groups).map(([group, items]) => (
                     <div key={group} className="space-y-2">
-                      <h3 className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60 px-1">{group}</h3>
+                      <h3 className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/60 px-1">{t(group) || group}</h3>
                       <div className="space-y-1">
                         {items.map((item) => (
                           <button
@@ -328,8 +347,10 @@ export function BottomNav() {
                         <PhoneCall className="h-5 w-5" />
                       </div>
                       <div className="flex-1 text-left">
-                        <p className="font-bold text-sm">{t('bottomnav.emergency') || 'Emergência'}</p>
-                        <p className="text-[10px] opacity-80 mt-0.5">{t('bottomnav.emergency_desc') || 'Triagem imediata com IA'}</p>
+                        <p className="font-bold text-sm">{country?.id === 'GB' ? 'Health guidance' : t('bottomnav.emergency') || 'Emergência'}</p>
+                        <p className="text-[10px] opacity-80 mt-0.5">
+                          {country?.id === 'GB' ? 'Get guidance for your symptoms' : t('bottomnav.emergency_desc') || 'Triagem imediata com IA'}
+                        </p>
                       </div>
                       <ChevronRight className="h-4 w-4 opacity-50" />
                     </button>

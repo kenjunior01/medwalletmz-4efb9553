@@ -8,7 +8,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { ShopifyCartProvider } from "@/contexts/ShopifyCartContext";
-import { CountryProvider } from "@/contexts/CountryContext";
+import { CountryProvider, useCountry } from "@/contexts/CountryContext";
 import { ProvinceProvider } from "@/themes";
 import { LocationProvider } from "@/contexts/LocationContext";
 import { DataSaverProvider } from "@/contexts/DataSaverContext";
@@ -36,6 +36,7 @@ const Landing = lazy(() => import("./pages/Landing"));
 const GlobalLanding = lazy(() => import("./pages/GlobalLanding"));
 const UkPlans = lazy(() => import("./pages/uk/UkPlans"));
 const UkSubscriptions = lazy(() => import("./pages/uk/UkSubscriptions"));
+const UkHome = lazy(() => import("./pages/uk/UkHome"));
 const Auth = lazy(() => import("./pages/Auth"));
 const RegistrationWizard = lazy(() => import("./pages/RegistrationWizard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -43,6 +44,11 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 function RootLandingRedirect() {
   const { user } = useAuth();
   return user ? <Navigate to="/app" replace /> : <GlobalLanding />;
+}
+
+function AppHome() {
+  const { country } = useCountry();
+  return country?.id === 'GB' ? <UkHome /> : <Home />;
 }
 
 // ---- Páginas principais (lazy-loaded) ----
@@ -343,7 +349,7 @@ const App = () => {
                 <Routes>
                   {/* Main App Routes */}
                   <Route element={<AppLayout />}>
-                    <Route path="/app" element={<Home />} />
+                    <Route path="/app" element={<AppHome />} />
                     <Route path="/auth/oauth/consent" element={<OAuthConsent />} />
                     <Route path="/pharmacy" element={<Pharmacy />} />
                     <Route path="/cart" element={<Cart />} />

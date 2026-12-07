@@ -15,21 +15,24 @@ import { useCapacitor } from "@/hooks/useCapacitor";
 import { PageTransition } from "./PageTransition";
 import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { cn } from "@/lib/utils";
+import { useCountry } from "@/contexts/CountryContext";
 
 // Lazy-load notification popup — was loading framer-motion + Lottie + FloatingParticles on every page
 const NotificationPermissionPopup = lazy(() => import("@/components/notifications/NotificationPermissionPopup"));
 
 /** Minimal loading state — fast and clean */
 function LoadingScreen() {
+  const { locale } = useCountry();
   return (
     <div className="flex flex-col items-center justify-center h-[40vh] gap-3">
       <div className="h-8 w-8 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
-      <p className="text-xs text-muted-foreground">A carregar...</p>
+      <p className="text-xs text-muted-foreground">{locale.startsWith('en') ? 'Loading...' : 'A carregar...'}</p>
     </div>
   );
 }
 
 export function AppLayout() {
+  const { country } = useCountry();
   const { isNative } = useCapacitor();
   const location = useLocation();
   const device = useDeviceType();
@@ -152,7 +155,7 @@ export function AppLayout() {
                 </PageTransition>
               </Suspense>
             </main>
-            {device === "desktop" && <DesktopRail />}
+            {device === "desktop" && country?.id !== "GB" && <DesktopRail />}
           </div>
         </div>
 

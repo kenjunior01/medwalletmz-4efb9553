@@ -77,7 +77,7 @@
     "ads": "Ads",
     "for_professionals": "FOR PROFESSIONALS",
     "work_with_medwallet": "Work with MedWallet",
-    "become_provider_desc": "Doctor, pharmacy, driver or clinic — receive patients/orders and your wallet in MZN.",
+    "become_provider_desc": "Doctor, pharmacy, driver or clinic — manage your work and receive payments.",
     "im_doctor": "I'm a doctor",
     "have_pharmacy": "I have a pharmacy",
     "do_deliveries": "I do deliveries",
@@ -90,27 +90,27 @@
     },
     "nearby_title": "Near you",
     "nearby_radius": "Radius {{km}} km",
-    "nearby_sorted_by": "ordenado por {{sortBy}}",
-    "nearby_sort_distance": "distancia / rota",
-    "nearby_sort_rating": "avaliacao",
-    "nearby_sort_price": "preco",
-    "nearby_sort_eta": "tempo real",
-    "nearby_activate_location": "Ativa a localizacao para resultados precisos",
-    "nearby_activate_btn": "Ativar",
+    "nearby_sorted_by": "Sorted by {{sortBy}}",
+    "nearby_sort_distance": "distance / route",
+    "nearby_sort_rating": "rating",
+    "nearby_sort_price": "price",
+    "nearby_sort_eta": "estimated time",
+    "nearby_activate_location": "Enable location for more accurate results",
+    "nearby_activate_btn": "Enable",
     "nearby_no_providers": "No providers in {{city}} yet.",
-    "voice_not_supported": "O seu navegador não suporta reconhecimento de voz.",
-    "voice_listening": "A ouvir sintomas...",
-    "voice_listening_desc": "Podes falar agora. A usar Cloud Speech-to-Text via navegador.",
-    "voice_error": "Erro ao ouvir. Tente novamente.",
-    "plans_premium_title": "Planos Premium MZ",
-    "plans_premium_from": "Desde 199 MZN/mês",
-    "plans_premium_desc": "Consultas grátis, descontos em farmácia, SOS obstétrico 24/7, refills ARV/TB ilimitados.",
-    "plans_pregnant": "Grávida 299",
-    "plans_chronic": "Crónico 249",
-    "plans_premium": "Premium 499",
-    "plans_see_plans": "Ver planos",
-    "education_local_guides": "Guias locais",
-    "go_to_panel": "Ir para o meu Painel Profissional",
+    "voice_not_supported": "Your browser does not support voice recognition.",
+    "voice_listening": "Listening for symptoms...",
+    "voice_listening_desc": "You can speak now. Using browser speech recognition.",
+    "voice_error": "Could not recognise speech. Please try again.",
+    "plans_premium_title": "Monthly plans",
+    "plans_premium_from": "View plans available in your country",
+    "plans_premium_desc": "Choose a plan that suits your health and family needs.",
+    "plans_pregnant": "Family",
+    "plans_chronic": "Ongoing care",
+    "plans_premium": "Premium",
+    "plans_see_plans": "View plans",
+    "education_local_guides": "Local health guides",
+    "go_to_panel": "Go to my professional dashboard",
     "tab_today": "Hoje",
     "tab_discover": "Descobrir"
   },
@@ -198,14 +198,14 @@
     "medical_responsibility": "Responsabilidade Médica"
   },
   "header": {
-    "select_country": "Selecionar país",
-    "deliver_at": "Entregar em",
-    "select_language": "Selecionar idioma",
-    "notifications": "Notificações",
+    "select_country": "Select country",
+    "deliver_at": "Location",
+    "select_language": "Change language or country",
+    "notifications": "Notifications",
     "greetings": {
-      "bom_dia": "Bom dia",
-      "boa_tarde": "Boa tarde",
-      "boa_noite": "Boa noite"
+      "bom_dia": "Good morning",
+      "boa_tarde": "Good afternoon",
+      "boa_noite": "Good evening"
     }
   },
   "pharmacy": {
@@ -670,6 +670,8 @@
     "home": "Home",
     "hospitals": "Hospitals",
     "triage": "Triage",
+    "medication": "Medication",
+    "family_care": "Family care",
     "pharmacy": "Pharmacy",
     "profile": "Profile",
     "dashboard": "Dashboard",
@@ -920,7 +922,7 @@
     "privacy_desc": "Dados, permissões e termos de uso"
   },
   "sidebar": {
-    "my_institutions": "Instituições"
+    "my_institutions": "My institutions"
   },
   "changePassword": {
     "errors": {

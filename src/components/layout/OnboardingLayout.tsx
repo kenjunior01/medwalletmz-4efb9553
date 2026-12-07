@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import AnimatedBackground from '@/components/brand/AnimatedBackground';
+import { useCountry } from '@/contexts/CountryContext';
 
 interface OnboardingLayoutProps {
   children: React.ReactNode;
@@ -24,9 +25,14 @@ export function OnboardingLayout({
   totalSteps,
   onBack,
   colorClassName = "bg-primary",
-  countryName = "Moçambique"
+  countryName
 }: OnboardingLayoutProps) {
   const navigate = useNavigate();
+  const { country, locale } = useCountry();
+  const displayedCountryName = country?.id === 'GB'
+    ? country.name
+    : countryName || country?.name || 'United Kingdom';
+  const isEnglish = locale.startsWith('en');
 
   return (
     <div className="min-h-[100dvh] bg-background flex flex-col relative overflow-x-hidden font-sans selection:bg-primary/20">
@@ -57,7 +63,7 @@ export function OnboardingLayout({
 
         <div className="hidden md:flex items-center gap-2 bg-white/50 backdrop-blur-md px-4 py-2 rounded-2xl shadow-sm border border-white/40">
           <Globe className="h-4 w-4 text-secondary" />
-          <span className="text-[10px] font-black uppercase tracking-wider">{countryName}</span>
+          <span className="text-[10px] font-black uppercase tracking-wider">{displayedCountryName}</span>
         </div>
       </header>
 
@@ -76,7 +82,7 @@ export function OnboardingLayout({
                 "text-[8px] font-black uppercase tracking-tighter text-center",
                 i + 1 === step ? "text-foreground" : "text-muted-foreground opacity-50"
               )}>
-                {i + 1 === step ? `Passo ${step}` : ""}
+                {i + 1 === step ? `${isEnglish ? 'Step' : 'Passo'} ${step}` : ""}
               </p>
             </div>
           ))}
@@ -96,7 +102,9 @@ export function OnboardingLayout({
         <div className="flex items-center justify-center gap-2 mb-2">
           <Heart className="h-3 w-3 text-destructive fill-current" />
           <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground opacity-60">
-            MedWallet MZ • Ecossistema de Saúde Digital
+            {country?.id === 'MZ'
+              ? 'MedWallet MZ • Ecossistema de Saúde Digital'
+              : 'MedWallet • Digital health platform'}
           </span>
         </div>
       </footer>

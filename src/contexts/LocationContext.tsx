@@ -52,22 +52,10 @@ const DEFAULT_CITY_BY_COUNTRY: Record<string, string> = {
   'PT': 'Lisboa',
 };
 
-const guessCountryFromTimezone = (): string => {
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  if (tz.includes('Sao_Paulo') || tz.includes('Brazil')) return 'BR';
-  if (tz.includes('Luanda')) return 'AO';
-  if (tz.includes('Johannesburg')) return 'ZA';
-  if (tz.includes('London')) return 'GB';
-  if (tz.includes('Kolkata')) return 'IN';
-  if (tz.includes('Lisbon')) return 'PT';
-  if (tz.includes('Maputo')) return 'MZ';
-  return 'GB';
-};
-
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [countryCode, setCountryCodeState] = useState<string>(() => {
     try {
-      return localStorage.getItem('selectedCountry') || guessCountryFromTimezone();
+      return localStorage.getItem('selectedCountry') || 'GB';
     } catch {
       return 'GB';
     }

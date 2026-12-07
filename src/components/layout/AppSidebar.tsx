@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { sidebarByRole } from "@/config/navigation";
+import { sidebarByRole, type NavItem } from "@/config/navigation";
 import { usePrimaryRole } from "@/hooks/usePrimaryRole";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import { useCountry } from "@/contexts/CountryContext";
@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Stethoscope, Building2, FlaskConical, Truck, Store,
   Briefcase, ChevronDown, ChevronUp, LayoutDashboard,
-  Plus
+  Plus, Home, FileText, Heart, Calendar, Pill, Shield, Users, MessageSquare,
 } from "@/components/icons/lucide-compat";
 import { useState, useMemo } from "react";
 
@@ -22,14 +22,27 @@ const INSTITUTION_ROLES = [
   { role: "driver" as const, icon: Truck, color: "text-orange-500", bgColor: "bg-orange-500/10", borderColor: "border-orange-500/20", dashboard: "/driver/dashboard", label: "nav.driver" },
 ] as const;
 
+const UK_MENU_ITEMS: NavItem[] = [
+  { path: "/app", icon: Home, label: "nav.home", group: "nav_group.main" },
+  { path: "/health/records", icon: FileText, label: "nav.records", group: "nav_group.health" },
+  { path: "/health/meds", icon: Pill, label: "nav.medication", group: "nav_group.health" },
+  { path: "/health/triage", icon: Stethoscope, label: "nav.triage", group: "nav_group.health" },
+  { path: "/health/family", icon: Heart, label: "nav.family_care", group: "nav_group.health" },
+  { path: "/health/consultations", icon: Calendar, label: "nav.consultations", group: "nav_group.health" },
+  { path: "/uk/plans", icon: Shield, label: "nav.subscriptions", group: "nav_group.account" },
+  { path: "/help", icon: MessageSquare, label: "nav.help", group: "nav_group.account" },
+  { path: "/profile", icon: Users, label: "nav.profile", group: "nav_group.account" },
+];
+
 /** Sidebar for tablet (icons only) and desktop (icons + labels grouped). */
 export function AppSidebar() {
   const { pathname } = useLocation();
   const { role } = usePrimaryRole();
   const device = useDeviceType();
-  const { t } = useCountry();
+  const { country, t } = useCountry();
   const { hasRole, user } = useAuth();
-  const items = sidebarByRole[role] ?? sidebarByRole.customer;
+  const isUk = country?.id === "GB";
+  const items = isUk ? UK_MENU_ITEMS : sidebarByRole[role] ?? sidebarByRole.customer;
   const compact = device === "tablet";
   const [institutionsOpen, setInstitutionsOpen] = useState(true);
 
@@ -65,7 +78,7 @@ export function AppSidebar() {
       {/* ═══════════════════════════════════════════════ */}
       {/* MY INSTITUTIONS — Command Center Section       */}
       {/* ═══════════════════════════════════════════════ */}
-      {activeInstitutions.length > 0 && (
+      {!isUk && activeInstitutions.length > 0 && (
         <div className={cn("border-b border-border px-2 py-2", compact && "px-1 py-2")}>
           {/* Section Header — Collapsible on desktop */}
           {!compact ? (

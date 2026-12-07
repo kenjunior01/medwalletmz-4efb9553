@@ -15,18 +15,19 @@ import { lazy, Suspense } from "react";
 const NotificationsPanel = lazy(() => import("@/components/notifications/NotificationsPanel").then(m => ({ default: m.NotificationsPanel })));
 function NotificationsFallback() {
   return (
-    <Button variant="ghost" size="icon" aria-label="Notificações" className="relative hover:bg-primary/10 rounded-xl transition-all h-9 w-9 no-tap-target" data-size="icon">
+    <Button variant="ghost" size="icon" aria-label="Notifications" className="relative hover:bg-primary/10 rounded-xl transition-all h-9 w-9 no-tap-target" data-size="icon">
       <Bell className="h-4 w-4" />
     </Button>
   );
 }
 import { cn } from "@/lib/utils";
 
-function getGreeting(): { text: string; emoji: string } {
+function getGreeting(locale: string): { text: string; emoji: string } {
   const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return { text: "Bom dia", emoji: "\u2600\ufe0f" };
-  if (hour >= 12 && hour < 18) return { text: "Boa tarde", emoji: "\ud83c\udf24\ufe0f" };
-  return { text: "Boa noite", emoji: "\ud83c\udf19" };
+  const isEnglish = locale.startsWith('en');
+  if (hour >= 5 && hour < 12) return { text: isEnglish ? "Good morning" : "Bom dia", emoji: "\u2600\ufe0f" };
+  if (hour >= 12 && hour < 18) return { text: isEnglish ? "Good afternoon" : "Boa tarde", emoji: "\ud83c\udf24\ufe0f" };
+  return { text: isEnglish ? "Good evening" : "Boa noite", emoji: "\ud83c\udf19" };
 }
 
 interface HeaderProps {
@@ -36,7 +37,7 @@ interface HeaderProps {
 export function Header({ collapsed = false }: HeaderProps) {
   const { city: selectedCity, setCity: setSelectedCity } = useAppLocation();
   const { country, allCountries, setCountryById, locale, setLocale, t } = useCountry();
-  const greeting = useMemo(() => getGreeting(), []);
+  const greeting = useMemo(() => getGreeting(locale), [locale]);
   const { user } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -72,8 +73,19 @@ export function Header({ collapsed = false }: HeaderProps) {
       ZA: ["Johannesburg", "Cape Town", "Durban", "Pretoria"],
       IN: ["Mumbai", "Delhi", "Bangalore"],
     };
-    return defaults[country?.id || "MZ"] || ["Maputo"];
+    return defaults[country?.id || "GB"] || ["London"];
   }, [country]);
+  const regionLabels: Record<string, string> = {
+    africa_south: 'Southern Africa',
+    latam: 'Latin America',
+    europe: 'Europe',
+    asia: 'Asia',
+    africa_west: 'West Africa',
+    africa_central: 'Central Africa',
+    africa_east: 'East Africa',
+    africa_north: 'North Africa',
+  };
+  const countryNames = useMemo(() => new Intl.DisplayNames(['en'], { type: 'region' }), []);
 
   useEffect(() => {
     if (cities.length > 0 && !cities.includes(selectedCity)) {
@@ -98,7 +110,9 @@ export function Header({ collapsed = false }: HeaderProps) {
                   <MapPin className="h-3 w-3 text-primary" />
                 </div>
                 <div className="flex flex-col items-start min-w-0">
-                  <span className="text-[10px] text-muted-foreground font-medium leading-tight truncate hidden sm:block">{t("header.deliver_at")}</span>
+                  <span className="text-[10px] text-muted-foreground font-medium leading-tight truncate hidden sm:block">
+                    {country?.id === 'GB' ? 'Location' : t("header.deliver_at")}
+                  </span>
                   <span className="font-bold text-sm leading-tight truncate max-w-[120px]">{selectedCity}</span>
                 </div>
                 <ChevronDown className="h-3 w-3 text-muted-foreground shrink-0" />
@@ -117,7 +131,9 @@ export function Header({ collapsed = false }: HeaderProps) {
         {/* Center — greeting (desktop only) */}
         <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-2 pointer-events-none">
           <span className="text-xs text-muted-foreground font-semibold">
-            {greeting.emoji} {t(`header.greetings.${greeting.text.toLowerCase().replace(" ", "_")}`)}
+            {greeting.emoji} {locale.startsWith('en')
+              ? greeting.text
+              : t(`header.greetings.${greeting.text.toLowerCase().replace(" ", "_")}`)}
           </span>
         </div>
 
@@ -137,7 +153,9 @@ export function Header({ collapsed = false }: HeaderProps) {
             <DropdownMenuContent align="end" className="w-44 rounded-xl p-1">
               {country && country.supported_locales.length > 1 && (
                 <div className="pb-1 mb-1 border-b border-border/50">
-                  <p className="text-[10px] font-bold uppercase text-muted-foreground px-2 pt-1 tracking-wider">Idioma</p>
+                  <p className="text-[10px] font-bold uppercase text-muted-foreground px-2 pt-1 tracking-wider">
+                    {locale.startsWith('en') ? 'Language' : 'Idioma'}
+                  </p>
                   {country.supported_locales.map((l) => {
                     const labels: Record<string, string> = { pt: "Português", en: "English", es: "Español", fr: "Français", af: "Afrikaans", sw: "Kiswahili", am: "አማርኛ", hi: "हिन्दी", "pt-BR": "Português (BR)", emk: "Emakhuwa", tsn: "Xichangana", seh: "Cisena", elo: "Elomwe", chw: "Echuwabo" };
                     return (
@@ -152,10 +170,12 @@ export function Header({ collapsed = false }: HeaderProps) {
                 const regionGroups = getCountriesByRegion(allCountries);
                 return regionGroups.map((group) => (
                   <div key={group.id}>
-                    <p className="text-[10px] font-bold uppercase text-muted-foreground px-2 pt-1 tracking-wider">{group.emoji} {group.label}</p>
+                    <p className="text-[10px] font-bold uppercase text-muted-foreground px-2 pt-1 tracking-wider">
+                      {group.emoji} {locale.startsWith('en') ? regionLabels[group.id] || group.label : group.label}
+                    </p>
                     {group.items.map((c) => (
                       <DropdownMenuItem key={c.id} onClick={() => setCountryById(c.id)} className={`rounded-lg py-2 px-3 cursor-pointer ${c.id === country?.id ? "bg-primary text-primary-foreground" : ""}`}>
-                        {c.name}
+                        {locale.startsWith('en') ? countryNames.of(c.id) || c.name : c.name}
                       </DropdownMenuItem>
                     ))}
                   </div>
