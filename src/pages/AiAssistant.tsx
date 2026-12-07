@@ -140,7 +140,7 @@ const REGRAS_URGENCIA_CLIENTE: { key: string; pt: string; en: string; re: RegExp
   { key: "unable", pt: "incapaz de falar ou mover", en: "unable to speak or move",
     re: /(nao consigo falar|nao consigo mover|perdi a fala|paralisad|paralisi|can['’]?t (speak|talk|move)|cannot (speak|talk|move)|unable to (speak|talk|move)|paralysed|paralyzed)/ },
   { key: "eyes", pt: "olhos revirados / corpo mole", en: "eyes rolled back / floppy body",
-    re: /(olhos revirados|corpo mole|crianca mole|eyes (rolling back|rolled back)|rolling (his|her|their) eyes|floppy (baby|child|body|and unresponsive)|body is floppy)/ },
+    re: /(olhos revirados|corpo mole|crianca mole|eyes (are |were |is )?(rolling back|rolled back)|rolling (his|her|their) eyes|floppy (baby|child|body|and unresponsive)|body is floppy)/ },
   { key: "labour", pt: "parto urgente", en: "urgent labour",
     re: /(contraccoes muito fort|contracoes muito fort|vou ter (o )?bebe agora|bebe esta a nascer|rompeu (o )?saco|rompeu aguas|waters (have |has )?broke|water broke|baby is coming now|contractions (are )?(very |really )?(strong|close together))/ },
   { key: "self_harm", pt: "auto-agressão", en: "self-harm",
@@ -365,7 +365,7 @@ export default function AiAssistant() {
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-center text-[11px] text-amber-900">
         {isPt
           ? "Triagem assistida — esta ferramenta NÃO dá diagnósticos e não substitui avaliação médica. Em emergência, ligue " + numero + " ou vá ao centro de saúde mais próximo."
-          : "Assisted triage — this tool does NOT give diagnoses and does not replace medical assessment. In an emergency, call 999 (or NHS 111) or go to your nearest A&E."}
+          : "Assisted triage — this tool does NOT give diagnoses and does not replace medical assessment. In an emergency, call " + numero + " (or NHS 111 if in the UK) or go to your nearest A&E."}
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -407,7 +407,7 @@ export default function AiAssistant() {
               className="bg-red-700 text-white hover:bg-red-800"
               onClick={() => { window.location.href = "tel:" + numeroEmergencia(requestCountryId()); }}
             >
-              {isPt ? "Ligar " + numeroEmergencia(requestCountryId()) + " (emergência)" : "Call 999 (emergency)"}
+              {isPt ? "Ligar " + numeroEmergencia(requestCountryId()) + " (emergência)" : "Call " + numeroEmergencia(requestCountryId()) + " (emergency)"}
             </Button>
             <Button variant="outline" size="sm" onClick={() => setEmergency(null)}>{isPt ? "Voltar à conversa" : "Back to conversation"}</Button>
             <Button variant="ghost" size="sm" onClick={novaConversa}>{isPt ? "Nova conversa" : "New conversation"}</Button>
@@ -465,7 +465,7 @@ export default function AiAssistant() {
       <p className="text-center text-[11px] text-muted-foreground">
         {isPt
           ? "Informação educativa — não substitui avaliação médica. Em emergência, ligue " + numeroEmergencia(requestCountryId()) + " ou procure o serviço de saúde mais próximo."
-          : "Educational information — does not replace medical assessment. In an emergency, call 999 or NHS 111, or go to your nearest A&E."}
+          : "Educational information — does not replace medical assessment. In an emergency, call " + numeroEmergencia(requestCountryId()) + " or NHS 111 (UK), or go to your nearest A&E."}
       </p>
     </div>
   );

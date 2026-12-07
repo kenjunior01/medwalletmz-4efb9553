@@ -20,7 +20,7 @@ const EMERGENCY_RULES = [
   { key: "poison", re: /(envenenamento|envenenou|engoli veneno|bebeu veneno|tomou veneno|overdose|tomou todos os comprimidos|tomou todos os remedios|swallowed poison|drank poison|took poison|took all (of )?(my |the )?(pills|tablets|medication|medicines))/ },
   { key: "wound", re: /(ferida profunda|ferimento grave|corte profundo|osso (a )?atravessar a pele|deep (wound|cut)|bone (sticking|coming) (out|through))/ },
   { key: "unable", re: /(nao consigo falar|nao consigo mover|perdi a fala|paralisad|paralisi|can['’]?t (speak|talk|move)|cannot (speak|talk|move)|unable to (speak|talk|move)|paralysed|paralyzed)/ },
-  { key: "eyes", re: /(olhos revirados|corpo mole|crianca mole|eyes (rolling back|rolled back)|rolling (his|her|their) eyes|floppy (baby|child|body|and unresponsive)|body is floppy)/ },
+  { key: "eyes", re: /(olhos revirados|corpo mole|crianca mole|eyes (are |were |is )?(rolling back|rolled back)|rolling (his|her|their) eyes|floppy (baby|child|body|and unresponsive)|body is floppy)/ },
   { key: "labour", re: /(contraccoes muito fort|contracoes muito fort|vou ter (o )?bebe agora|bebe esta a nascer|rompeu (o )?saco|rompeu aguas|waters (have |has )?broke|water broke|baby is coming now|contractions (are )?(very |really )?(strong|close together))/ },
   { key: "self_harm", re: /(me cortar|quero cortar-me|vou cortar-me|quero machucar-me|cut myself|cutting myself|hurt myself|self[- ]harm)/ },
 ];
@@ -69,6 +69,7 @@ const URGENTES = [
   ["I have a deep cut on my leg", "wound"],
   ["after the stroke I can't speak", "unable"],
   ["the baby's eyes are rolling back", "eyes"],
+  ["her eyes rolled back and she went floppy", "eyes"],
   ["my waters broke and the contractions are very strong", "labour"],
   ["I keep cutting myself", "self_harm"],
 ];
