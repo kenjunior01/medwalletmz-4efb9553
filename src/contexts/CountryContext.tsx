@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useLocation } from '@/contexts/LocationContext';
+import { detectCountryByIp } from '@/lib/regionDetect';
 import { hexToHslComponents } from '@/lib/colors';
 import { RegionThemeProvider } from '@/themes/RegionThemeProvider';
 
@@ -177,7 +178,7 @@ const STATIC_COUNTRIES: Country[] = [
       },
       payment_methods: [
         { id: "paystack", name: "Paystack", type: "card", icon: "💳", description: "Card or Bank Transfer" },
-        { id: "ozow", name: "Ozow", type: "bank", icon: "🇿🇦", description: "Instant EFT" },
+        { id: "ozow", name: "Ozow", type: "bank", icon: "🏦", description: "Instant EFT" },
         { id: "wallet", name: "MedWallet (ZAR)", type: "wallet", icon: "👛", description: "Pay with ZAR balance" }
       ],
       support: {
@@ -690,6 +691,32 @@ export function CountryProvider({ children }: { children: ReactNode }) {
     fetchCountries();
   }, []);
 
+  /**
+   * Auto-deteção por IP — apenas na 1ª visita (sem país guardado).
+   * Só troca a região se o país detetado TIVER dados na plataforma
+   * (lista = países com is_active = true na tabela countries + GB garantido).
+   * A escolha manual do utilizador (localStorage) tem sempre prioridade.
+   */
+  function autoDetectRegion(list: Country[], fallback: Country) {
+    let hasSavedChoice = false;
+    try {
+      hasSavedChoice = Boolean(
+        localStorage.getItem('selectedCountryId') || localStorage.getItem('selectedCountry')
+      );
+    } catch {
+      hasSavedChoice = false;
+    }
+    if (hasSavedChoice) return;
+    void detectCountryByIp().then((detected) => {
+      if (!detected || detected === fallback.id) return;
+      const target = list.find((c) => c.id === detected);
+      if (target) {
+        setCountry(target); // só aplica se a região tem dados
+        logger.info(`[region] Região auto-selecionada por IP: ${detected}`);
+      }
+    });
+  }
+
   async function fetchCountries() {
     try {
       setLoading(true);
@@ -704,6 +731,7 @@ export function CountryProvider({ children }: { children: ReactNode }) {
           || gpsCountry;
         const initialCountry = STATIC_COUNTRIES.find(c => c.id === preferredId) || UK_LAUNCH_COUNTRY;
         setCountry(initialCountry);
+        autoDetectRegion(STATIC_COUNTRIES, initialCountry);
         return;
       }
 
@@ -721,7 +749,10 @@ export function CountryProvider({ children }: { children: ReactNode }) {
       const initialCountry = merged.find((c: any) => c.id === savedCountryId)
         || merged.find((c: any) => c.id === 'GB')
         || UK_LAUNCH_COUNTRY;
-      if (initialCountry) setCountry(initialCountry);
+      if (initialCountry) {
+        setCountry(initialCountry);
+        autoDetectRegion(merged, initialCountry);
+      }
     } catch (error) {
       logger.error('Error fetching countries:', { error: error });
     } finally {

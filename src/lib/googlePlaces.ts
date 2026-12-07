@@ -72,7 +72,7 @@ export interface BusinessHours {
   periods: Array<{
     openDay: string; // SUN..SAT
     openHour: number; // 0-23
-    openMinute: number;
+    openMinute: number; // 0-59
     closeDay?: string;
     closeHour?: number;
     closeMinute?: number;
@@ -473,10 +473,12 @@ export interface GeocodeResult {
   partialMatch?: boolean;
 }
 
-export async function geocodeAddress(address: string, region = "MZ"): Promise<GeocodeResult[]> {
+export async function geocodeAddress(address: string, region = "GB"): Promise<GeocodeResult[]> {
   if (!API_KEY || !address.trim()) return [];
   try {
-    const url = `${GEOCODE_BASE}?address=${encodeURIComponent(address)}&key=${API_KEY}&language=pt&region=${region}`;
+    // Reino Unido (lançamento) → resultados em inglês; restantes regiões → português
+    const lang = region === "GB" ? "en" : "pt";
+    const url = `${GEOCODE_BASE}?address=${encodeURIComponent(address)}&key=${API_KEY}&language=${lang}&region=${region}`;
     const res = await fetch(url);
     if (!res.ok) return [];
     const data = await res.json();

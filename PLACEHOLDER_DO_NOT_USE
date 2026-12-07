@@ -1,0 +1,49 @@
+/**
+ * Support Circles Service
+ * Peer-to-peer support groups by condition, with AI moderation
+ * that flags dangerous medical advice, self-harm, or spam.
+ *
+ * Tables: support_circles, support_circle_members, support_circle_messages
+ */
+
+import { supabase as typedSupabase } from '@/integrations/supabase/client';
+// Cast para acesso a tabelas ainda não presentes nos tipos gerados
+const supabase = typedSupabase as any;
+import { geminiStructured, isGeminiConfigured } from '@/lib/gemini';
+
+export interface SupportCircle {
+  id?: string;
+  name: string;
+  description?: string;
+  condition_tag: string;
+  country_code?: string;
+  language?: string;
+  is_private?: boolean;
+  require_approval?: boolean;
+  max_members?: number;
+  ai_moderation_enabled?: boolean;
+  ai_guidelines?: string;
+  streak_bonus_enabled?: boolean;
+  created_by?: string;
+  created_at?: string;
+  updated_at?: string;
+  // Computed
+  members_count?: number;
+  messages_count?: number;
+  is_member?: boolean;
+  last_message_at?: string;
+  last_message_preview?: string;
+}
+
+export interface CircleMember {
+  id?: string;
+  circle_id: string;
+  user_id: string;
+  role: 'member' | 'moderator' | 'admin';
+  joined_at?: string;
+  last_read_at?: timestamptz_placeholder;
+  is_muted?: boolean;
+  // Joined
+  full_name?: string;
+  avatar_color?: string;
+}
