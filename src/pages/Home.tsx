@@ -202,7 +202,7 @@ export default function Home() {
       <Seo
         title={`MedWallet — Your health, organised${country?.name ? ` | ${country.name}` : ''}`}
         description="A global platform for organising health information and care, launching first in the United Kingdom."
-        path="/"
+        path="/app"
       />
 
       {/* ============ OVERLAYS / MODALS (lazy — may not render visible content) ============ */}

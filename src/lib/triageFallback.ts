@@ -33,6 +33,7 @@ export interface TriageResult {
 interface CountryConfig {
   name: string;
   emergency_phone: string;
+  non_emergency_phone?: string;
   dialect: string;
   health_system: string;
 }
@@ -68,7 +69,18 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     dialect: "English (India)",
     health_system: "Government Hospital or local Clinic",
   },
+  GB: {
+    name: "United Kingdom",
+    emergency_phone: "999 or 112",
+    non_emergency_phone: "111 (NHS 111, for urgent medical advice that is not an emergency)",
+    dialect: "British English",
+    health_system: "NHS 111, your GP, an urgent treatment centre or A&E",
+  },
 };
+
+function normalizeText(value: string): string {
+  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
 
 // =====================================================================
 // MOTOR LOCAL DE TRIAGEM (cópia exacta do Edge Function)
@@ -85,6 +97,12 @@ const EMERGENCY_KEYWORDS = [
   "avc", "fraqueza num lado", "boca torta", "fala arrastada",
   "anafilaxia", "choque anafilático", "inchaço da garganta",
   "suicidio", "pensamentos suicidas", "auto-mutilação",
+  "difficulty breathing", "shortness of breath", "cannot breathe", "cant breathe",
+  "severe chest pain", "crushing chest pain", "unconscious", "not waking up",
+  "seizure", "heavy bleeding", "bleeding heavily", "bleeding wont stop",
+  "stroke symptoms", "face drooping", "slurred speech", "weakness on one side",
+  "throat swelling", "anaphylaxis", "suicidal thoughts", "want to kill myself",
+  "overdose", "poisoning", "vomiting blood",
 ];
 
 const HIGH_KEYWORDS = [
@@ -97,6 +115,9 @@ const HIGH_KEYWORDS = [
   "tosse com sangue", "hemoptise",
   "rigidez nuca", "nuca rigida", "fotofobia",
   "urina escassa", "sem urina", "anuria",
+  "high fever", "persistent vomiting", "severe abdominal pain", "black stools",
+  "blood in urine", "blood in stool", "coughing blood", "stiff neck",
+  "very little urine", "not passing urine",
 ];
 
 const MODERATE_KEYWORDS = [
@@ -114,6 +135,9 @@ const MODERATE_KEYWORDS = [
   "olho vermelho", "conjuntivite",
   "infecção urinária", "ardor ao urinar", "disúria",
   "sangramento", "fluxo anormal",
+  "fever", "headache", "migraine", "cough", "sore throat", "abdominal pain",
+  "diarrhoea", "diarrhea", "vomiting", "nausea", "joint pain", "muscle pain",
+  "dizziness", "rash", "itching", "red eye", "urinary infection", "painful urination",
 ];
 
 const LOW_KEYWORDS = [
@@ -123,9 +147,19 @@ const LOW_KEYWORDS = [
   "olho seco", "boca seca",
   "insónia", "insônia", "dormir mal",
   "pergunta", "conselho", "dúvida",
+  "mild nasal congestion", "blocked nose", "runny nose", "sneezing", "mild discomfort",
 ];
 
 function detectSpecialty(text: string): string {
+  if (text.includes("chest") || text.includes("heart")) return "Cardiology";
+  if (text.includes("child") || text.includes("baby") || text.includes("infant")) return "Paediatrics";
+  if (text.includes("pregnan") || text.includes("menstrual")) return "Gynaecology / Obstetrics";
+  if (text.includes("skin") || text.includes("rash")) return "Dermatology";
+  if (text.includes("eye") || text.includes("vision")) return "Ophthalmology";
+  if (text.includes("ear") || text.includes("hearing")) return "Otolaryngology";
+  if (text.includes("tooth") || text.includes("gum")) return "Dentistry";
+  if (text.includes("mental") || text.includes("depression") || text.includes("anxiety")) return "Mental health";
+  if (text.includes("bone") || text.includes("fracture") || text.includes("joint")) return "Orthopaedics";
   if (text.includes("peito") || text.includes("coração") || text.includes("coracao")) return "Cardiologia";
   if (text.includes("crianca") || text.includes("criança") || text.includes("bebe") || text.includes("bebé")) return "Pediatria";
   if (text.includes("mulher") || text.includes("gravida") || text.includes("grávida") || text.includes("menstrua")) return "Ginecologia / Obstetrícia";
@@ -144,25 +178,36 @@ export function localTriage(
   duration: string | null,
   config: CountryConfig,
 ): TriageResult {
-  const text = (symptoms || "").toLowerCase();
-  const pregnancyBleeding = /(gravida|grávida|gravidez|gestante)/.test(text) && /(sangramento|sangue|hemorragia)/.test(text);
+  const text = normalizeText(symptoms || "");
+  const isUk = config.name === "United Kingdom";
+  const pregnancyBleeding = (/(gravida|gravidez|gestante)/.test(text) || /pregnan/.test(text))
+    && /(sangramento|sangue|hemorragia|bleeding)/.test(text);
 
   if (pregnancyBleeding) {
     return {
       severity: "emergência",
-      recommendation: `Sangramento durante a gravidez pode exigir atendimento imediato. Ligue para ${config.emergency_phone} ou dirija-se agora a ${config.health_system}.`,
-      suggested_specialty: "Urgência / Obstetrícia",
-      red_flags: ["Procure atendimento imediatamente", `Contacte ${config.emergency_phone}`],
+      recommendation: isUk
+        ? `Heavy bleeding during pregnancy may need immediate medical attention. Call ${config.emergency_phone} now; do not wait for this assessment.`
+        : `Sangramento durante a gravidez pode exigir atendimento imediato. Ligue para ${config.emergency_phone} ou dirija-se agora a ${config.health_system}.`,
+      suggested_specialty: isUk ? "Emergency care / Obstetrics" : "Urgência / Obstetrícia",
+      red_flags: isUk
+        ? ["Call 999 or 112 now for immediate danger", "Do not wait for an online assessment"]
+        : ["Procure atendimento imediatamente", `Contacte ${config.emergency_phone}`],
     };
   }
 
   for (const kw of EMERGENCY_KEYWORDS) {
-    if (text.includes(kw)) {
+    if (text.includes(normalizeText(kw))) {
       return {
         severity: "emergência",
-        recommendation: `Sintomas sugerem uma emergência médica. Ligue imediatamente para ${config.emergency_phone} ou dirija-se ao serviço de urgência do hospital mais próximo. Não aguarde.`,
-        suggested_specialty: "Urgência / Emergência",
-        red_flags: [
+        recommendation: isUk
+          ? `These symptoms may be an emergency. Call ${config.emergency_phone} now. Do not wait for this assessment or travel alone.`
+          : `Sintomas sugerem uma emergência médica. Ligue imediatamente para ${config.emergency_phone} ou dirija-se ao serviço de urgência do hospital mais próximo. Não aguarde.`,
+        suggested_specialty: isUk ? "Emergency care" : "Urgência / Emergência",
+        red_flags: isUk ? [
+          "Call 999 or 112 now if there is immediate danger",
+          "Do not wait for this online assessment",
+        ] : [
           "Procure atendimento médico IMEDIATO",
           `Contacte ${config.emergency_phone}`,
           "Não conduza veículo se sentir tonturas ou fraqueza",
@@ -172,12 +217,17 @@ export function localTriage(
   }
 
   for (const kw of HIGH_KEYWORDS) {
-    if (text.includes(kw)) {
+    if (text.includes(normalizeText(kw))) {
       return {
         severity: "alta",
-        recommendation: `Sintomas exigem avaliação médica rápida (nas próximas 2-6 horas). Dirija-se a ${config.health_system} ou contacte um serviço de urgência. Mantenha-se hidratado.`,
-        suggested_specialty: "Clínica Geral / Medicina Interna",
-        red_flags: [
+        recommendation: isUk
+          ? "Seek urgent medical advice from NHS 111 or your GP. Call 999 or 112 if anyone is in immediate danger."
+          : `Sintomas exigem avaliação médica rápida (nas próximas 2-6 horas). Dirija-se a ${config.health_system} ou contacte um serviço de urgência. Mantenha-se hidratado.`,
+        suggested_specialty: isUk ? "General practice" : "Clínica Geral / Medicina Interna",
+        red_flags: isUk ? [
+          "Contact NHS 111 for urgent advice when this is not an emergency",
+          "Call 999 or 112 for immediate danger",
+        ] : [
           "Monitore temperatura e hidratação",
           "Procure atendimento se sintomas piorarem",
           "Não use automedicação sem orientação",
@@ -189,50 +239,67 @@ export function localTriage(
   if (age !== null && age >= 0 && (age <= 5 || age >= 65)) {
     return {
       severity: "alta",
-      recommendation: `Por ser um grupo de risco (${age <= 5 ? "criança" : "idoso"}), recomendamos avaliação médica nas próximas horas em ${config.health_system}. Não subestime sintomas nestas idades.`,
-      suggested_specialty: age <= 14 ? "Pediatria" : "Clínica Geral",
-      red_flags: ["Grupo de risco etário", "Procure avaliação presencial"],
+      recommendation: isUk
+        ? "Because age can affect health risks, contact your GP or NHS 111 for advice, particularly if symptoms worsen or you are concerned."
+        : `Por ser um grupo de risco (${age <= 5 ? "criança" : "idoso"}), recomendamos avaliação médica nas próximas horas em ${config.health_system}. Não subestime sintomas nestas idades.`,
+      suggested_specialty: age <= 14
+        ? (isUk ? "Paediatrics" : "Pediatria")
+        : (isUk ? "General practice" : "Clínica Geral"),
+      red_flags: isUk
+        ? ["Seek urgent advice if symptoms worsen or you are concerned"]
+        : ["Grupo de risco etário", "Procure avaliação presencial"],
     };
   }
 
   for (const kw of MODERATE_KEYWORDS) {
-    if (text.includes(kw)) {
+    if (text.includes(normalizeText(kw))) {
       const longDuration = duration && (
-        duration.toLowerCase().includes("semana") ||
-        duration.toLowerCase().includes("mes") ||
-        duration.toLowerCase().includes("mês") ||
-        duration.toLowerCase().includes("ano")
+        /semana|mes|ano|week|month|year/i.test(normalizeText(duration))
       );
       if (longDuration) {
         return {
           severity: "alta",
-          recommendation: `Sintomas persistem há bastante tempo. Recomendamos consulta médica presencial em ${config.health_system} nas próximas 24-48h para avaliação completa.`,
-          suggested_specialty: detectSpecialty(text),
-          red_flags: ["Duração prolongada aumenta preocupação", "Não adie consulta médica"],
+          recommendation: isUk
+            ? `These symptoms have lasted for some time. Contact your GP or NHS 111 for advice on arranging an assessment.`
+            : `Sintomas persistem há bastante tempo. Recomendamos consulta médica presencial em ${config.health_system} nas próximas 24-48h para avaliação completa.`,
+          suggested_specialty: isUk && detectSpecialty(text) === "Clínica Geral"
+            ? "General practice"
+            : detectSpecialty(text),
+          red_flags: isUk
+            ? ["Persistent symptoms should be assessed by a healthcare professional"]
+            : ["Duração prolongada aumenta preocupação", "Não adie consulta médica"],
         };
       }
       return {
         severity: "moderada",
-        recommendation: `Sintomas sugerem necessidade de avaliação médica. Agende consulta em ${config.health_system} nas próximas 24-48 horas. Mantenha repouso e hidratação adequada.`,
-        suggested_specialty: detectSpecialty(text),
+        recommendation: isUk
+          ? `Consider contacting your GP or NHS 111 for advice, especially if symptoms worsen or you are concerned.`
+          : `Sintomas sugerem necessidade de avaliação médica. Agende consulta em ${config.health_system} nas próximas 24-48 horas. Mantenha repouso e hidratação adequada.`,
+        suggested_specialty: isUk && detectSpecialty(text) === "Clínica Geral"
+          ? "General practice"
+          : detectSpecialty(text),
       };
     }
   }
 
   for (const kw of LOW_KEYWORDS) {
-    if (text.includes(kw)) {
+    if (text.includes(normalizeText(kw))) {
       return {
         severity: "baixa",
-        recommendation: `Sintomas leves. Repouso, hidratação e observação. Se persistirem por mais de 3 dias ou piorarem, agende consulta em ${config.health_system}.`,
-        suggested_specialty: "Clínica Geral",
+        recommendation: isUk
+          ? "For mild symptoms, monitor how you feel and seek advice from your GP or NHS 111 if they worsen, persist or concern you."
+          : `Sintomas leves. Repouso, hidratação e observação. Se persistirem por mais de 3 dias ou piorarem, agende consulta em ${config.health_system}.`,
+        suggested_specialty: isUk ? "General practice" : "Clínica Geral",
       };
     }
   }
 
   return {
     severity: "moderada",
-    recommendation: `Não conseguimos classificar os sintomas com precisão. Recomendamos avaliação em ${config.health_system} nas próximas 24-48h para diagnóstico adequado.`,
-    suggested_specialty: "Clínica Geral",
+    recommendation: isUk
+      ? "We cannot safely assess these symptoms from the information provided. Contact your GP or NHS 111 for advice; call 999 or 112 if anyone is in immediate danger."
+      : `Não conseguimos classificar os sintomas com precisão. Recomendamos avaliação em ${config.health_system} nas próximas 24-48h para diagnóstico adequado.`,
+    suggested_specialty: isUk ? "General practice" : "Clínica Geral",
   };
 }
 
@@ -383,12 +450,14 @@ export async function triageLocalFallback(
   duration: string | null,
   countryCode: string,
 ): Promise<TriageResult> {
-  const config = COUNTRY_CONFIGS[countryCode] || COUNTRY_CONFIGS.MZ;
+  const config = COUNTRY_CONFIGS[countryCode] || COUNTRY_CONFIGS.GB;
 
   const localResult = localTriage(symptoms, age, duration, config);
   return {
     ...localResult,
     _provider: "local_rules",
-    _note: "A avaliação automática não ficou disponível; esta orientação usa regras locais e deve ser confirmada por um profissional.",
+    _note: countryCode === "GB"
+      ? "Advanced assessment is temporarily unavailable. This basic safety guidance is not a diagnosis and should be confirmed with a healthcare professional."
+      : "A avaliação automática não ficou disponível; esta orientação usa regras locais e deve ser confirmada por um profissional.",
   };
 }

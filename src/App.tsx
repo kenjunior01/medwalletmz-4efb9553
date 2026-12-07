@@ -5,7 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { ShopifyCartProvider } from "@/contexts/ShopifyCartContext";
 import { CountryProvider } from "@/contexts/CountryContext";
@@ -39,6 +39,11 @@ const UkSubscriptions = lazy(() => import("./pages/uk/UkSubscriptions"));
 const Auth = lazy(() => import("./pages/Auth"));
 const RegistrationWizard = lazy(() => import("./pages/RegistrationWizard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+
+function RootLandingRedirect() {
+  const { user } = useAuth();
+  return user ? <Navigate to="/app" replace /> : <GlobalLanding />;
+}
 
 // ---- Páginas principais (lazy-loaded) ----
 const Pharmacy = lazy(() => import("./pages/Pharmacy"));
@@ -338,7 +343,7 @@ const App = () => {
                 <Routes>
                   {/* Main App Routes */}
                   <Route element={<AppLayout />}>
-                    <Route path="/" element={<Home />} />
+                    <Route path="/app" element={<Home />} />
                     <Route path="/auth/oauth/consent" element={<OAuthConsent />} />
                     <Route path="/pharmacy" element={<Pharmacy />} />
                     <Route path="/cart" element={<Cart />} />
@@ -435,6 +440,7 @@ const App = () => {
                   <Route path="/admin/bootstrap" element={<AdminBootstrap />} />
 
                   {/* Landing — public marketing page, no layout */}
+                  <Route path="/" element={<RootLandingRedirect />} />
                   <Route path="/landing" element={<GlobalLanding />} />
                   <Route path="/uk" element={<Landing />} />
                   <Route path="/uk/plans" element={<UkPlans />} />

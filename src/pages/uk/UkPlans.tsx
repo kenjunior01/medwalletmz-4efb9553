@@ -175,7 +175,7 @@ export default function UkPlans() {
                     disabled={Boolean(startingSlug) || !checkoutAvailable}
                     className="inline-flex w-full items-center justify-center rounded-full bg-teal-400 px-5 py-3 font-semibold text-slate-950 transition-colors hover:bg-teal-300 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {isStarting ? 'Opening PayPal…' : 'Continue with monthly plan'}
+                    {isStarting ? 'Opening PayPal…' : 'Continue with PayPal'}
                   </button>
                 </article>
               );

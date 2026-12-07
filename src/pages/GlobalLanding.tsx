@@ -35,7 +35,7 @@ export default function GlobalLanding() {
       <SEOHead
         title="MedWallet — Your health, organised across markets"
         description="Organise health records, medication reminders and family care information with MedWallet. A global platform, launching first in the United Kingdom."
-        path="/landing"
+        path="/"
       />
 
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
@@ -84,7 +84,7 @@ export default function GlobalLanding() {
                 Explore our UK launch <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                to="/"
+                to="/app"
                 className="rounded-full border border-slate-600 px-7 py-3.5 font-semibold text-slate-200 transition-colors hover:border-teal-400 hover:text-teal-300"
               >
                 Open the platform
@@ -92,6 +92,10 @@ export default function GlobalLanding() {
             </div>
             <p className="mt-5 text-sm text-slate-400">
               The United Kingdom is our first focused launch market. Features and availability vary by region.
+            </p>
+            <p className="mt-3 text-sm text-slate-300">
+              UK plans start at £4.99 per month, with a 14-day trial for eligible new subscribers.
+              Monthly PayPal checkout is enabled once the account and billing plans are configured; no annual plans.
             </p>
           </div>
         </section>

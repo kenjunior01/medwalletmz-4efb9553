@@ -5,6 +5,7 @@ import { nvidiaRequest } from '../_shared/nvidia.ts';
 interface CountryConfig {
   name: string;
   emergency_phone: string;
+  non_emergency_phone?: string;
   dialect: string;
   health_system: string;
 }
@@ -15,6 +16,7 @@ const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
   AO: { name: 'Angola', emergency_phone: '112', dialect: 'Português de Angola', health_system: 'Posto de Saúde ou Hospital Público' },
   PT: { name: 'Portugal', emergency_phone: '112 (INEM) ou 808 24 24 24 (Saúde 24)', dialect: 'Português de Portugal', health_system: 'Centro de Saúde ou Hospital do SNS' },
   IN: { name: 'Índia', emergency_phone: '102/108', dialect: 'English (India)', health_system: 'Government Hospital or local Clinic' },
+  GB: { name: 'United Kingdom', emergency_phone: '999 or 112', non_emergency_phone: '111 (NHS 111)', dialect: 'British English', health_system: 'NHS 111, your GP, an urgent treatment centre or A&E' },
 };
 
 type Severity = 'baixa' | 'moderada' | 'alta' | 'emergência';
@@ -52,6 +54,12 @@ const EMERGENCY_KEYWORDS = [
   'sangramento intenso', 'sangramento nao para', 'avc', 'fraqueza num lado', 'boca torta',
   'fala arrastada', 'anafilaxia', 'inchaco da garganta', 'suicidio', 'pensamentos suicidas',
   'auto-mutilacao', 'vomito com sangue', 'sangue nas fezes', 'overdose', 'envenenamento',
+  'difficulty breathing', 'shortness of breath', 'cannot breathe', 'cant breathe',
+  'severe chest pain', 'crushing chest pain', 'unconscious', 'not waking up', 'seizure',
+  'heavy bleeding', 'bleeding heavily', 'bleeding wont stop', 'stroke symptoms',
+  'face drooping', 'slurred speech', 'weakness on one side', 'throat swelling',
+  'anaphylaxis', 'suicidal thoughts', 'want to kill myself', 'overdose', 'poisoning',
+  'vomiting blood',
 ];
 
 const HIGH_KEYWORDS = [
@@ -59,6 +67,9 @@ const HIGH_KEYWORDS = [
   'nao consigo comer', 'dor abdominal forte', 'dor na barriga forte', 'dor intensa', 'sangue na urina',
   'sangue nas fezes', 'fezes pretas', 'ictericia', 'olhos amarelos', 'pele amarela',
   'dor lombar intensa', 'tosse com sangue', 'rigidez nuca', 'urina escassa', 'sem urina',
+  'high fever', 'persistent vomiting', 'severe abdominal pain', 'black stools',
+  'blood in urine', 'blood in stool', 'coughing blood', 'stiff neck',
+  'very little urine', 'not passing urine',
 ];
 
 const MODERATE_KEYWORDS = [
@@ -67,14 +78,31 @@ const MODERATE_KEYWORDS = [
   'vomito', 'nausea', 'dor articular', 'dor muscular', 'tontura', 'vertigem', 'erupcao cutanea',
   'manchas na pele', 'comichao', 'coceira', 'olho vermelho', 'conjuntivite', 'infeccao urinaria',
   'ardor ao urinar', 'sangramento',
+  'fever', 'headache', 'migraine', 'cough', 'sore throat', 'abdominal pain',
+  'diarrhoea', 'diarrhea', 'vomiting', 'nausea', 'joint pain', 'muscle pain',
+  'dizziness', 'rash', 'itching', 'red eye', 'urinary infection', 'painful urination',
+];
+
+const LOW_KEYWORDS = [
+  'mild nasal congestion', 'blocked nose', 'runny nose', 'sneezing', 'mild discomfort',
+  'nariz entupido', 'coriza', 'espirro', 'dor leve',
 ];
 
 function normalizeText(value: string): string {
-  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
 function detectSpecialty(text: string): string {
   const value = normalizeText(text);
+  if (value.includes('chest') || value.includes('heart')) return 'Cardiology';
+  if (value.includes('child') || value.includes('baby') || value.includes('infant')) return 'Paediatrics';
+  if (value.includes('pregnan') || value.includes('menstrual')) return 'Gynaecology / Obstetrics';
+  if (value.includes('skin') || value.includes('rash')) return 'Dermatology';
+  if (value.includes('eye') || value.includes('vision')) return 'Ophthalmology';
+  if (value.includes('ear') || value.includes('hearing')) return 'Otolaryngology';
+  if (value.includes('tooth') || value.includes('gum')) return 'Dentistry';
+  if (value.includes('mental') || value.includes('depression') || value.includes('anxiety')) return 'Mental health';
+  if (value.includes('bone') || value.includes('fracture') || value.includes('joint')) return 'Orthopaedics';
   if (value.includes('peito') || value.includes('coracao')) return 'Cardiologia';
   if (value.includes('crianca') || value.includes('bebe') || value.includes('lactente')) return 'Pediatria';
   if (value.includes('gravida') || value.includes('menstrua') || value.includes('gestacao')) return 'Ginecologia / Obstetrícia';
@@ -98,14 +126,22 @@ function localTriage(
   painLevel: number | null = null,
 ): TriageResult {
   const text = normalizeText(symptoms);
-  const pregnancyBleeding = /(gravida|gravidez|gestante)/.test(text) && /(sangramento|sangue|hemorragia)/.test(text);
+  const isUk = config.name === 'United Kingdom';
+  const specialty = detectSpecialty(symptoms);
+  const suggestedSpecialty = isUk && specialty === 'Clínica Geral' ? 'General practice' : specialty;
+  const pregnancyBleeding = (/(gravida|gravidez|gestante)/.test(text) || /pregnan/.test(text))
+    && /(sangramento|sangue|hemorragia|bleeding)/.test(text);
 
   if (pregnancyBleeding || EMERGENCY_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
     return {
       severity: 'emergência',
-      recommendation: `Os sinais descritos podem exigir ajuda imediata. Ligue para ${config.emergency_phone} ou dirija-se agora ao serviço de urgência mais próximo. Não espere pela triagem online.`,
-      suggested_specialty: 'Urgência / Emergência',
-      red_flags: ['Procure atendimento médico imediato', `Contacte ${config.emergency_phone}`, 'Peça a alguém para acompanhar a pessoa'],
+      recommendation: isUk
+        ? `These symptoms may be an emergency. Call ${config.emergency_phone} now. Do not wait for this assessment or travel alone.`
+        : `Os sinais descritos podem exigir ajuda imediata. Ligue para ${config.emergency_phone} ou dirija-se agora ao serviço de urgência mais próximo. Não espere pela triagem online.`,
+      suggested_specialty: isUk ? 'Emergency care' : 'Urgência / Emergência',
+      red_flags: isUk
+        ? ['Call 999 or 112 now if there is immediate danger', 'Do not wait for this online assessment']
+        : ['Procure atendimento médico imediato', `Contacte ${config.emergency_phone}`, 'Peça a alguém para acompanhar a pessoa'],
       data_quality: 'parcial',
     };
   }
@@ -113,9 +149,13 @@ function localTriage(
   if ((temperatureC !== null && temperatureC >= 40) || (painLevel !== null && painLevel >= 9) || HIGH_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
     return {
       severity: 'alta',
-      recommendation: `Procure avaliação médica presencial nas próximas horas em ${config.health_system}. Se houver piora ou surgir um sinal de emergência, vá imediatamente à urgência.`,
-      suggested_specialty: 'Clínica Geral / Medicina Interna',
-      red_flags: ['Monitore a evolução dos sintomas', 'Procure atendimento urgente se piorarem'],
+      recommendation: isUk
+        ? `Seek urgent medical advice from NHS 111 or your GP. Call 999 or 112 if anyone is in immediate danger.`
+        : `Procure avaliação médica presencial nas próximas horas em ${config.health_system}. Se houver piora ou surgir um sinal de emergência, vá imediatamente à urgência.`,
+      suggested_specialty: isUk ? 'General practice' : 'Clínica Geral / Medicina Interna',
+      red_flags: isUk
+        ? ['Contact NHS 111 for urgent advice when this is not an emergency', 'Call 999 or 112 for immediate danger']
+        : ['Monitore a evolução dos sintomas', 'Procure atendimento urgente se piorarem'],
       data_quality: 'parcial',
     };
   }
@@ -123,30 +163,51 @@ function localTriage(
   if (age !== null && (age <= 5 || age >= 65)) {
     return {
       severity: 'alta',
-      recommendation: `Por se tratar de um grupo etário mais vulnerável, recomendamos avaliação presencial nas próximas horas em ${config.health_system}.`,
-      suggested_specialty: age <= 14 ? 'Pediatria' : 'Clínica Geral',
-      red_flags: ['Idade aumenta a necessidade de avaliação cuidadosa', 'Procure atendimento se os sintomas piorarem'],
+      recommendation: isUk
+        ? `Because age can affect health risks, contact your GP or NHS 111 for advice, particularly if symptoms worsen or you are concerned.`
+        : `Por se tratar de um grupo etário mais vulnerável, recomendamos avaliação presencial nas próximas horas em ${config.health_system}.`,
+      suggested_specialty: age <= 14 ? (isUk ? 'Paediatrics' : 'Pediatria') : (isUk ? 'General practice' : 'Clínica Geral'),
+      red_flags: isUk
+        ? ['Seek urgent advice if symptoms worsen or you are concerned']
+        : ['Idade aumenta a necessidade de avaliação cuidadosa', 'Procure atendimento se os sintomas piorarem'],
       data_quality: 'parcial',
     };
   }
 
-  const longDuration = duration !== null && /(semana|mes|ano)/i.test(normalizeText(duration));
+  const longDuration = duration !== null && /(semana|mes|ano|week|month|year)/i.test(normalizeText(duration));
   if (MODERATE_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
     return {
       severity: longDuration ? 'alta' : 'moderada',
-      recommendation: longDuration
-        ? `Como os sintomas persistem, marque uma avaliação presencial em ${config.health_system} nas próximas 24–48 horas.`
-        : `Marque uma avaliação em ${config.health_system} nas próximas 24–48 horas; procure urgência se os sintomas piorarem.`,
-      suggested_specialty: detectSpecialty(symptoms),
-      red_flags: longDuration ? ['A persistência merece avaliação presencial'] : [],
+      recommendation: isUk
+        ? longDuration
+          ? 'As these symptoms have lasted for some time, contact your GP or NHS 111 for advice on arranging an assessment.'
+          : 'Consider contacting your GP or NHS 111 for advice, especially if symptoms worsen or you are concerned.'
+        : longDuration
+          ? `Como os sintomas persistem, marque uma avaliação presencial em ${config.health_system} nas próximas 24–48 horas.`
+          : `Marque uma avaliação em ${config.health_system} nas próximas 24–48 horas; procure urgência se os sintomas piorarem.`,
+      suggested_specialty: suggestedSpecialty,
+      red_flags: longDuration ? [isUk ? 'Persistent symptoms should be assessed by a healthcare professional' : 'A persistência merece avaliação presencial'] : [],
+      data_quality: 'parcial',
+    };
+  }
+
+  if (LOW_KEYWORDS.some((keyword) => text.includes(normalizeText(keyword)))) {
+    return {
+      severity: 'baixa',
+      recommendation: isUk
+        ? 'Monitor how you feel. Contact your GP or NHS 111 if symptoms worsen, persist or concern you.'
+        : `Sintomas leves. Repouso, hidratação e observação. Se persistirem ou piorarem, procure ${config.health_system}.`,
+      suggested_specialty: isUk ? 'General practice' : 'Clínica Geral',
       data_quality: 'parcial',
     };
   }
 
   return {
     severity: 'moderada',
-    recommendation: `Não há informação suficiente para classificar os sintomas com segurança. Procure avaliação em ${config.health_system} nas próximas 24–48 horas.`,
-    suggested_specialty: detectSpecialty(symptoms),
+    recommendation: isUk
+      ? 'We cannot safely assess these symptoms from the information provided. Contact your GP or NHS 111 for advice; call 999 or 112 if anyone is in immediate danger.'
+      : `Não há informação suficiente para classificar os sintomas com segurança. Procure avaliação em ${config.health_system} nas próximas 24–48 horas.`,
+    suggested_specialty: suggestedSpecialty,
     data_quality: 'insuficiente',
     information_gaps: ['Descreva melhor os sintomas, quando começaram e se estão a piorar.'],
   };
@@ -174,68 +235,82 @@ function extractText(content: unknown): string {
 }
 
 async function triageWithNvidia(input: TriageInput, config: CountryConfig): Promise<TriageResult | null> {
-  const system = `És um sistema de triagem clínica de apoio em ${config.name}. Responde sempre em ${config.dialect}.
+  const system = input.country === 'GB'
+    ? `You are a clinical triage support tool for the United Kingdom. Respond in British English.
+You are not a doctor, do not diagnose, and do not replace in-person care. Use only the information provided; never invent symptoms, vital signs or medical history.
+Prioritise safety. For an emergency, advise calling 999 or 112 immediately. NHS 111 is for urgent advice when it is not an emergency. If information is missing, state uncertainty and ask up to three useful follow-up questions.
+Do not recommend medicines, doses, antibiotics or treatment changes. Give self-care only when risk appears low or moderate, and never in a way that delays seeking help.
+Use UK services and terminology. Possible causes are educational possibilities, never diagnoses.
+Return ONLY valid JSON with: severity (exactly baixa|moderada|alta|emergência), recommendation, suggested_specialty, summary, red_flags (array), self_care (array), possible_causes (array of {name, likelihood: baixa|média|alta}), when_to_seek_help, follow_up_questions (array), information_gaps (array), data_quality (insuficiente|parcial|adequada).`
+    : `És um sistema de triagem clínica de apoio em ${config.name}. Responde sempre em ${config.dialect}.
 Não és médico, não fazes diagnóstico e não substituis avaliação presencial. Usa apenas os dados fornecidos; nunca inventes sinais vitais, antecedentes ou sintomas.
 Prioriza segurança: se houver sinal de emergência, recomenda atendimento imediato e ${config.emergency_phone}. Considera idade muito baixa/avançada, gravidez, doenças crónicas, imunidade reduzida, febre medida e dor intensa ao decidir urgência. Se faltarem dados, assume incerteza e faz até 3 perguntas úteis.
 Não recomendes medicamentos, doses, antibióticos ou alterações de tratamento. Cuidados em casa apenas quando o risco for baixo/moderado e sem atrasar procura de ajuda.
 Adapta o destino ao sistema local (${config.health_system}). Hipóteses são possibilidades educativas, nunca diagnósticos.
 Devolve APENAS JSON válido com: severity (baixa|moderada|alta|emergência), recommendation, suggested_specialty, summary, red_flags (array), self_care (array), possible_causes (array de {name, likelihood: baixa|média|alta}), when_to_seek_help, follow_up_questions (array), information_gaps (array), data_quality (insuficiente|parcial|adequada).`;
 
-  const response = await nvidiaRequest('chat/completions', {
-    method: 'POST',
-    headers: { Accept: 'application/json' },
-    body: JSON.stringify({
-      model: 'nvidia/nemotron-3-ultra-550b-a55b',
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: `Avalia este caso de triagem:\n${JSON.stringify(input)}` },
-      ],
-      temperature: 0.1,
-      max_tokens: 1800,
-      stream: false,
-    }),
-  });
-  if (!response.ok) return null;
-
-  const payload = await response.json();
-  const rawText = extractText((payload as { choices?: Array<{ message?: { content?: unknown } }> })?.choices?.[0]?.message?.content);
-  const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) return null;
-
-  let parsed: Record<string, unknown>;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8_000);
   try {
-    parsed = JSON.parse(jsonMatch[0]) as Record<string, unknown>;
-  } catch {
-    return null;
+    const response = await nvidiaRequest('chat/completions', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: 'nvidia/nemotron-3-ultra-550b-a55b',
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: `Avalia este caso de triagem:\n${JSON.stringify(input)}` },
+        ],
+        temperature: 0.1,
+        max_tokens: 1800,
+        stream: false,
+      }),
+    });
+    if (!response.ok) return null;
+
+    const payload = await response.json();
+    const rawText = extractText((payload as { choices?: Array<{ message?: { content?: unknown } }> })?.choices?.[0]?.message?.content);
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return null;
+
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(jsonMatch[0]) as Record<string, unknown>;
+    } catch {
+      return null;
+    }
+
+    const allowedSeverities = new Set<Severity>(['baixa', 'moderada', 'alta', 'emergência']);
+    if (!allowedSeverities.has(parsed.severity as Severity) || typeof parsed.recommendation !== 'string' || typeof parsed.suggested_specialty !== 'string') return null;
+
+    const causes = Array.isArray(parsed.possible_causes) ? parsed.possible_causes
+      .filter((cause): cause is Record<string, unknown> => !!cause && typeof cause === 'object')
+      .slice(0, 4)
+      .map((cause) => ({
+        name: typeof cause.name === 'string' ? cause.name.trim().slice(0, 160) : '',
+        likelihood: ['baixa', 'média', 'alta'].includes(String(cause.likelihood)) ? cause.likelihood as 'baixa' | 'média' | 'alta' : undefined,
+      }))
+      .filter((cause) => cause.name) : [];
+
+    const severity = parsed.severity as Severity;
+    return {
+      severity,
+      recommendation: parsed.recommendation.trim().slice(0, 700),
+      suggested_specialty: parsed.suggested_specialty.trim().slice(0, 100),
+      summary: typeof parsed.summary === 'string' ? parsed.summary.trim().slice(0, 400) : undefined,
+      red_flags: cleanList(parsed.red_flags),
+      self_care: severity === 'baixa' || severity === 'moderada' ? cleanList(parsed.self_care, 6) : [],
+      possible_causes: causes,
+      when_to_seek_help: typeof parsed.when_to_seek_help === 'string' ? parsed.when_to_seek_help.trim().slice(0, 300) : undefined,
+      follow_up_questions: cleanList(parsed.follow_up_questions, 3),
+      information_gaps: cleanList(parsed.information_gaps, 5),
+      data_quality: ['insuficiente', 'parcial', 'adequada'].includes(String(parsed.data_quality)) ? parsed.data_quality as DataQuality : 'parcial',
+      _provider: 'nvidia_nim',
+    };
+  } finally {
+    clearTimeout(timeout);
   }
-
-  const allowedSeverities = new Set<Severity>(['baixa', 'moderada', 'alta', 'emergência']);
-  if (!allowedSeverities.has(parsed.severity as Severity) || typeof parsed.recommendation !== 'string' || typeof parsed.suggested_specialty !== 'string') return null;
-
-  const causes = Array.isArray(parsed.possible_causes) ? parsed.possible_causes
-    .filter((cause): cause is Record<string, unknown> => !!cause && typeof cause === 'object')
-    .slice(0, 4)
-    .map((cause) => ({
-      name: typeof cause.name === 'string' ? cause.name.trim().slice(0, 160) : '',
-      likelihood: ['baixa', 'média', 'alta'].includes(String(cause.likelihood)) ? cause.likelihood as 'baixa' | 'média' | 'alta' : undefined,
-    }))
-    .filter((cause) => cause.name) : [];
-
-  const severity = parsed.severity as Severity;
-  return {
-    severity,
-    recommendation: parsed.recommendation.trim().slice(0, 700),
-    suggested_specialty: parsed.suggested_specialty.trim().slice(0, 100),
-    summary: typeof parsed.summary === 'string' ? parsed.summary.trim().slice(0, 400) : undefined,
-    red_flags: cleanList(parsed.red_flags),
-    self_care: severity === 'baixa' || severity === 'moderada' ? cleanList(parsed.self_care, 6) : [],
-    possible_causes: causes,
-    when_to_seek_help: typeof parsed.when_to_seek_help === 'string' ? parsed.when_to_seek_help.trim().slice(0, 300) : undefined,
-    follow_up_questions: cleanList(parsed.follow_up_questions, 3),
-    information_gaps: cleanList(parsed.information_gaps, 5),
-    data_quality: ['insuficiente', 'parcial', 'adequada'].includes(String(parsed.data_quality)) ? parsed.data_quality as DataQuality : 'parcial',
-    _provider: 'nvidia_nim',
-  };
 }
 
 function jsonResponse(body: unknown, status: number, headers: HeadersInit): Response {
@@ -272,7 +347,7 @@ Deno.serve(async (req) => {
 
     const duration = typeof record.duration === 'string' ? record.duration.trim().slice(0, 160) || null : null;
     const additionalContext = typeof record.additionalContext === 'string' ? record.additionalContext.trim().slice(0, 1200) : '';
-    const country = typeof record.country === 'string' && Object.hasOwn(COUNTRY_CONFIGS, record.country) ? record.country : 'MZ';
+    const country = typeof record.country === 'string' && Object.hasOwn(COUNTRY_CONFIGS, record.country) ? record.country : 'GB';
     const config = COUNTRY_CONFIGS[country];
     const input: TriageInput = { symptoms, age, duration, temperatureC, painLevel, additionalContext, country };
     const emergencyText = [
@@ -304,7 +379,9 @@ Deno.serve(async (req) => {
     return jsonResponse({
       ...result,
       _provider: 'local_rules',
-      _note: 'A avaliação automática não ficou disponível; esta orientação usa regras locais e deve ser confirmada por um profissional.',
+      _note: country === 'GB'
+        ? 'Advanced assessment is temporarily unavailable. This basic safety guidance is not a diagnosis and should be confirmed with a healthcare professional.'
+        : 'A avaliação automática não ficou disponível; esta orientação usa regras locais e deve ser confirmada por um profissional.',
       _request_id: requestId,
     }, 200, jsonHeaders);
   } catch (error) {

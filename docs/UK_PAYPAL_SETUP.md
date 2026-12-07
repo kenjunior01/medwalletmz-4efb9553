@@ -52,6 +52,20 @@ Save the webhook ID as `PAYPAL_WEBHOOK_ID`. The webhook verifies PayPal's signat
 
 ## 4. Deploy and test
 
-Apply the database migration and deploy both Edge Functions. Test the complete lifecycle in PayPal Sandbox first: approve a new trial, verify the trial state, confirm a monthly payment, cancel from the MedWallet subscriptions page, and test a returning account without a trial. Switch to Live only after webhook delivery and subscription status changes have been verified.
+Apply the database migration and deploy both Edge Functions. The code and a successful build do not prove that PayPal is operational; complete these checks in Sandbox before enabling production checkout:
+
+- Start a new eligible user's trial, approve it in PayPal, and confirm the trial and later monthly billing state.
+- Cancel before approval and verify no paid access is granted.
+- Test cancellation in MedWallet and in PayPal, then sign out and back in to verify the persisted status.
+- Exercise failed payment, suspension, expiry, renewal, and a returning account that is not eligible for another trial.
+- Deliver duplicate webhooks and verify they do not create duplicate subscriptions or grant access twice.
+- Verify that plan changes, country changes, and unconfirmed browser returns cannot activate or change paid access.
+- Confirm how refunds are handled operationally; do not treat a refund as complete until PayPal and MedWallet records agree.
+
+Only switch to Live after Sandbox webhook delivery and every subscription state transition have been verified. A low-value Live transaction still requires an authorised operator and must be reconciled or refunded through the supported PayPal process. No real transaction can be validated from this repository without the configured PayPal account, secrets, deployed functions, and explicit operator approval.
+
+## 5. UK triage release gate
+
+The UK triage experience includes a deterministic local fallback and emergency contacts, but keyword rules are not a clinically validated triage system. Have the UK guidance, wording, and escalation behaviour reviewed by a qualified UK clinician before public use. Verify the deployed `ai-triage` function and test, at minimum, severe chest pain with breathing difficulty, stroke symptoms, pregnancy with heavy bleeding, suicidal thoughts, high fever with persistent vomiting, mild nasal congestion, symptoms lasting several weeks, empty input, and negated symptoms. Confirm that 999/112 are presented for emergencies and NHS 111 only for urgent, non-emergency advice.
 
 Until all required secrets, plan IDs and the webhook are configured, the UK checkout page reports that PayPal checkout is unavailable and does not create a subscription.

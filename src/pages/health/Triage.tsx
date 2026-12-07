@@ -52,6 +52,7 @@ export default function Triage() {
   const { user } = useAuth();
   const { t, locale } = useCountry();
   const { coordinates, calculateDistance, countryCode } = useLocation();
+  const isUk = countryCode === 'GB';
   const [symptoms, setSymptoms] = useState('');
   const [age, setAge] = useState('');
   const [duration, setDuration] = useState('');
@@ -65,6 +66,13 @@ export default function Triage() {
   const [nearbyFacilities, setNearbyFacilities] = useState<{ hospitals: any[]; clinics: any[]; pharmacies: any[] }>({ hospitals: [], clinics: [], pharmacies: [] });
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
+
+  useEffect(() => {
+    if (isUk) {
+      setNearbyDoctors([]);
+      setNearbyFacilities({ hospitals: [], clinics: [], pharmacies: [] });
+    }
+  }, [isUk]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -93,11 +101,13 @@ export default function Triage() {
     } else {
       setIsRecording(true);
       const speechLocale = getSpeechLocale(locale);
-      toast.info(t('health.listening'), { description: t('health.listening_description') });
+      toast.info(isUk ? 'Listening' : t('health.listening'), {
+        description: isUk ? 'Describe your symptoms clearly.' : t('health.listening_description'),
+      });
 
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        toast.error(t('health.stt_not_supported'));
+        toast.error(isUk ? 'Speech recognition is not supported on this device.' : t('health.stt_not_supported'));
         setIsRecording(false);
         return;
       }
@@ -110,13 +120,13 @@ export default function Triage() {
       recognition.onresult = (event: any) => {
         const transcript = event.results[0][0].transcript;
         setSymptoms(prev => prev ? prev + " " + transcript : transcript);
-        toast.success(t('health.audio_transcribed'));
+        toast.success(isUk ? 'Speech transcribed.' : t('health.audio_transcribed'));
       };
 
       recognition.onerror = (event: any) => {
         logger.error("Erro no reconhecimento de voz:", event.error);
         setIsRecording(false);
-        toast.error(t('health.audio_error') + event.error);
+        toast.error(isUk ? `Speech recognition error: ${event.error}` : t('health.audio_error') + event.error);
       };
 
       recognition.onend = () => {
@@ -182,18 +192,18 @@ export default function Triage() {
   };
 
   const run = async () => {
-    if (!symptoms.trim()) return toast.error(t('doctor_register.required_fields_error'));
+    if (!symptoms.trim()) return toast.error(isUk ? 'Please describe your symptoms before continuing.' : t('doctor_register.required_fields_error'));
     const ageValue = age.trim() ? Number(age) : null;
     const temperatureValue = temperatureC.trim() ? Number(temperatureC) : null;
     const painValue = painLevel.trim() ? Number(painLevel) : null;
     if (ageValue !== null && (!Number.isInteger(ageValue) || ageValue < 0 || ageValue > 120)) {
-      return toast.error('Confirma a idade entre 0 e 120 anos.');
+      return toast.error(isUk ? 'Enter an age between 0 and 120.' : 'Confirma a idade entre 0 e 120 anos.');
     }
     if (temperatureValue !== null && (!Number.isFinite(temperatureValue) || temperatureValue < 30 || temperatureValue > 45)) {
-      return toast.error('Confirma a temperatura entre 30 e 45 °C.');
+      return toast.error(isUk ? 'Enter a temperature between 30 and 45 °C.' : 'Confirma a temperatura entre 30 e 45 °C.');
     }
     if (painValue !== null && (!Number.isInteger(painValue) || painValue < 0 || painValue > 10)) {
-      return toast.error('Indica a intensidade da dor entre 0 e 10.');
+      return toast.error(isUk ? 'Enter a pain score between 0 and 10.' : 'Indica a intensidade da dor entre 0 e 10.');
     }
     const fallbackSymptoms = [
       symptoms,
@@ -203,6 +213,8 @@ export default function Triage() {
     ].filter(Boolean).join('\n');
     setLoading(true);
     setResult(null);
+    const requestController = new AbortController();
+    const requestTimeout = setTimeout(() => requestController.abort(), 10_000);
     try {
       const { data, error } = await supabase.functions.invoke('ai-triage', {
         body: {
@@ -214,6 +226,7 @@ export default function Triage() {
           additionalContext: additionalContext.trim(),
           country: countryCode,
         },
+        signal: requestController.signal,
       });
 
       let triageData: TriageResult | null = null;
@@ -221,7 +234,9 @@ export default function Triage() {
       if (error || !data || data.error) {
         // Fallback local quando o serviço de triagem não responde.
         logger.warn('Edge Function ai-triage falhou, usando fallback local:', error || data?.error);
-        toast.info("Assistente IA indisponível — a usar modo local seguro", {
+        toast.info(isUk
+          ? "Advanced assessment is temporarily unavailable. Showing basic safety guidance."
+          : "Assistente IA indisponível — a usar modo local seguro", {
           icon: <Sparkles className="h-4 w-4" />,
         });
         triageData = (await triageLocalFallback(
@@ -235,8 +250,8 @@ export default function Triage() {
       }
 
       setResult(triageData);
-      if (triageData?.suggested_specialty) findNearbyDoctors(triageData.suggested_specialty);
-      findNearbyFacilities();
+      if (!isUk && triageData?.suggested_specialty) findNearbyDoctors(triageData.suggested_specialty);
+      if (!isUk) findNearbyFacilities();
       if (user) {
         await (supabase as any).from('triage_logs').insert({
           patient_id: user.id,
@@ -249,10 +264,10 @@ export default function Triage() {
           ai_response: triageData,
         });
       }
-    } catch (e: any) {
+    } catch (error) {
       // Último recurso: fallback local também (garante que triagem nunca falha totalmente)
       try {
-        logger.warn('Triage crash, último recurso fallback local:', { error: e });
+        logger.warn('Triage crash, último recurso fallback local:', { error });
         const localResult = await triageLocalFallback(
           fallbackSymptoms,
           ageValue,
@@ -261,11 +276,17 @@ export default function Triage() {
         );
         setResult(localResult as TriageResult);
         if (localResult.suggested_specialty) findNearbyDoctors(localResult.suggested_specialty);
-        toast.warning("Triagem local aplicada (cloud indisponível)");
-      } catch (e2: any) {
-        toast.error(e2.message ?? t('common.error'));
+        toast.warning(isUk
+          ? "Advanced assessment is temporarily unavailable. Showing basic safety guidance."
+          : "Triagem local aplicada (cloud indisponível)");
+      } catch (fallbackError) {
+        const detail = fallbackError instanceof Error ? fallbackError.message : '';
+        toast.error(isUk
+          ? `Basic safety guidance could not be generated. Contact NHS 111, or call 999 or 112 in an emergency. ${detail}`
+          : detail || t('common.error'));
       }
     } finally {
+      clearTimeout(requestTimeout);
       setLoading(false);
     }
   };
@@ -277,7 +298,7 @@ export default function Triage() {
       if (user) await playElevenLabsSpeech(result.recommendation);
       else await speakText(result.recommendation, locale);
     } catch {
-      toast.warning('Voz online indisponível; a usar a voz do dispositivo.');
+      toast.warning(isUk ? 'Online voice is unavailable; using your device voice.' : 'Voz online indisponível; a usar a voz do dispositivo.');
       await speakText(result.recommendation, locale);
     } finally {
       setAudioLoading(false);
@@ -292,12 +313,14 @@ export default function Triage() {
         </Button>
         <div className="flex-1">
           <h1 className="text-lg font-bold flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" /> Meddy Consulta
+            <Sparkles className="h-4 w-4 text-primary" /> {isUk ? 'Meddy Health' : 'Meddy Consulta'}
           </h1>
-          <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Triagem Inteligente (VUI)</p>
+          <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">
+            {isUk ? 'Health guidance' : 'Triagem Inteligente (VUI)'}
+          </p>
         </div>
         <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[10px] font-black uppercase">
-          NVIDIA IA
+          {isUk ? 'NVIDIA AI' : 'NVIDIA IA'}
         </Badge>
       </header>
 
@@ -305,12 +328,22 @@ export default function Triage() {
         <Card className="p-4 bg-destructive/10 border-destructive/20 flex gap-3 items-start">
           <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
           <div className="space-y-1">
-            <p className="text-xs font-black text-destructive uppercase tracking-widest">{t('health.urgent')}</p>
+            <p className="text-xs font-black text-destructive uppercase tracking-widest">
+              {isUk ? 'Emergency help' : t('health.urgent')}
+            </p>
             <p className="text-[11px] leading-relaxed">
-              {t('health.triage_emergency_warning', { number: t('health.emergency_call') })}
+              {isUk
+                ? 'If you may be in immediate danger, call 999 or 112 now. Do not wait for this assessment. For urgent medical advice that is not an emergency, contact NHS 111.'
+                : t('health.triage_emergency_warning', { number: t('health.emergency_call') })}
             </p>
           </div>
         </Card>
+
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {isUk
+            ? 'This tool does not provide a diagnosis and cannot replace a qualified healthcare professional, your GP, the NHS or emergency services.'
+            : 'Esta ferramenta não fornece um diagnóstico e não substitui um profissional de saúde qualificado.'}
+        </p>
 
         <Card className="p-5 space-y-5 shadow-premium border-none relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
@@ -319,10 +352,14 @@ export default function Triage() {
 
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t('health.symptoms_label')}</Label>
+              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                {isUk ? 'Describe your symptoms' : t('health.symptoms_label')}
+              </Label>
               <button
                 onClick={toggleRecording}
-                aria-label={isRecording ? t('health.stop_recording') : t('health.start_recording')}
+                aria-label={isUk
+                  ? (isRecording ? 'Stop recording' : 'Describe symptoms by voice')
+                  : (isRecording ? t('health.stop_recording') : t('health.start_recording'))}
                 aria-pressed={isRecording}
                 className={cn(
                   "flex items-center gap-2 px-3 py-1.5 rounded-full transition-all text-[10px] font-black uppercase tracking-tighter",
@@ -330,7 +367,7 @@ export default function Triage() {
                 )}
               >
                 {isRecording ? <MicOff className="h-3 w-3" /> : <Mic className="h-3 w-3" />}
-                {isRecording ? `... ${recordingTime}s` : t('home.meddy_consulta')}
+                {isRecording ? `... ${recordingTime}s` : isUk ? 'Speak symptoms' : t('home.meddy_consulta')}
               </button>
             </div>
             <div className="relative">
@@ -338,7 +375,7 @@ export default function Triage() {
                 rows={4}
                 value={symptoms}
                 onChange={(e) => setSymptoms(e.target.value)}
-                placeholder={t('health.symptoms_placeholder')}
+                placeholder={isUk ? 'For example: I have had a headache for two days…' : t('health.symptoms_placeholder')}
                 className="rounded-2xl border-2 focus:border-primary/50 transition-all resize-none text-sm leading-relaxed p-4"
               />
               <AnimatePresence>
@@ -367,47 +404,61 @@ export default function Triage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t('health.age_label')}</Label>
+              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                {isUk ? 'Age' : t('health.age_label')}
+              </Label>
               <Input
                 type="number"
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
-                placeholder="Ex: 30"
+                placeholder={isUk ? 'e.g. 30' : 'Ex: 30'}
                 className="h-12 rounded-xl border-2"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t('health.duration_label')}</Label>
+              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                {isUk ? 'How long have you had these symptoms?' : t('health.duration_label')}
+              </Label>
               <Input
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
-                placeholder="Ex: 2 dias"
+                placeholder={isUk ? 'e.g. 2 days' : 'Ex: 2 dias'}
                 className="h-12 rounded-xl border-2"
               />
             </div>
           </div>
 
           <details className="space-y-3 border-t pt-4">
-            <summary className="cursor-pointer text-xs font-bold text-muted-foreground">Dados complementares (opcional)</summary>
+            <summary className="cursor-pointer text-xs font-bold text-muted-foreground">
+              {isUk ? 'Additional information (optional)' : 'Dados complementares (opcional)'}
+            </summary>
             <div className="space-y-3 pt-2">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Temperatura (°C)</Label>
+                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                    {isUk ? 'Temperature (°C)' : 'Temperatura (°C)'}
+                  </Label>
                   <Input type="number" min="30" max="45" step="0.1" inputMode="decimal" value={temperatureC} onChange={(e) => setTemperatureC(e.target.value)} placeholder="38.5" className="h-12 rounded-xl border-2" />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Dor (0–10)</Label>
-                  <Input type="number" min="0" max="10" step="1" inputMode="numeric" value={painLevel} onChange={(e) => setPainLevel(e.target.value)} placeholder="0 a 10" className="h-12 rounded-xl border-2" />
+                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                    {isUk ? 'Pain (0–10)' : 'Dor (0–10)'}
+                  </Label>
+                  <Input type="number" min="0" max="10" step="1" inputMode="numeric" value={painLevel} onChange={(e) => setPainLevel(e.target.value)} placeholder={isUk ? '0 to 10' : '0 a 10'} className="h-12 rounded-xl border-2" />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Outros dados importantes</Label>
+                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                  {isUk ? 'Other relevant information' : 'Outros dados importantes'}
+                </Label>
                 <Textarea
                   rows={3}
                   maxLength={1200}
                   value={additionalContext}
                   onChange={(e) => setAdditionalContext(e.target.value)}
-                  placeholder="Doenças conhecidas, alergias, medicamentos em uso ou gravidez…"
+                  placeholder={isUk
+                    ? 'Known conditions, allergies, medicines or pregnancy…'
+                    : 'Doenças conhecidas, alergias, medicamentos em uso ou gravidez…'}
                   className="resize-none rounded-xl border-2 text-sm"
                 />
               </div>
@@ -418,14 +469,14 @@ export default function Triage() {
             className="w-full h-14 rounded-2xl font-black text-lg shadow-premium group"
             onClick={run}
             disabled={loading || isRecording}
-            aria-label={t('health.analyze_symptoms')}
+            aria-label={isUk ? 'Get health guidance' : t('health.analyze_symptoms')}
             aria-busy={loading}
           >
             {loading ? (
               <Loader2 className="h-6 w-6 animate-spin" />
             ) : (
               <span className="flex items-center gap-2">
-                {t('health.analyze_symptoms')} <Sparkles className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                {isUk ? 'Get guidance' : t('health.analyze_symptoms')} <Sparkles className="h-5 w-5 group-hover:scale-110 transition-transform" />
               </span>
             )}
           </Button>
@@ -444,10 +495,14 @@ export default function Triage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="h-5 w-5 text-emerald-500" />
-                    <p className="text-xs uppercase font-black tracking-widest text-muted-foreground">{t('health.triage_report')}</p>
+                    <p className="text-xs uppercase font-black tracking-widest text-muted-foreground">
+                      {isUk ? 'Health guidance' : t('health.triage_report')}
+                    </p>
                   </div>
                   <Badge className={cn("rounded-full px-3 py-1 font-black uppercase text-[9px] tracking-widest", sevColor[result.severity] ?? 'bg-muted')}>
-                    {t('health.severity_label')}: {result.severity}
+                    {isUk ? 'Priority' : t('health.severity_label')}: {isUk
+                      ? ({ baixa: 'Lower', moderada: 'Moderate', alta: 'Urgent', 'emergência': 'Emergency' }[result.severity] ?? result.severity)
+                      : result.severity}
                   </Badge>
                 </div>
 
@@ -460,7 +515,7 @@ export default function Triage() {
                     <p className="text-sm font-medium leading-relaxed italic text-foreground/90">
                       "{result.recommendation}"
                     </p>
-                    <Button variant="ghost" size="icon" className="shrink-0 rounded-full bg-muted/50" onClick={speakRecommendation} disabled={audioLoading} aria-label="Ouvir recomendação">
+                    <Button variant="ghost" size="icon" className="shrink-0 rounded-full bg-muted/50" onClick={speakRecommendation} disabled={audioLoading} aria-label={isUk ? 'Listen to recommendation' : 'Ouvir recomendação'}>
                       {audioLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
                     </Button>
                   </div>
@@ -468,7 +523,9 @@ export default function Triage() {
                   {result.red_flags && result.red_flags.length > 0 && (
                     <div className="bg-destructive/5 border border-destructive/20 rounded-2xl p-4">
                       <p className="text-[10px] font-black text-destructive uppercase tracking-widest mb-2 flex items-center gap-2">
-                        <AlertTriangle className="h-3 w-3" /> {t('health.recent_triage_title')}
+                        <AlertTriangle className="h-3 w-3" /> {isUk
+                          ? 'Important symptoms — seek medical advice'
+                          : t('health.recent_triage_title')}
                       </p>
                       <ul className="space-y-1.5">
                         {result.red_flags.map((r, i) => (
@@ -483,7 +540,9 @@ export default function Triage() {
 
                   {result.follow_up_questions && result.follow_up_questions.length > 0 && (
                     <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-                      <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-primary">Perguntas que ajudam a esclarecer</p>
+                      <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-primary">
+                        {isUk ? 'Questions that may help clarify' : 'Perguntas que ajudam a esclarecer'}
+                      </p>
                       <ul className="space-y-1.5">
                         {result.follow_up_questions.map((question, index) => (
                           <li key={index} className="text-xs text-foreground/80">{question}</li>
@@ -495,7 +554,7 @@ export default function Triage() {
                   {result.self_care && result.self_care.length > 0 && (
                     <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-2xl p-4">
                       <p className="text-[10px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                        <HeartPulse className="h-3 w-3" /> Cuidados antes da consulta
+                        <HeartPulse className="h-3 w-3" /> {isUk ? 'Self-care while seeking advice' : 'Cuidados antes da consulta'}
                       </p>
                       <ul className="space-y-1.5">
                         {result.self_care.map((r, i) => (
@@ -511,7 +570,7 @@ export default function Triage() {
                   {result.possible_causes && result.possible_causes.length > 0 && (
                     <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-4">
                       <p className="text-[10px] font-black text-amber-700 dark:text-amber-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                        <Lightbulb className="h-3 w-3" /> Hipóteses possíveis (não é diagnóstico)
+                        <Lightbulb className="h-3 w-3" /> {isUk ? 'Possible explanations (not a diagnosis)' : 'Hipóteses possíveis (não é diagnóstico)'}
                       </p>
                       <ul className="space-y-1.5">
                         {result.possible_causes.map((c, i) => (
@@ -530,7 +589,9 @@ export default function Triage() {
 
                   {result.when_to_seek_help && (
                     <div className="text-[11px] text-muted-foreground italic border-l-2 border-primary/40 pl-3">
-                      <strong className="not-italic text-foreground/80">Quando procurar urgência: </strong>
+                      <strong className="not-italic text-foreground/80">
+                        {isUk ? 'When to seek urgent help: ' : 'Quando procurar urgência: '}
+                      </strong>
                       {result.when_to_seek_help}
                     </div>
                   )}
@@ -538,22 +599,35 @@ export default function Triage() {
 
                 <div className="pt-4 border-t flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-0.5">{t('health.suggested_specialty_label')}</p>
+                    <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-0.5">
+                      {isUk ? 'Suggested service' : t('health.suggested_specialty_label')}
+                    </p>
                     <p className="font-black text-lg text-primary">{result.suggested_specialty}</p>
                   </div>
-                  <Button className="rounded-xl font-bold bg-secondary hover:bg-secondary/90 shadow-md" onClick={() => navigate('/health/doctors')}>
-                    {t('health.book_doctor')}
-                  </Button>
+                  {isUk ? (
+                    <a
+                      className="rounded-xl bg-secondary px-4 py-2 text-sm font-bold text-secondary-foreground shadow-md"
+                      href="https://www.nhs.uk/nhs-services/gps/how-to-register-with-a-gp-surgery/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      How to find a GP
+                    </a>
+                  ) : (
+                    <Button className="rounded-xl font-bold bg-secondary hover:bg-secondary/90 shadow-md" onClick={() => navigate('/health/doctors')}>
+                      {t('health.book_doctor')}
+                    </Button>
+                  )}
                 </div>
 
                 {(result as TriageResult)._provider && (
                   <div className="text-[10px] text-muted-foreground/70 flex items-center gap-1.5 pt-1">
                     <Sparkles className="h-3 w-3" />
                     <span>
-                      Fonte: {(result as TriageResult)._provider === 'nvidia_nim'
-                        ? 'NVIDIA IA'
+                      {isUk ? 'Source: ' : 'Fonte: '}{(result as TriageResult)._provider === 'nvidia_nim'
+                        ? (isUk ? 'NVIDIA AI' : 'NVIDIA IA')
                         : (result as TriageResult)._provider === 'local_rules'
-                          ? 'Regras clínicas locais'
+                          ? (isUk ? 'Basic safety rules' : 'Regras clínicas locais')
                           : (result as TriageResult)._provider}
                     </span>
                     {(result as TriageResult)._note && (
@@ -561,7 +635,27 @@ export default function Triage() {
                     )}
                   </div>
                 )}
+                {isUk && (
+                  <p className="border-t pt-3 text-xs leading-relaxed text-muted-foreground">
+                    This guidance is not a diagnosis and cannot replace a qualified healthcare professional, your GP,
+                    the NHS or emergency services. Call 999 or 112 if anyone is in immediate danger.
+                  </p>
+                )}
               </Card>
+
+              {isUk && (
+                <Card className="space-y-3 border-teal-500/30 bg-teal-500/5 p-4">
+                  <p className="text-sm font-bold">NHS services</p>
+                  <div className="flex flex-wrap gap-3 text-sm">
+                    <a className="font-semibold text-primary underline" href="https://111.nhs.uk/" target="_blank" rel="noopener noreferrer">
+                      NHS 111 online (non-emergency)
+                    </a>
+                    <a className="font-semibold text-destructive underline" href="tel:999">
+                      Call 999 for an emergency
+                    </a>
+                  </div>
+                </Card>
+              )}
 
               {nearbyDoctors.length > 0 && (
                 <div className="space-y-3">
