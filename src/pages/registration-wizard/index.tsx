@@ -138,10 +138,13 @@ export default function RegistrationWizard() {
   };
 
   const uploadAvatar = async (file: File) => {
-    const ext = file.name.split('.').pop();
-    const path = `registrations/${user!.id}-${Date.now()}.${ext}`;
-    const { data, error } = await supabase.storage.from('avatars').upload(path, file);
+    if (!user) throw new Error('Inicie sessão primeiro para carregar a foto de perfil.');
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    const path = `${user.id}/registration-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
     if (error) throw error;
+    const { data: signed } = await supabase.storage.from('avatars').createSignedUrl(path, 60 * 60 * 24 * 7);
+    if (signed?.signedUrl) return signed.signedUrl;
     const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path);
     return publicUrl;
   };
@@ -202,8 +205,7 @@ export default function RegistrationWizard() {
           setLoading(false);
           return;
         }
-        const { error: dErr } = await supabase.from('doctor_profiles').upsert({
-          user_id: user.id,
+        const doctorPayload = {
           license_number: formData.licenseNumber.trim(),
           specialty_id: formData.specialtyId || null,
           bio: formData.bio || null,
@@ -211,7 +213,15 @@ export default function RegistrationWizard() {
           years_experience: parseInt(formData.yearsExperience) || 0,
           is_available: true,
           license_url: formData.licenseUrl || null,
-        }, { onConflict: 'user_id' });
+        };
+        const { data: existingDoctor } = await supabase
+          .from('doctor_profiles')
+          .select('id')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        const { error: dErr } = existingDoctor
+          ? await supabase.from('doctor_profiles').update(doctorPayload).eq('user_id', user.id)
+          : await supabase.from('doctor_profiles').insert({ user_id: user.id, ...doctorPayload });
         if (dErr) throw dErr;
         await supabase.from('user_roles').upsert({ user_id: user.id, role: selectedRole, country_id: country?.id || 'MZ' }, { onConflict: 'user_id,role,country_id' });
         await refreshRoles();
@@ -373,13 +383,26 @@ export default function RegistrationWizard() {
         );
 
       case 5:
+        if (selectedRole === 'driver') {
+          return (
+            <StepVehiclePhotos
+              formData={formData}
+              handleInputChange={handleInputChange}
+              selectedRole={selectedRole}
+              userId={user?.id}
+              nextStep={nextStep}
+            />
+          );
+        }
         return (
-          <StepVehiclePhotos
+          <StepVerification
             formData={formData}
             handleInputChange={handleInputChange}
             selectedRole={selectedRole!}
-            userId={user?.id}
-            nextStep={nextStep}
+            country={country}
+            loading={loading}
+            isAuthenticated={Boolean(user)}
+            submitRegistration={submitRegistration}
           />
         );
 
@@ -391,6 +414,7 @@ export default function RegistrationWizard() {
             selectedRole={selectedRole!}
             country={country}
             loading={loading}
+            isAuthenticated={Boolean(user)}
             submitRegistration={submitRegistration}
           />
         );

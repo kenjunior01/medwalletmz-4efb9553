@@ -44,7 +44,10 @@ export function LicenseUpload({
     setUploading(true);
     try {
       const { data: authData } = await supabase.auth.getUser();
-      const uid = authData?.user?.id || 'guest';
+      const uid = authData?.user?.id;
+      if (!uid) {
+        throw new Error('Inicie sessão primeiro para carregar o documento.');
+      }
       const ext = file.name.split('.').pop()?.toLowerCase() || 'pdf';
       const path = `${uid}/${slot}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 

@@ -11,10 +11,11 @@ interface StepVerificationProps {
   selectedRole: Role;
   country: any;
   loading: boolean;
+  isAuthenticated?: boolean;
   submitRegistration: () => void;
 }
 
-export function StepVerification({ formData, handleInputChange, selectedRole, country, loading, submitRegistration }: StepVerificationProps) {
+export function StepVerification({ formData, handleInputChange, selectedRole, country, loading, isAuthenticated = true, submitRegistration }: StepVerificationProps) {
   return (
     <div className="space-y-6 animate-in slide-in-from-right duration-500">
       <ShadcnCard className="p-6 border-2 border-primary/20 bg-primary/5 rounded-[2rem]">
@@ -91,7 +92,7 @@ export function StepVerification({ formData, handleInputChange, selectedRole, co
       <Button
         className="w-full h-16 rounded-[2rem] font-black text-lg shadow-premium mt-8 bg-primary"
         onClick={submitRegistration}
-        disabled={loading || (selectedRole === 'driver' ? !formData.licenseCartaUrl : !formData.licenseUrl)}
+        disabled={loading || (isAuthenticated && (selectedRole === 'driver' ? !formData.licenseCartaUrl : !formData.licenseUrl))}
       >
         {loading ? <Loader2 className="animate-spin h-6 w-6" /> : (
           <span className="flex items-center gap-2">
