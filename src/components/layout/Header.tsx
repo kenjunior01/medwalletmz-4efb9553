@@ -57,12 +57,12 @@ export function Header({ collapsed = false }: HeaderProps) {
         requestAnimationFrame(() => {
           setIsScrolled(window.scrollY > 10);
           ticking = false;
-          ticking = true;
         });
+        ticking = true;
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, [collapsed]);
 
   const handleLocaleChange = useCallback((l: string) => {
