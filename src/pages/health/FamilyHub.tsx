@@ -28,6 +28,7 @@ import {
   calculateAge, relationshipLabel, pickFamilyColor,
 } from '@/services/familyHub';
 import { logger } from '@/lib/logger';
+import { useAuth } from '@/contexts/AuthContext';
 
 type View = 'list' | 'add' | 'detail';
 
@@ -60,9 +61,21 @@ const EMPTY_FORM: AddForm = {
 const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', ''];
 
 const RELATIONSHIPS: Relationship[] = ['parent', 'child', 'spouse', 'sibling', 'grandparent', 'other'];
+const RELATIONSHIP_KEYS: Record<Relationship, string> = {
+  parent: 'parent',
+  child: 'child',
+  spouse: 'spouse',
+  sibling: 'sibling',
+  grandparent: 'grandparent',
+  other: 'other',
+};
 
 export default function FamilyHub() {
-  const { t, user } = useCountry() as any;
+  const { t, locale } = useCountry();
+  const { user } = useAuth();
+  const relationshipText = (relationship: Relationship) => locale.startsWith('en')
+    ? t(`familyHub.relationshipValues.${RELATIONSHIP_KEYS[relationship]}`)
+    : relationshipLabel(relationship);
   const [view, setView] = useState<View>('list');
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,11 +99,11 @@ export default function FamilyHub() {
       setMembers(m);
       setDashboard(d);
     } catch (e: any) {
-      setError(e?.message ?? 'Erro ao carregar familiares');
+      setError(e?.message ?? (locale.startsWith('en') ? 'Could not load family members.' : 'Erro ao carregar familiares'));
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [locale, user?.id]);
 
   useEffect(() => {
     loadAll();
@@ -157,7 +170,7 @@ export default function FamilyHub() {
       setForm(EMPTY_FORM);
       setEditingId(null);
     } catch (e: any) {
-      setError(e?.message ?? 'Erro ao guardar familiar');
+      setError(e?.message ?? (locale.startsWith('en') ? 'Could not save family member.' : 'Erro ao guardar familiar'));
     } finally {
       setSaving(false);
     }
@@ -170,7 +183,7 @@ export default function FamilyHub() {
       await loadAll();
       setView('list');
     } catch (e: any) {
-      setError(e?.message ?? 'Erro ao remover');
+      setError(e?.message ?? (locale.startsWith('en') ? 'Could not remove family member.' : 'Erro ao remover'));
     }
   };
 
@@ -205,7 +218,7 @@ export default function FamilyHub() {
           <div role="alert" className="mb-4 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden />
             <span>{error}</span>
-            <button onClick={() => setError(null)} className="ml-auto text-red-500 hover:text-red-700" aria-label="Fechar">
+            <button onClick={() => setError(null)} className="ml-auto text-red-500 hover:text-red-700" aria-label={locale.startsWith('en') ? 'Close' : 'Fechar'}>
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -376,7 +389,7 @@ function MemberCard({ member, index, onOpen, onEdit, onRemove, t }: {
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-slate-900 truncate">{member.full_name}</h3>
             <p className="text-xs text-slate-500">
-              {relationshipLabel(member.relationship)}{age !== null ? ` · ${age} anos` : ''}
+              {relationshipText(member.relationship)}{age !== null ? ` · ${age} ${locale.startsWith('en') ? 'years' : 'anos'}` : ''}
             </p>
           </div>
         </div>
@@ -452,7 +465,7 @@ function MemberDetail({ memberId, onBack, onEdit, t }: { memberId: string; onBac
       setSchedule(s);
       setAdherence(a);
     } catch (e: any) {
-      setError(e?.message ?? 'Erro');
+      setError(e?.message ?? (locale.startsWith('en') ? 'Something went wrong.' : 'Erro'));
     } finally {
       setLoading(false);
     }
@@ -467,7 +480,7 @@ function MemberDetail({ memberId, onBack, onEdit, t }: { memberId: string; onBac
       await markMedicationTaken(logId);
       await load();
     } catch (e: any) {
-      setError(e?.message ?? 'Erro');
+      setError(e?.message ?? (locale.startsWith('en') ? 'Something went wrong.' : 'Erro'));
     } finally {
       setActionLoading(null);
     }
@@ -481,7 +494,7 @@ function MemberDetail({ memberId, onBack, onEdit, t }: { memberId: string; onBac
       await markMedicationSkipped(logId, reason);
       await load();
     } catch (e: any) {
-      setError(e?.message ?? 'Erro');
+      setError(e?.message ?? (locale.startsWith('en') ? 'Something went wrong.' : 'Erro'));
     } finally {
       setActionLoading(null);
     }
@@ -530,7 +543,7 @@ function MemberDetail({ memberId, onBack, onEdit, t }: { memberId: string; onBac
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-xl font-bold text-slate-900">{member.full_name}</h2>
-            <p className="text-sm text-slate-500">{relationshipLabel(member.relationship)}{age !== null ? ` · ${age} anos` : ''}</p>
+            <p className="text-sm text-slate-500">{relationshipText(member.relationship)}{age !== null ? ` · ${age} ${locale.startsWith('en') ? 'years' : 'anos'}` : ''}</p>
             {member.emergency_contact && (
               <a href={`tel:${member.emergency_contact}`} className="mt-2 inline-flex items-center gap-1 text-sm text-rose-600 hover:underline">
                 <Phone className="w-3.5 h-3.5" aria-hidden /> {member.emergency_contact}
@@ -740,7 +753,7 @@ function AddMemberWizard({ form, setForm, step, setStep, onSubmit, onCancel, sav
                   onChange={(e) => setForm({ ...form, relationship: e.target.value as Relationship })}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none"
                 >
-                  {RELATIONSHIPS.map((r) => <option key={r} value={r}>{relationshipLabel(r)}</option>)}
+                  {RELATIONSHIPS.map((r) => <option key={r} value={r}>{relationshipText(r)}</option>)}
                 </select>
               </Field>
               <Field label={t('familyHub.birthDate') ?? 'Data de nascimento'}>
@@ -834,7 +847,7 @@ function AddMemberWizard({ form, setForm, step, setStep, onSubmit, onCancel, sav
             <h2 className="text-lg font-bold text-slate-900">{t('familyHub.reviewTitle') ?? 'Revisão'}</h2>
             <dl className="divide-y divide-slate-100 text-sm">
               <ReviewRow label={t('familyHub.fullName') ?? 'Nome'} value={form.full_name} />
-              <ReviewRow label={t('familyHub.relationship') ?? 'Relação'} value={relationshipLabel(form.relationship)} />
+              <ReviewRow label={t('familyHub.relationship') ?? 'Relação'} value={relationshipText(form.relationship)} />
               {form.birth_date && <ReviewRow label={t('familyHub.birthDate') ?? 'Nascimento'} value={form.birth_date} />}
               {form.blood_type && <ReviewRow label={t('familyHub.bloodType') ?? 'Sanguíneo'} value={form.blood_type} />}
               {form.allergies && <ReviewRow label={t('familyHub.allergies') ?? 'Alergias'} value={form.allergies} />}

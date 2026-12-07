@@ -35,7 +35,7 @@ export function PageHeader({
       </Button>
 
       <div className="flex-1 min-w-0">
-        <h1 className="font-bold text-lg truncate">{t('home.my_consultations')}</h1>
+        <h1 className="font-bold text-lg truncate">{t('myConsultations.title')}</h1>
         <p className="text-xs text-muted-foreground truncate">{t('myConsultations.subtitle')}</p>
       </div>
 
@@ -80,7 +80,7 @@ export function PageHeader({
           variant="ghost"
           size="icon"
           onClick={onReport}
-          aria-label="Relatório de consultas em PDF"
+          aria-label={t('myConsultations.report_label')}
           className="min-h-[44px] min-w-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <ClipboardList className="h-4 w-4" aria-hidden="true" />

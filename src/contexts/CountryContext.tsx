@@ -605,15 +605,14 @@ export function CountryProvider({ children }: { children: ReactNode }) {
     } catch {
       // Fall back to the product's launch language when storage is unavailable.
     }
-    // Fire-and-forget preload for the default locale.
-    ensureLocale('en');
     return 'en';
   });
+  const [loadedLocale, setLoadedLocale] = useState<string | null>(() => locale === 'pt' ? 'pt' : null);
   const [loading, setLoading] = useState(true);
 
   const t = useCallback((path: string, params?: Record<string, string>) => {
     const keys = path.split('.');
-    let current = translations[locale] || translations['pt'];
+    let current = loadedLocale === locale ? translations[locale] || translations['pt'] : translations['pt'];
 
     for (const key of keys) {
       if (!current || current[key] === undefined) {
@@ -638,12 +637,17 @@ export function CountryProvider({ children }: { children: ReactNode }) {
       });
     }
     return current;
-  }, [locale]);
+  }, [locale, loadedLocale]);
 
   useEffect(() => {
     localStorage.setItem('appLocale', locale);
-    // Preload the selected locale translation if not already loaded
-    ensureLocale(locale);
+    let active = true;
+    void ensureLocale(locale).then(() => {
+      if (active) setLoadedLocale(locale);
+    });
+    return () => {
+      active = false;
+    };
   }, [locale]);
 
   useEffect(() => {

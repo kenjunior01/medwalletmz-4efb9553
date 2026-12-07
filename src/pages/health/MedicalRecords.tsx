@@ -14,14 +14,21 @@ import { ArrowLeft, Plus, FileText, Upload, Share2, Trash2, Download, Sparkles, 
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { detectText } from '@/lib/googleVision';
+import { useCountry } from '@/contexts/CountryContext';
 
-const typeLabel: Record<string, string> = {
+const TYPE_LABELS_PT: Record<string, string> = {
   exam: 'Exame', report: 'Relatório', imaging: 'Imagem', lab: 'Laboratório', other: 'Outro',
+};
+const TYPE_LABELS_EN: Record<string, string> = {
+  exam: 'Test', report: 'Report', imaging: 'Imaging', lab: 'Laboratory', other: 'Other',
 };
 
 export default function MedicalRecords() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { locale } = useCountry();
+  const isEnglish = locale.startsWith('en');
+  const typeLabels = isEnglish ? TYPE_LABELS_EN : TYPE_LABELS_PT;
   const [records, setRecords] = useState<any[]>([]);
   const [doctors, setDoctors] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
@@ -54,25 +61,25 @@ export default function MedicalRecords() {
     a.href = url;
     a.download = `FHIR-${record.id}.json`;
     a.click();
-    toast.success('Exportado no padrão global FHIR/HL7');
+    toast.success(isEnglish ? 'Exported in the global FHIR/HL7 format.' : 'Exportado no padrão global FHIR/HL7');
   };
 
   const runOCR = async () => {
-    if (!file) return toast.error('Carrega um ficheiro primeiro');
+    if (!file) return toast.error(isEnglish ? 'Choose a file first.' : 'Carrega um ficheiro primeiro');
     setScanning(true);
 
     try {
       const text = await detectText(file);
       setForm({
         ...form,
-        title: 'Digitalização: ' + file.name.split('.')[0],
-        issued_by: 'Extraído via Google Vision AI',
+        title: `${isEnglish ? 'Scan' : 'Digitalização'}: ${file.name.split('.')[0]}`,
+        issued_by: isEnglish ? 'Extracted with Google Vision AI' : 'Extraído via Google Vision AI',
         description: text,
         issued_at: new Date().toISOString().split('T')[0]
       });
-      toast.success('Documento processado com sucesso!');
+      toast.success(isEnglish ? 'Document processed successfully.' : 'Documento processado com sucesso!');
     } catch (e) {
-      toast.error('Erro ao processar documento');
+      toast.error(isEnglish ? 'Could not process the document.' : 'Erro ao processar documento');
     } finally {
       setScanning(false);
     }
@@ -100,7 +107,7 @@ export default function MedicalRecords() {
   }, []);
 
   const save = async () => {
-    if (!user || !form.title) return toast.error('Indica um título');
+    if (!user || !form.title) return toast.error(isEnglish ? 'Enter a title.' : 'Indica um título');
     setSaving(true);
     try {
       let fileUrl: string | null = null;
@@ -123,20 +130,20 @@ export default function MedicalRecords() {
         file_mime: fileMime,
       });
       if (error) throw error;
-      toast.success('Registo adicionado');
+      toast.success(isEnglish ? 'Record added.' : 'Registo adicionado');
       setOpen(false);
       setForm({ title: '', record_type: 'exam', description: '', issued_at: '', issued_by: '' });
       setFile(null);
       load();
     } catch (e: any) {
-      toast.error(e.message ?? 'Erro');
+      toast.error(e.message ?? (isEnglish ? 'Something went wrong.' : 'Erro'));
     } finally {
       setSaving(false);
     }
   };
 
   const remove = async (id: string) => {
-    if (!confirm('Apagar este registo?')) return;
+    if (!confirm(isEnglish ? 'Delete this record?' : 'Apagar este registo?')) return;
     await supabase.from('medical_records').delete().eq('id', id);
     load();
   };
@@ -147,12 +154,12 @@ export default function MedicalRecords() {
       record_id: recordId, patient_id: user.id, doctor_id: doctorId,
     });
     if (error) toast.error(error.message);
-    else { toast.success('Partilhado com o médico'); setShareOpen(null); load(); }
+    else { toast.success(isEnglish ? 'Shared with the doctor.' : 'Partilhado com o médico'); setShareOpen(null); load(); }
   };
 
   const download = async (path: string) => {
     const { data, error } = await supabase.storage.from('medical-records').createSignedUrl(path, 60);
-    if (error || !data) return toast.error('Erro a abrir ficheiro');
+    if (error || !data) return toast.error(isEnglish ? 'Could not open the file.' : 'Erro a abrir ficheiro');
     window.open(data.signedUrl, '_blank');
   };
 
@@ -162,43 +169,43 @@ export default function MedicalRecords() {
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className="text-lg font-bold flex-1">Histórico Médico</h1>
+        <h1 className="text-lg font-bold flex-1">{isEnglish ? 'Health records' : 'Histórico Médico'}</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm"><Plus className="h-4 w-4 mr-1" /> Novo</Button>
+            <Button size="sm"><Plus className="h-4 w-4 mr-1" /> {isEnglish ? 'New' : 'Novo'}</Button>
           </DialogTrigger>
           <DialogContent>
-            <DialogHeader><DialogTitle>Novo registo</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{isEnglish ? 'New record' : 'Novo registo'}</DialogTitle></DialogHeader>
             <div className="space-y-3">
               <div>
-                <Label>Título *</Label>
-                <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Ex: Hemograma completo" />
+                <Label>{isEnglish ? 'Title *' : 'Título *'}</Label>
+                <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={isEnglish ? 'e.g. Full blood count' : 'Ex: Hemograma completo'} />
               </div>
               <div>
-                <Label>Tipo</Label>
+                <Label>{isEnglish ? 'Type' : 'Tipo'}</Label>
                 <Select value={form.record_type} onValueChange={(v) => setForm({ ...form, record_type: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {Object.entries(typeLabel).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                    {Object.entries(typeLabels).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label>Data</Label>
+                  <Label>{isEnglish ? 'Date' : 'Data'}</Label>
                   <Input type="date" value={form.issued_at} onChange={(e) => setForm({ ...form, issued_at: e.target.value })} />
                 </div>
                 <div>
-                  <Label>Emitido por</Label>
-                  <Input value={form.issued_by} onChange={(e) => setForm({ ...form, issued_by: e.target.value })} placeholder="Hospital Central" />
+                  <Label>{isEnglish ? 'Issued by' : 'Emitido por'}</Label>
+                  <Input value={form.issued_by} onChange={(e) => setForm({ ...form, issued_by: e.target.value })} placeholder={isEnglish ? 'Hospital or clinic' : 'Hospital Central'} />
                 </div>
               </div>
               <div>
-                <Label>Notas</Label>
+                <Label>{isEnglish ? 'Notes' : 'Notas'}</Label>
                 <Textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </div>
               <div>
-                <Label>Ficheiro</Label>
+                <Label>{isEnglish ? 'File' : 'Ficheiro'}</Label>
                 <div className="flex gap-2 mt-1">
                   <label className="flex-1 flex items-center gap-2 border-2 border-dashed rounded-lg p-3 cursor-pointer hover:bg-muted/50 overflow-hidden">
                     <Upload className="h-4 w-4 shrink-0" />
@@ -217,9 +224,13 @@ export default function MedicalRecords() {
                     </Button>
                   )}
                 </div>
-                {scanning && <p className="text-[10px] text-secondary mt-1 animate-pulse">A extrair texto via Cloud Vision API...</p>}
+                {scanning && <p className="text-[10px] text-secondary mt-1 animate-pulse">
+                  {isEnglish ? 'Extracting text with Cloud Vision...' : 'A extrair texto via Cloud Vision API...'}
+                </p>}
               </div>
-              <Button className="w-full" onClick={save} disabled={saving}>{saving ? 'A guardar...' : 'Guardar'}</Button>
+              <Button className="w-full" onClick={save} disabled={saving}>
+                {saving ? (isEnglish ? 'Saving...' : 'A guardar...') : (isEnglish ? 'Save' : 'Guardar')}
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
@@ -228,7 +239,7 @@ export default function MedicalRecords() {
       <div className="px-4 py-2 bg-emerald-50 border-b border-emerald-100 flex items-center gap-2">
         <ShieldCheck className="h-4 w-4 text-emerald-600" />
         <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
-          Registos Protegidos · Compatível com padrão Global FHIR/HL7
+          {isEnglish ? 'Protected records · Supports the global FHIR/HL7 standard' : 'Registos Protegidos · Compatível com padrão Global FHIR/HL7'}
         </p>
       </div>
 
@@ -236,8 +247,10 @@ export default function MedicalRecords() {
         {records.length === 0 ? (
           <Card className="p-6 text-center">
             <FileText className="h-11 w-11 mx-auto text-muted-foreground mb-2" />
-            <p className="font-semibold">Sem registos ainda</p>
-            <p className="text-sm text-muted-foreground mt-1">Adiciona exames e receitas para ter sempre à mão.</p>
+            <p className="font-semibold">{isEnglish ? 'No records yet' : 'Sem registos ainda'}</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              {isEnglish ? 'Add test results and prescriptions to keep them close at hand.' : 'Adiciona exames e receitas para ter sempre à mão.'}
+            </p>
           </Card>
         ) : records.map((r) => {
           const activeShares = (r.shares ?? []).filter((s: any) => !s.revoked_at).length;
@@ -247,25 +260,27 @@ export default function MedicalRecords() {
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold truncate">{r.title}</p>
                   <p className="text-xs text-muted-foreground">
-                    {typeLabel[r.record_type]} · {r.issued_at ? format(new Date(r.issued_at), 'dd/MM/yyyy') : '—'}
+                    {typeLabels[r.record_type]} · {r.issued_at ? format(new Date(r.issued_at), 'dd/MM/yyyy') : '—'}
                   </p>
                   {r.issued_by && <p className="text-xs text-muted-foreground">{r.issued_by}</p>}
                 </div>
-                <Badge variant="outline">{activeShares} médico(s)</Badge>
+                <Badge variant="outline">
+                  {activeShares} {isEnglish ? (activeShares === 1 ? 'doctor' : 'doctors') : 'médico(s)'}
+                </Badge>
               </div>
               {r.description && <p className="text-sm mt-2">{r.description}</p>}
               <div className="flex gap-2 mt-3 flex-wrap">
                 {r.file_url && (
                   <Button size="sm" variant="outline" onClick={() => download(r.file_url)}>
-                    <Download className="h-3 w-3 mr-1" /> Abrir
+                    <Download className="h-3 w-3 mr-1" /> {isEnglish ? 'Open' : 'Abrir'}
                   </Button>
                 )}
                 <Dialog open={shareOpen === r.id} onOpenChange={(o) => setShareOpen(o ? r.id : null)}>
                   <DialogTrigger asChild>
-                    <Button size="sm" variant="outline"><Share2 className="h-3 w-3 mr-1" /> Partilhar</Button>
+                    <Button size="sm" variant="outline"><Share2 className="h-3 w-3 mr-1" /> {isEnglish ? 'Share' : 'Partilhar'}</Button>
                   </DialogTrigger>
                   <DialogContent>
-                    <DialogHeader><DialogTitle>Partilhar com médico</DialogTitle></DialogHeader>
+                    <DialogHeader><DialogTitle>{isEnglish ? 'Share with a doctor' : 'Partilhar com médico'}</DialogTitle></DialogHeader>
                     <div className="space-y-2 max-h-80 overflow-y-auto">
                       {doctors.map((d) => (
                         <button key={d.user_id}
@@ -275,7 +290,11 @@ export default function MedicalRecords() {
                           <p className="text-xs text-muted-foreground">{d.specialty}</p>
                         </button>
                       ))}
-                      {doctors.length === 0 && <p className="text-sm text-muted-foreground">Sem médicos verificados.</p>}
+                      {doctors.length === 0 && (
+                        <p className="text-sm text-muted-foreground">
+                          {isEnglish ? 'No verified doctors available.' : 'Sem médicos verificados.'}
+                        </p>
+                      )}
                     </div>
                   </DialogContent>
                 </Dialog>
