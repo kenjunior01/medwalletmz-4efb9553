@@ -22,6 +22,13 @@ function NotificationsFallback() {
 }
 import { cn } from "@/lib/utils";
 
+// Bandeira por código ISO (regional indicator symbols) — sem imagens externas.
+// Ex.: 'GB' → 🇬🇧 · 'MZ' → 🇲🇿 · 'PT' → 🇵🇹 · código inválido → globo.
+function countryFlag(cc: string | undefined | null): string {
+  if (!cc || !/^[A-Z]{2}$/.test(cc)) return "🌍";
+  return cc.replace(/./g, (ch) => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+}
+
 function getGreeting(locale: string): { text: string; emoji: string } {
   const hour = new Date().getHours();
   const isEnglish = locale.startsWith('en');
@@ -50,12 +57,12 @@ export function Header({ collapsed = false }: HeaderProps) {
         requestAnimationFrame(() => {
           setIsScrolled(window.scrollY > 10);
           ticking = false;
+          ticking = true;
         });
-        ticking = true;
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll, { passive: true });
   }, [collapsed]);
 
   const handleLocaleChange = useCallback((l: string) => {
@@ -111,7 +118,7 @@ export function Header({ collapsed = false }: HeaderProps) {
                 </div>
                 <div className="flex flex-col items-start min-w-0">
                   <span className="text-[10px] text-muted-foreground font-medium leading-tight truncate hidden sm:block">
-                    {country?.id === 'GB' ? 'Location' : t("header.deliver_at")}
+                    {countryFlag(country?.id)} {country?.id === 'GB' ? 'Location' : t("header.deliver_at")}
                   </span>
                   <span className="font-bold text-sm leading-tight truncate max-w-[120px]">{selectedCity}</span>
                 </div>
@@ -175,7 +182,7 @@ export function Header({ collapsed = false }: HeaderProps) {
                     </p>
                     {group.items.map((c) => (
                       <DropdownMenuItem key={c.id} onClick={() => setCountryById(c.id)} className={`rounded-lg py-2 px-3 cursor-pointer ${c.id === country?.id ? "bg-primary text-primary-foreground" : ""}`}>
-                        {locale.startsWith('en') ? countryNames.of(c.id) || c.name : c.name}
+                        {countryFlag(c.id)} {locale.startsWith('en') ? countryNames.of(c.id) || c.name : c.name}
                       </DropdownMenuItem>
                     ))}
                   </div>

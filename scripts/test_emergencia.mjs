@@ -17,7 +17,7 @@ const EMERGENCY_RULES = [
   { key: "vomit_blood", re: /(vomit\w* (com )?sangue|hematemese|vomit\w* (up )?blood|throwing up blood|blood in (my )?vomit)/ },
   { key: "blood_stool", re: /(fezes com sangue|sangue nas fezes|sangue no cu|blood in (my )?(stool|poo|poop|feces|faeces)|bloody stool)/ },
   { key: "choking", re: /(engasgado|engasgada|engasgou|a engasgar|algo preso na garganta|choking|something stuck in (my|the|his|her) throat)/ },
-  { key: "poison", re: /(envenenamento|envenenou|engoli veneno|bebeu veneno|tomou veneno|overdose|tomou todos os comprimidos|tomou todos os remedios|swallowed poison|drank poison|took poison|took all (of )?(my |the )?(pills|tablets|medication|medicines))/ },
+  { key: "poison", re: /(envenenamento|envenenou|engoli[u]? veneno|bebeu veneno|tomou veneno|overdose|tomou todos os comprimidos|tomou todos os remedios|swallowed poison|drank poison|took poison|took all (of )?(my |the )?(pills|tablets|medication|medicines))/ },
   { key: "wound", re: /(ferida profunda|ferimento grave|corte profundo|osso (a )?atravessar a pele|deep (wound|cut)|bone (sticking|coming) (out|through))/ },
   { key: "unable", re: /(nao consigo falar|nao consigo mover|perdi a fala|paralisad|paralisi|can['’]?t (speak|talk|move)|cannot (speak|talk|move)|unable to (speak|talk|move)|paralysed|paralyzed)/ },
   { key: "eyes", re: /(olhos revirados|corpo mole|crianca mole|eyes (are |were |is )?(rolling back|rolled back)|rolling (his|her|their) eyes|floppy (baby|child|body|and unresponsive)|body is floppy)/ },
