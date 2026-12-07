@@ -5,7 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { ShopifyCartProvider } from "@/contexts/ShopifyCartContext";
 import { CountryProvider, useCountry } from "@/contexts/CountryContext";
@@ -33,7 +33,6 @@ const DeepLinkHandler = lazy(() => import("@/components/growth/DeepLinkHandler")
 // ---- Páginas (lazy-loaded) ----
 const Home = lazy(() => import("./pages/Home"));
 const Landing = lazy(() => import("./pages/Landing"));
-const GlobalLanding = lazy(() => import("./pages/GlobalLanding"));
 const UkPlans = lazy(() => import("./pages/uk/UkPlans"));
 const UkSubscriptions = lazy(() => import("./pages/uk/UkSubscriptions"));
 const UkHome = lazy(() => import("./pages/uk/UkHome"));
@@ -41,11 +40,8 @@ const Auth = lazy(() => import("./pages/Auth"));
 const RegistrationWizard = lazy(() => import("./pages/RegistrationWizard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-function RootLandingRedirect() {
-  const { user } = useAuth();
-  return user ? <Navigate to="/app" replace /> : <GlobalLanding />;
-}
-
+// A app abre diretamente na raiz — sem landing page intermédia.
+// No Reino Unido (região de lançamento) mostra UkHome; nas restantes, Home.
 function AppHome() {
   const { country } = useCountry();
   return country?.id === 'GB' ? <UkHome /> : <Home />;
@@ -349,6 +345,8 @@ const App = () => {
                 <Routes>
                   {/* Main App Routes */}
                   <Route element={<AppLayout />}>
+                    {/* App home na raiz (sem landing intermédia) + alias /app */}
+                    <Route path="/" element={<AppHome />} />
                     <Route path="/app" element={<AppHome />} />
                     <Route path="/auth/oauth/consent" element={<OAuthConsent />} />
                     <Route path="/pharmacy" element={<Pharmacy />} />
@@ -445,9 +443,7 @@ const App = () => {
                   {/* Rota protegida: destrava o primeiro admin (bootstrap) */}
                   <Route path="/admin/bootstrap" element={<AdminBootstrap />} />
 
-                  {/* Landing — public marketing page, no layout */}
-                  <Route path="/" element={<RootLandingRedirect />} />
-                  <Route path="/landing" element={<GlobalLanding />} />
+                  {/* UK landing — marketing page, no layout */}
                   <Route path="/uk" element={<Landing />} />
                   <Route path="/uk/plans" element={<UkPlans />} />
                   <Route path="/uk/subscriptions" element={<UkSubscriptions />} />
