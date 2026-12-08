@@ -35,3 +35,8 @@
 - [x] Testar isolamento de imagens e verificar catálogos públicos sem expor licenças.
 - [x] Atualizar um alerta corrigido e nove catálogos intencionalmente públicos.
 - [x] Invalidar credenciais do gestor nacional e cinco pacientes de demonstração: palavras-passe invalidadas, sessões encerradas e alertas atualizados.
+
+# Correção de login e triagem NVIDIA
+- [ ] Manter apenas Google e email/palavra-passe e verificar entrada real.
+- [ ] Diagnosticar e corrigir a resposta NVIDIA na triagem e verificar no ecrã.
+- [ ] Corrigir os erros de carregamento indicados pela compilação.

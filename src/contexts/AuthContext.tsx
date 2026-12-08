@@ -40,7 +40,7 @@ interface AuthContextType {
   signUp: (email: string, password: string, fullName: string, referralCode?: string, countryId?: string, phone?: string, userType?: 'patient' | 'health_worker' | 'rider' | 'promoter') => Promise<{ error: Error | null; user: User | null }>;
   signIn: (email: string, password: string, referralCode?: string) => Promise<{ error: Error | null; user: User | null }>;
   signInWithGoogle: (referralCode?: string, nextPath?: string | null) => Promise<{ error: Error | null }>;
-  signInWithProvider: (provider: 'google' | 'apple' | 'microsoft', referralCode?: string, nextPath?: string | null) => Promise<{ error: Error | null }>;
+  signInWithProvider: (provider: 'google', referralCode?: string, nextPath?: string | null) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   hasRole: (role: AppRole) => boolean;
   refreshRoles: () => Promise<void>;
@@ -283,7 +283,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signInWithProvider = async (
-    provider: 'google' | 'apple' | 'microsoft',
+    provider: 'google',
     referralCode?: string,
     nextPath?: string | null
   ) => {

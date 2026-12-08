@@ -168,7 +168,7 @@ export default function Auth() {
   };
 
   const GOOGLE_AUTH_ENABLED = true;
-  const handleSocialLogin = async (provider: 'google' | 'apple' | 'microsoft') => {
+  const handleSocialLogin = async (provider: 'google') => {
     if (cooldownRemaining > 0) return;
     setLoading(true);
     try {
@@ -184,6 +184,7 @@ export default function Auth() {
       }
     } catch (err) {
       toast.error(t('auth.error_unexpected_login'));
+    } finally {
       setLoading(false);
     }
   };
@@ -414,28 +415,6 @@ export default function Auth() {
                             <span>{t('auth.continue_with_google')}</span>
                           </Button>
 
-                          <Button
-                            type="button"
-                            onClick={() => handleSocialLogin('apple')}
-                            disabled={loading || cooldownRemaining > 0}
-                            variant="outline"
-                            aria-label="Continue with Apple"
-                            className="w-full h-12 rounded-2xl font-medium flex items-center justify-center gap-2.5 px-3 bg-[#000000] text-[#FFFFFF] border border-[#000000] hover:bg-[#1a1a1a] dark:bg-[#FFFFFF] dark:text-[#000000] dark:border-[#FFFFFF] dark:hover:bg-[#f0f0f0] min-h-[44px]"
-                          >
-                            <span>Continue with Apple</span>
-                          </Button>
-
-                          <Button
-                            type="button"
-                            onClick={() => handleSocialLogin('microsoft')}
-                            disabled={loading || cooldownRemaining > 0}
-                            variant="outline"
-                            aria-label="Continuar com Microsoft"
-                            className="w-full h-12 rounded-2xl font-medium flex items-center justify-center gap-2.5 px-3 bg-[#FFFFFF] text-[#1F1F1F] border border-[#747775] hover:bg-[#F2F2F2] dark:bg-[#131314] dark:text-[#E3E3E3] dark:border-[#8E918F] dark:hover:bg-[#1f1f21] min-h-[44px]"
-                          >
-                            <svg width="18" height="18" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
-                            <span>Continuar com Microsoft</span>
-                          </Button>
                         </div>
                         <div className="mb-6 flex items-center gap-2 text-[10px] uppercase tracking-widest font-black text-muted-foreground" role="separator" aria-orientation="horizontal">
                           <span className="flex-1 h-px bg-border" aria-hidden="true" /> {t('auth.or_divider')} <span className="flex-1 h-px bg-border" aria-hidden="true" />
