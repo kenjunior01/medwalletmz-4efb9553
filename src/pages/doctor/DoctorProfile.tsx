@@ -105,7 +105,7 @@ export default function DoctorProfile() {
   const handleSave = async () => {
     if (!user || !profile) return;
     setSaving(true);
-    const updates: TablesUpdate<'doctor_profiles'> = {};
+    const updates: TablesUpdate<'doctor_profiles'> & Pick<Partial<DoctorProfile>, 'full_name' | 'specialization' | 'phone' | 'education'> = {};
     if (editForm.full_name) updates.full_name = editForm.full_name;
     if (editForm.specialization) updates.specialization = editForm.specialization;
     if (editForm.bio !== undefined) updates.bio = editForm.bio;

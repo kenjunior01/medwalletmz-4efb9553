@@ -105,7 +105,7 @@ export default function InstitutionProfile() {
   const handleSave = async () => {
     if (!user || !profile) return;
     setSaving(true);
-    const updates: TablesUpdate<'clinics'> = {};
+    const updates: TablesUpdate<'clinics'> & Pick<Partial<InstitutionProfile>, 'operating_hours' | 'beds_count'> = {};
     if (editForm.name) updates.name = editForm.name;
     if (editForm.description !== undefined) updates.description = editForm.description;
     if (editForm.phone) updates.phone = editForm.phone;

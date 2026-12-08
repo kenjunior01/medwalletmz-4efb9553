@@ -48,7 +48,7 @@ export default function UkSubscriptions() {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const load = async (attempt = 0) => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('uk_subscriptions')
         .select('id, plan_slug, status, has_trial, trial_ends_at, next_billing_at, cancelled_at, created_at, plan:uk_subscription_plans(name, price_gbp)')
         .eq('user_id', user.id)
@@ -89,7 +89,7 @@ export default function UkSubscriptions() {
         return;
       }
 
-      const { data: refreshed, error: refreshError } = await supabase
+      const { data: refreshed, error: refreshError } = await (supabase as any)
         .from('uk_subscriptions')
         .select('id, plan_slug, status, has_trial, trial_ends_at, next_billing_at, cancelled_at, created_at, plan:uk_subscription_plans(name, price_gbp)')
         .eq('user_id', user?.id)

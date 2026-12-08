@@ -124,7 +124,7 @@ export default function PharmacyProfile() {
   const handleSave = async () => {
     if (!user || !profile) return;
     setSaving(true);
-    const updates: TablesUpdate<'stores'> = {};
+    const updates: TablesUpdate<'stores'> & Pick<Partial<PharmacyProfile>, 'delivery_radius_km' | 'operating_hours'> = {};
     if (editForm.name) updates.name = editForm.name;
     if (editForm.description !== undefined) updates.description = editForm.description;
     if (editForm.phone) updates.phone = editForm.phone;

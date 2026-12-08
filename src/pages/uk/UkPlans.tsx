@@ -37,7 +37,7 @@ export default function UkPlans() {
       setLoading(true);
       try {
         const [plansResult, availabilityResult] = await Promise.all([
-          supabase
+          (supabase as any)
             .from('uk_subscription_plans')
             .select('slug, name, description, price_gbp, trial_days, features, badge')
             .eq('is_active', true)
@@ -49,7 +49,7 @@ export default function UkPlans() {
         if (plansResult.error) {
           setMessage('We could not load UK subscription plans. Please try again later.');
         } else {
-          setPlans((plansResult.data ?? []).map((plan) => ({
+          setPlans(((plansResult.data ?? []) as UkPlan[]).map((plan) => ({
             ...plan,
             features: Array.isArray(plan.features)
               ? plan.features.filter((feature): feature is string => typeof feature === 'string')
