@@ -1127,7 +1127,6 @@ export type Database = {
         Row: {
           address: string | null
           avg_rating: number | null
-          beds_count: number
           city: string
           country_id: string | null
           created_at: string
@@ -1144,7 +1143,6 @@ export type Database = {
           longitude: number | null
           name: string
           owner_id: string
-          operating_hours: string
           phone: string | null
           rating: number | null
           reviews_count: number | null
@@ -1156,7 +1154,6 @@ export type Database = {
         Insert: {
           address?: string | null
           avg_rating?: number | null
-          beds_count?: number
           city?: string
           country_id?: string | null
           created_at?: string
@@ -1173,7 +1170,6 @@ export type Database = {
           longitude?: number | null
           name: string
           owner_id: string
-          operating_hours?: string
           phone?: string | null
           rating?: number | null
           reviews_count?: number | null
@@ -1184,7 +1180,6 @@ export type Database = {
         Update: {
           address?: string | null
           avg_rating?: number | null
-          beds_count?: number
           city?: string
           country_id?: string | null
           created_at?: string
@@ -1201,7 +1196,6 @@ export type Database = {
           longitude?: number | null
           name?: string
           owner_id?: string
-          operating_hours?: string
           phone?: string | null
           rating?: number | null
           reviews_count?: number | null
@@ -1765,8 +1759,6 @@ export type Database = {
           bio: string | null
           consultation_fee: number
           created_at: string
-          education: string
-          full_name: string
           id: string
           is_available: boolean
           is_verified: boolean
@@ -1775,10 +1767,8 @@ export type Database = {
           license_number: string
           license_url: string | null
           longitude: number | null
-          phone: string | null
           rating: number | null
           specialty_id: string | null
-          specialization: string
           total_consultations: number
           updated_at: string
           user_id: string
@@ -1790,8 +1780,6 @@ export type Database = {
           bio?: string | null
           consultation_fee?: number
           created_at?: string
-          education?: string
-          full_name?: string
           id?: string
           is_available?: boolean
           is_verified?: boolean
@@ -1800,10 +1788,8 @@ export type Database = {
           license_number: string
           license_url?: string | null
           longitude?: number | null
-          phone?: string | null
           rating?: number | null
           specialty_id?: string | null
-          specialization?: string
           total_consultations?: number
           updated_at?: string
           user_id: string
@@ -1814,8 +1800,6 @@ export type Database = {
           bio?: string | null
           consultation_fee?: number
           created_at?: string
-          education?: string
-          full_name?: string
           id?: string
           is_available?: boolean
           is_verified?: boolean
@@ -1824,10 +1808,8 @@ export type Database = {
           license_number?: string
           license_url?: string | null
           longitude?: number | null
-          phone?: string | null
           rating?: number | null
           specialty_id?: string | null
-          specialization?: string
           total_consultations?: number
           updated_at?: string
           user_id?: string
@@ -4402,7 +4384,6 @@ export type Database = {
           gender: string | null
           health_onboarding_completed_at: string | null
           id: string
-          medical_id: string | null
           updated_at: string
           user_id: string
         }
@@ -4419,7 +4400,6 @@ export type Database = {
           gender?: string | null
           health_onboarding_completed_at?: string | null
           id?: string
-          medical_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -4435,7 +4415,6 @@ export type Database = {
           gender?: string | null
           health_onboarding_completed_at?: string | null
           id?: string
-          medical_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -4859,7 +4838,6 @@ export type Database = {
           account_name: string
           account_number: string
           created_at: string
-          country_id: string | null
           id: string
           instructions: string | null
           is_active: boolean
@@ -4870,7 +4848,6 @@ export type Database = {
           account_name: string
           account_number: string
           created_at?: string
-          country_id?: string | null
           id?: string
           instructions?: string | null
           is_active?: boolean
@@ -4880,7 +4857,6 @@ export type Database = {
           account_name?: string
           account_number?: string
           created_at?: string
-          country_id?: string | null
           id?: string
           instructions?: string | null
           is_active?: boolean
@@ -5617,7 +5593,6 @@ export type Database = {
           created_at: string
           delivery_enabled: boolean
           delivery_fee: number | null
-          delivery_radius_km: number | null
           delivery_time: string | null
           description: string | null
           google_place_id: string | null
@@ -5627,7 +5602,6 @@ export type Database = {
           latitude: number | null
           longitude: number | null
           name: string
-          operating_hours: string
           owner_id: string | null
           phone: string | null
           rating: number | null
@@ -5643,7 +5617,6 @@ export type Database = {
           created_at?: string
           delivery_enabled?: boolean
           delivery_fee?: number | null
-          delivery_radius_km?: number | null
           delivery_time?: string | null
           description?: string | null
           google_place_id?: string | null
@@ -5653,7 +5626,6 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           name: string
-          operating_hours?: string
           owner_id?: string | null
           phone?: string | null
           rating?: number | null
@@ -5668,7 +5640,6 @@ export type Database = {
           created_at?: string
           delivery_enabled?: boolean
           delivery_fee?: number | null
-          delivery_radius_km?: number | null
           delivery_time?: string | null
           description?: string | null
           google_place_id?: string | null
@@ -5678,7 +5649,6 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           name?: string
-          operating_hours?: string
           owner_id?: string | null
           phone?: string | null
           rating?: number | null
@@ -5728,7 +5698,6 @@ export type Database = {
           is_active: boolean
           name: string
           price_mzn: number
-          period_months: number
           slug: string
           sort_order: number
           target_audience: string
@@ -5745,7 +5714,6 @@ export type Database = {
           is_active?: boolean
           name: string
           price_mzn?: number
-          period_months?: number
           slug: string
           sort_order?: number
           target_audience: string
@@ -5761,7 +5729,6 @@ export type Database = {
           is_active?: boolean
           name?: string
           price_mzn?: number
-          period_months?: number
           slug?: string
           sort_order?: number
           target_audience?: string
@@ -5832,139 +5799,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "subscription_plans"
             referencedColumns: ["id"]
-          },
-        ]
-      }
-      uk_paypal_webhook_events: {
-        Row: {
-          event_id: string
-          event_type: string
-          received_at: string
-          subscription_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          event_id: string
-          event_type: string
-          received_at?: string
-          subscription_id: string
-        }
-        Update: {
-          event_id?: string
-          event_type?: string
-          received_at?: string
-          subscription_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "uk_paypal_webhook_events_subscription_id_fkey"
-            columns: ["subscription_id"]
-            isOneToOne: false
-            referencedRelation: "uk_subscriptions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      uk_subscription_plans: {
-        Row: {
-          badge: string | null
-          billing_period: string
-          created_at: string
-          description: string
-          features: Json
-          is_active: boolean
-          name: string
-          price_gbp: number
-          slug: string
-          sort_order: number
-          trial_days: number
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          badge?: string | null
-          billing_period?: string
-          created_at?: string
-          description: string
-          features?: Json
-          is_active?: boolean
-          name: string
-          price_gbp: number
-          slug: string
-          sort_order?: number
-          trial_days?: number
-          updated_at?: string
-        }
-        Update: {
-          badge?: string | null
-          billing_period?: string
-          created_at?: string
-          description?: string
-          features?: Json
-          is_active?: boolean
-          name?: string
-          price_gbp?: number
-          slug?: string
-          sort_order?: number
-          trial_days?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      uk_subscriptions: {
-        Row: {
-          cancelled_at: string | null
-          created_at: string
-          has_trial: boolean
-          id: string
-          next_billing_at: string | null
-          paypal_plan_id: string | null
-          paypal_subscription_id: string | null
-          plan_slug: string
-          status: string
-          trial_ends_at: string | null
-          trial_started_at: string | null
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          cancelled_at?: string | null
-          created_at?: string
-          has_trial?: boolean
-          id?: string
-          next_billing_at?: string | null
-          paypal_plan_id?: string | null
-          paypal_subscription_id?: string | null
-          plan_slug: string
-          status?: string
-          trial_ends_at?: string | null
-          trial_started_at?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          cancelled_at?: string | null
-          created_at?: string
-          has_trial?: boolean
-          id?: string
-          next_billing_at?: string | null
-          paypal_plan_id?: string | null
-          paypal_subscription_id?: string | null
-          plan_slug?: string
-          status?: string
-          trial_ends_at?: string | null
-          trial_started_at?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "uk_subscriptions_plan_slug_fkey"
-            columns: ["plan_slug"]
-            isOneToOne: false
-            referencedRelation: "uk_subscription_plans"
-            referencedColumns: ["slug"]
           },
         ]
       }
