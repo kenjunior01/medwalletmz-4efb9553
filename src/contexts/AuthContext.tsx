@@ -5,6 +5,7 @@ import { lovable } from '@/integrations/lovable/index';
 import { offlineManager } from '@/services/offline/OfflineManager';
 import { identifyUser, resetAnalytics } from '@/services/analytics';
 import { trackGaEvent } from '@/lib/analytics';
+import { isAllowedSocialProvider, requiresEmailConfirmation } from '@/lib/authPolicy';
 import { logError, logInfo, logWarn, newRequestId } from '@/lib/logger';
 
 import { logger } from '@/lib/logger';
@@ -37,7 +38,7 @@ interface AuthContextType {
   roles: AppRole[];
   userRoles: UserRole[];
   loading: boolean;
-  signUp: (email: string, password: string, fullName: string, referralCode?: string, countryId?: string, phone?: string, userType?: 'patient' | 'health_worker' | 'rider' | 'promoter') => Promise<{ error: Error | null; user: User | null }>;
+  signUp: (email: string, password: string, fullName: string, referralCode?: string, countryId?: string, phone?: string, userType?: 'patient' | 'health_worker' | 'rider' | 'promoter') => Promise<{ error: Error | null; user: User | null; needsEmailConfirmation: boolean }>;
   signIn: (email: string, password: string, referralCode?: string) => Promise<{ error: Error | null; user: User | null }>;
   signInWithGoogle: (referralCode?: string, nextPath?: string | null) => Promise<{ error: Error | null }>;
   signInWithProvider: (provider: 'google', referralCode?: string, nextPath?: string | null) => Promise<{ error: Error | null }>;
@@ -238,7 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     // Atualizar perfil com telefone + user_type imediatamente após signup
-    if (!error && data.user) {
+    if (!error && data.user && data.session) {
       try {
         await supabase.from('profiles').update({
           phone: phone || null,
@@ -269,7 +270,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    return { error: error as Error | null, user: data.user as User | null };
+    if (!error && data.user && !data.session && referralCode) {
+      localStorage.setItem('pending_referral_code', referralCode);
+    }
+    return { error: error as Error | null, user: data.user as User | null, needsEmailConfirmation: !error && requiresEmailConfirmation(data.session) };
   };
 
   const signIn = async (email: string, password: string, referralCode?: string) => {
@@ -287,6 +291,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     referralCode?: string,
     nextPath?: string | null
   ) => {
+    if (!isAllowedSocialProvider(provider)) {
+      return { error: new Error('Utilize Google ou email e palavra-passe.') };
+    }
     if (referralCode) {
       localStorage.setItem('pending_referral_code', referralCode);
     }

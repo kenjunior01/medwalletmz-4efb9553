@@ -22,6 +22,7 @@ import { speakText } from '@/lib/googleTTS';
 import { playElevenLabsSpeech } from '@/lib/voiceTts';
 import { triageLocalFallback } from '@/lib/triageFallback';
 import { getSpeechLocale } from '@/lib/speechLocale';
+import { TRIAGE_CLIENT_TIMEOUT_MS } from '../../../supabase/functions/_shared/triageAvailability';
 
 import { logger } from '@/lib/logger';
 interface TriageResult {
@@ -214,7 +215,7 @@ export default function Triage() {
     setLoading(true);
     setResult(null);
     const requestController = new AbortController();
-    const requestTimeout = setTimeout(() => requestController.abort(), 10_000);
+    const requestTimeout = setTimeout(() => requestController.abort(), TRIAGE_CLIENT_TIMEOUT_MS);
     try {
       const { data, error } = await supabase.functions.invoke('ai-triage', {
         body: {

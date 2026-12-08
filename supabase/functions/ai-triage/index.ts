@@ -1,6 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createLogger, getRequestId, requestIdHeaders } from '../_shared/log.ts';
 import { nvidiaRequest } from '../_shared/nvidia.ts';
+import { NVIDIA_TRIAGE_TIMEOUT_MS, triageAvailabilityNote } from '../_shared/triageAvailability.ts';
 
 interface CountryConfig {
   name: string;
@@ -250,7 +251,7 @@ Adapta o destino ao sistema local (${config.health_system}). Hipóteses são pos
 Devolve APENAS JSON válido com: severity (baixa|moderada|alta|emergência), recommendation, suggested_specialty, summary, red_flags (array), self_care (array), possible_causes (array de {name, likelihood: baixa|média|alta}), when_to_seek_help, follow_up_questions (array), information_gaps (array), data_quality (insuficiente|parcial|adequada).`;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8_000);
+  const timeout = setTimeout(() => controller.abort(), NVIDIA_TRIAGE_TIMEOUT_MS);
   try {
     const response = await nvidiaRequest('chat/completions', {
       method: 'POST',
@@ -267,7 +268,12 @@ Devolve APENAS JSON válido com: severity (baixa|moderada|alta|emergência), rec
         stream: false,
       }),
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      const details = await response.text();
+      const error = new Error(`NVIDIA request failed [${response.status}]: ${details.slice(0, 600)}`);
+      Object.assign(error, { status: response.status });
+      throw error;
+    }
 
     const payload = await response.json();
     const rawText = extractText((payload as { choices?: Array<{ message?: { content?: unknown } }> })?.choices?.[0]?.message?.content);
@@ -364,6 +370,7 @@ Deno.serve(async (req) => {
       return jsonResponse({ ...localResult, _provider: 'local_rules', _request_id: requestId }, 200, jsonHeaders);
     }
 
+    let providerStatus: number | undefined;
     try {
       const aiResult = await triageWithNvidia(input, config);
       if (aiResult) {
@@ -372,16 +379,16 @@ Deno.serve(async (req) => {
       }
       logger.warn('NVIDIA não devolveu uma avaliação válida; usando regras locais');
     } catch (error) {
-      logger.warn('NVIDIA indisponível; usando regras locais', { error: error instanceof Error ? error.message : 'erro desconhecido' });
+      providerStatus = error && typeof error === 'object' && 'status' in error && typeof error.status === 'number' ? error.status : undefined;
+      logger.warn('NVIDIA indisponível; usando regras locais', { status: providerStatus, error: error instanceof Error ? error.message : 'erro desconhecido' });
     }
 
     const result = localTriage(emergencyText || symptoms, age, duration, config, temperatureC, painLevel);
     return jsonResponse({
       ...result,
       _provider: 'local_rules',
-      _note: country === 'GB'
-        ? 'Advanced assessment is temporarily unavailable. This basic safety guidance is not a diagnosis and should be confirmed with a healthcare professional.'
-        : 'A avaliação automática não ficou disponível; esta orientação usa regras locais e deve ser confirmada por um profissional.',
+      _note: triageAvailabilityNote(providerStatus, country === 'GB'),
+      _provider_status: providerStatus,
       _request_id: requestId,
     }, 200, jsonHeaders);
   } catch (error) {

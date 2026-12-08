@@ -356,6 +356,10 @@ function StatTile({ label, value, icon }: { label: string; value: number | strin
 function MemberCard({ member, index, onOpen, onEdit, onRemove, t }: {
   member: FamilyMember; index: number; onOpen: () => void; onEdit: () => void; onRemove: () => void; t: any;
 }) {
+  const { locale } = useCountry();
+  const relationshipText = (relationship: Relationship) => locale.startsWith('en')
+    ? t(`familyHub.relationshipValues.${RELATIONSHIP_KEYS[relationship]}`)
+    : relationshipLabel(relationship);
   const age = calculateAge(member.birth_date);
   const [adherence, setAdherence] = useState<{ rate: number; loading: boolean }>({ rate: 0, loading: true });
 
@@ -445,6 +449,10 @@ function MemberCard({ member, index, onOpen, onEdit, onRemove, t }: {
 /* ---------- Member detail ---------- */
 
 function MemberDetail({ memberId, onBack, onEdit, t }: { memberId: string; onBack: () => void; onEdit: () => void; t: any }) {
+  const { locale } = useCountry();
+  const relationshipText = (relationship: Relationship) => locale.startsWith('en')
+    ? t(`familyHub.relationshipValues.${RELATIONSHIP_KEYS[relationship]}`)
+    : relationshipLabel(relationship);
   const [member, setMember] = useState<FamilyMember | null>(null);
   const [schedule, setSchedule] = useState<Awaited<ReturnType<typeof getTodaySchedule>>>([]);
   const [adherence, setAdherence] = useState<Awaited<ReturnType<typeof getAdherenceSummary>> | null>(null);
@@ -686,6 +694,10 @@ function AddMemberWizard({ form, setForm, step, setStep, onSubmit, onCancel, sav
   onSubmit: () => void; onCancel: () => void;
   saving: boolean; isEdit: boolean; t: any;
 }) {
+  const { locale } = useCountry();
+  const relationshipText = (relationship: Relationship) => locale.startsWith('en')
+    ? t(`familyHub.relationshipValues.${RELATIONSHIP_KEYS[relationship]}`)
+    : relationshipLabel(relationship);
   const steps = [
     { label: t('familyHub.stepBasics') ?? 'Básicos', icon: Users },
     { label: t('familyHub.stepMedical') ?? 'Médico', icon: Stethoscope },

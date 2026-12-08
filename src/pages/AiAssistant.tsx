@@ -378,7 +378,7 @@ export default function AiAssistant() {
 
       {/* Acções rápidas (v2) */}
       <div className="grid grid-cols-2 gap-2">
-        {acoes.map((a) => (
+        {accoes.map((a) => (
           <Button
             key={a.label}
             variant="secondary"

@@ -70,7 +70,7 @@ export default function Auth() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, signIn, signUp, signInWithProvider, loading: authLoading } = useAuth();
-  const { t, country } = useCountry();
+  const { t, country, locale } = useCountry();
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<'login' | 'register'>('login');
 
@@ -81,6 +81,7 @@ export default function Auth() {
   const [phone, setPhone] = useState('');
   const [userType, setUserType] = useState<'patient' | 'health_worker' | 'rider' | 'promoter' | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [confirmationPending, setConfirmationPending] = useState(false);
 
   // Rate limiting state
   const [failedAttempts, setFailedAttempts] = useState(0);
@@ -283,9 +284,12 @@ export default function Auth() {
     if (!validateForm()) return;
     setLoading(true);
     try {
-      const { error } = await signUp(email, password, fullName, referralCode, country?.id, normalizePhone(phone), userType ?? undefined);
+      const { error, needsEmailConfirmation } = await signUp(email.trim(), password, fullName, referralCode, country?.id, normalizePhone(phone), userType ?? undefined);
       if (error) {
         toast.error(error.message.includes('already registered') ? t('auth.email_registered') : t('common.error'));
+      } else if (needsEmailConfirmation) {
+        setConfirmationPending(true);
+        setPassword('');
       } else {
         toast.success(t('auth.account_created'));
         // Redirect based on selected user type
@@ -422,7 +426,20 @@ export default function Auth() {
                       </>
                     )}
 
-                    {tab === 'login' ? (
+                    {confirmationPending ? (
+                      <div role="status" className="space-y-4 text-center">
+                        <Mail className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
+                        <h2 className="text-lg font-semibold">{locale.startsWith('en') ? 'Confirm your email' : 'Confirme o seu email'}</h2>
+                        <p className="text-sm text-muted-foreground break-words">
+                          {locale.startsWith('en')
+                            ? `Open the confirmation link sent to ${email}. Check your spam folder too. After confirming, sign in to complete your registration.`
+                            : `Abra o link de confirmação enviado para ${email}. Verifique também a pasta de spam. Depois de confirmar, entre para concluir o registo.`}
+                        </p>
+                        <Button type="button" variant="outline" className="w-full" onClick={() => { setConfirmationPending(false); setTab('login'); }}>
+                          {t('auth.login')}
+                        </Button>
+                      </div>
+                    ) : tab === 'login' ? (
                       <form onSubmit={handleLogin} className="space-y-5">
                         <div className="space-y-2">
                           <Label htmlFor="email" className="font-black text-[10px] uppercase tracking-widest text-primary/60 ml-2">{t('auth.email_address')}</Label>
