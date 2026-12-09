@@ -253,7 +253,7 @@ export default function Auth() {
     if (!validateForm()) return;
     setLoading(true);
     try {
-      const { error, user: signedIn } = await signIn(email, password, referralCode);
+      const { error, user: signedIn } = await signIn(email.trim(), password, referralCode);
       if (error) {
         toast.error(error.message.includes('Invalid login credentials') ? t('auth.invalid_credentials') : t('common.error'));
         // Rate limit: após 3 falhas, inicia cooldown de 30s
@@ -343,7 +343,7 @@ export default function Auth() {
     <div className="min-h-[100dvh] relative overflow-hidden bg-background flex flex-col font-sans selection:bg-primary/20">
       <DynamicBackground />
 
-      <div className="relative z-10 p-6 flex justify-between items-center animate-fade-in">
+      <div className="relative z-10 p-4 sm:p-6 flex justify-between items-center animate-fade-in">
         <Button
           variant="ghost"
           size="icon"
@@ -359,17 +359,17 @@ export default function Auth() {
         </div>
       </div>
 
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6 pb-20 animate-fade-in">
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-3 sm:p-6 pb-10 sm:pb-20 animate-fade-in">
         <div className="w-full max-w-md animate-fade-in">
-          <div className="text-center mb-10">
-            <div className="w-24 h-24 bg-gradient-to-br from-primary via-primary/90 to-secondary rounded-[2.5rem] flex items-center justify-center mx-auto mb-6 shadow-premium relative group cursor-pointer active:scale-95 transition-transform">
+          <div className="text-center mb-5 sm:mb-10">
+            <div className="w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-br from-primary via-primary/90 to-secondary rounded-[2.5rem] flex items-center justify-center mx-auto mb-3 sm:mb-6 shadow-premium relative group cursor-pointer active:scale-95 transition-transform">
               <div className="absolute inset-0 bg-white/20 rounded-[2.5rem] opacity-0 group-hover:opacity-100 transition-opacity" />
               <Sparkles className="h-12 w-12 text-white" />
               <div className="absolute -top-2 -right-2 bg-secondary text-white p-1.5 rounded-full shadow-lg animate-pulse">
                 <Heart className="h-4 w-4 fill-current" />
               </div>
             </div>
-            <h1 className="text-5xl font-black tracking-tighter text-foreground mb-3 flex items-center justify-center gap-0.5">
+            <h1 className="text-4xl sm:text-5xl font-black tracking-tighter text-foreground mb-3 flex items-center justify-center gap-0.5">
               <span>Med</span>
               <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Wallet</span>
             </h1>
@@ -384,11 +384,11 @@ export default function Auth() {
           <div
             className="glass-card p-1 border-white/40 dark:border-white/10 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)]"
           >
-            <div className="bg-white/40 dark:bg-card/40 backdrop-blur-xl rounded-[calc(var(--radius)-4px)] p-8 relative overflow-hidden">
+            <div className="bg-white/40 dark:bg-card/40 backdrop-blur-xl rounded-[calc(var(--radius)-4px)] p-5 sm:p-8 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary via-secondary to-primary bg-[length:200%_100%] animate-shimmer" />
 
               <Tabs value={tab} onValueChange={(v) => setTab(v as 'login' | 'register')} className="w-full">
-                <TabsList className="grid w-full grid-cols-2 mb-10 p-1.5 bg-primary/5 rounded-2xl">
+                <TabsList className="grid w-full grid-cols-2 mb-5 sm:mb-10 p-1.5 bg-primary/5 rounded-2xl">
                   <TabsTrigger
                     value="login"
                     className="rounded-xl font-black transition-all data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg py-3"
@@ -448,6 +448,7 @@ export default function Auth() {
                             <Input
                               id="email"
                               type="email"
+                              autoComplete="email"
                               placeholder={country?.id === 'BR' ? 'exemplo@medwallet.com.br' : 'exemplo@medwallet.co.mz'}
                               value={email}
                               onChange={(e) => setEmail(e.target.value)}
@@ -467,6 +468,7 @@ export default function Auth() {
                             <Input
                               id="password"
                               type="password"
+                              autoComplete="current-password"
                               placeholder="••••••••"
                               value={password}
                               onChange={(e) => setPassword(e.target.value)}
@@ -494,6 +496,7 @@ export default function Auth() {
                             <Input
                               id="fullName"
                               type="text"
+                              autoComplete="name"
                               placeholder="Como gostarias de ser chamado?"
                               value={fullName}
                               onChange={(e) => setFullName(e.target.value)}
@@ -512,6 +515,7 @@ export default function Auth() {
                             <Input
                               id="phone"
                               type="tel"
+                              autoComplete="tel"
                               inputMode="tel"
                               placeholder={country?.id === 'BR' ? '(11) 99999-9999' : '+258 84 XXX XXXX'}
                               value={phone}
@@ -534,6 +538,7 @@ export default function Auth() {
                             <Input
                               id="registerEmail"
                               type="email"
+                              autoComplete="email"
                               placeholder={country?.id === 'BR' ? 'exemplo@medwallet.com.br' : 'exemplo@medwallet.co.mz'}
                               value={email}
                               onChange={(e) => setEmail(e.target.value)}
@@ -550,6 +555,7 @@ export default function Auth() {
                             <Input
                               id="registerPassword"
                               type="password"
+                              autoComplete="new-password"
                               placeholder="Mínimo 6 caracteres"
                               value={password}
                               onChange={(e) => setPassword(e.target.value)}

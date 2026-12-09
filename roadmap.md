@@ -37,6 +37,7 @@
 - [x] Invalidar credenciais do gestor nacional e cinco pacientes de demonstração: palavras-passe invalidadas, sessões encerradas e alertas atualizados.
 
 # Correção de login e triagem NVIDIA
-- [ ] Manter apenas Google e email/palavra-passe e verificar entrada real.
-- [ ] Diagnosticar e corrigir a resposta NVIDIA na triagem e verificar no ecrã.
-- [ ] Corrigir os erros de carregamento indicados pela compilação.
+- [x] Manter apenas Google e email/palavra-passe; campos móveis verificados e Google abre a autenticação real no domínio publicado.
+- [x] Diagnosticar e corrigir a resposta NVIDIA; ligação atualizada e avaliação real NVIDIA confirmada no formulário.
+- [x] Corrigir os erros de carregamento indicados pela compilação; compilação e 19 testes aprovados.
+- [ ] Confirmar conclusão do login com a conta pessoal do utilizador: Google abre corretamente, mas consentimento final exige a própria conta; login por palavra-passe não testado até ao fim porque a conta temporária exige reautenticação para definir uma senha.
