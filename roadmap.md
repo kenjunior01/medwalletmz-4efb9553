@@ -41,3 +41,10 @@
 - [x] Diagnosticar e corrigir a resposta NVIDIA; ligação atualizada e avaliação real NVIDIA confirmada no formulário.
 - [x] Corrigir os erros de carregamento indicados pela compilação; compilação e 19 testes aprovados.
 - [ ] Confirmar conclusão do login com a conta pessoal do utilizador: Google abre corretamente, mas consentimento final exige a própria conta; login por palavra-passe não testado até ao fim porque a conta temporária exige reautenticação para definir uma senha.
+
+# Contexto regional na triagem
+- [ ] Acrescentar contexto Google opcional com consentimento, localização aproximada e autenticação.
+- [ ] Integrar clima, qualidade do ar e pólen como contexto secundário, com fontes, datas e indisponibilidade explícita.
+- [ ] Mostrar os dados considerados nos resultados e preservar a resposta imediata de emergência.
+- [ ] Executar testes de validação/privacidade, verificar ecrãs e publicar a função atualizada.
+- [ ] Validar serviços Google no domínio autorizado (verificação ao vivo indisponível no ambiente de testes).
