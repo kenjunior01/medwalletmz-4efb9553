@@ -16,6 +16,7 @@ interface CountryConfig {
 
 interface LocationContextType {
   coordinates: Coordinates | null;
+  coordinatesSource: 'city' | 'device';
   city: string;
   countryCode: string;
   countryConfig: CountryConfig | null;
@@ -74,6 +75,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   });
 
   const [coordinates, setCoordinates] = useState<Coordinates | null>(null);
+  const [coordinatesSource, setCoordinatesSource] = useState<'city' | 'device'>('city');
   const [countryConfig, setCountryConfig] = useState<CountryConfig | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +86,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('selectedCountry', code);
     // If country changes, pick default city for that country
     const defaultCity = DEFAULT_CITY_BY_COUNTRY[code];
+    setCoordinates(defaultCity ? CITY_COORDINATES[defaultCity] ?? null : null);
+    setCoordinatesSource('city');
     if (defaultCity) {
       setCityState(defaultCity);
       localStorage.setItem('selectedCity', defaultCity);
@@ -95,9 +99,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setCityState(newCity);
     localStorage.setItem('selectedCity', newCity);
     // If we have static coords for this city, use them
-    if (CITY_COORDINATES[newCity]) {
-      setCoordinates(CITY_COORDINATES[newCity]);
-    }
+    setCoordinates(CITY_COORDINATES[newCity] ?? null);
+    setCoordinatesSource('city');
   };
 
   // Fetch country settings from DB
@@ -130,6 +133,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        setCoordinatesSource('device');
         setCoordinates({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude
@@ -141,6 +145,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setLoading(false);
         if (CITY_COORDINATES[city]) {
           setCoordinates(CITY_COORDINATES[city]);
+          setCoordinatesSource('city');
         }
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -163,6 +168,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   return (
     <LocationContext.Provider value={{
       coordinates,
+      coordinatesSource,
       city,
       countryCode,
       countryConfig,

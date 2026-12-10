@@ -9,3 +9,5 @@
 - Keep the medical-image bucket private with owner-bound reads; use short-lived signed URLs for authenticated access.
 - Repair compromised seed credentials only through the Auth admin API with a fixed account allowlist and idempotent server-owned marker; this preserves managed auth tables and avoids repeated resets.
 - Keep the triage client deadline longer than the server NVIDIA deadline and report provider authorization failures separately from basic safety guidance; this prevents premature fallback and hidden credential failures.
+- Fetch regional Google context only with explicit opt-in and a verified session, on submission, using rounded coordinates and at most three bounded parallel lookups; never send symptoms to Google or delay emergency handling.
+- Keep regional metrics source-dated and server-normalized; unavailable or stale data never becomes fabricated safe weather, low pollen, outbreak claims, or a patient's body temperature.

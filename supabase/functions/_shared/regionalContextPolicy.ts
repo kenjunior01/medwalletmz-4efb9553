@@ -71,3 +71,32 @@ export function regionalStatus(sources: RegionalContext['sources']): RegionalSta
   const count = sources.filter(s => s.status === 'available').length;
   return count === 3 ? 'available' : count > 0 ? 'partial' : 'unavailable';
 }
+
+export function regionalSeverity(aiSeverity: string, clinicalMinimum: string): string {
+  const rank: Record<string, number> = { baixa: 0, moderada: 1, alta: 2, 'emergência': 3 };
+  return (rank[aiSeverity] ?? 0) < (rank[clinicalMinimum] ?? 0) ? clinicalMinimum : aiSeverity;
+}
+
+interface ClinicalAdvice {
+  severity: string;
+  recommendation: string;
+  suggested_specialty: string;
+  summary?: string;
+  when_to_seek_help?: string;
+  self_care?: string[];
+  red_flags?: string[];
+}
+
+export function applyRegionalClinicalFloor<T extends ClinicalAdvice>(ai: T, minimum: ClinicalAdvice): T {
+  if (regionalSeverity(ai.severity, minimum.severity) === ai.severity) return ai;
+  return {
+    ...ai,
+    severity: minimum.severity,
+    recommendation: minimum.recommendation,
+    suggested_specialty: minimum.suggested_specialty,
+    summary: minimum.summary,
+    when_to_seek_help: minimum.when_to_seek_help ?? minimum.recommendation,
+    self_care: [],
+    red_flags: [...new Set([...(minimum.red_flags ?? []), ...(ai.red_flags ?? [])])],
+  };
+}

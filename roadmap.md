@@ -43,8 +43,8 @@
 - [ ] Confirmar conclusão do login com a conta pessoal do utilizador: Google abre corretamente, mas consentimento final exige a própria conta; login por palavra-passe não testado até ao fim porque a conta temporária exige reautenticação para definir uma senha.
 
 # Contexto regional na triagem
-- [ ] Acrescentar contexto Google opcional com consentimento, localização aproximada e autenticação.
-- [ ] Integrar clima, qualidade do ar e pólen como contexto secundário, com fontes, datas e indisponibilidade explícita.
-- [ ] Mostrar os dados considerados nos resultados e preservar a resposta imediata de emergência.
-- [ ] Executar testes de validação/privacidade, verificar ecrãs e publicar a função atualizada.
+- [x] Acrescentar contexto Google opcional com consentimento, localização aproximada e autenticação.
+- [x] Integrar clima, qualidade do ar e pólen como contexto secundário, com fontes, datas e indisponibilidade explícita.
+- [x] Mostrar os dados considerados nos resultados e preservar a resposta imediata de emergência.
+- [x] Executar testes de validação/privacidade e verificar ecrãs; função atualizada publicada. Corrigida a consistência do resumo e prazo de atendimento quando a prioridade clínica é elevada.
 - [ ] Validar serviços Google no domínio autorizado (verificação ao vivo indisponível no ambiente de testes).

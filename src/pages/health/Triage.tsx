@@ -23,6 +23,8 @@ import { playElevenLabsSpeech } from '@/lib/voiceTts';
 import { triageLocalFallback } from '@/lib/triageFallback';
 import { getSpeechLocale } from '@/lib/speechLocale';
 import { TRIAGE_CLIENT_TIMEOUT_MS } from '../../../supabase/functions/_shared/triageAvailability';
+import type { RegionalContext } from '../../../supabase/functions/_shared/regionalContextPolicy';
+import { Checkbox } from '@/components/ui/checkbox';
 
 import { logger } from '@/lib/logger';
 interface TriageResult {
@@ -39,6 +41,7 @@ interface TriageResult {
   data_quality?: 'insuficiente' | 'parcial' | 'adequada';
   _provider?: string;
   _note?: string;
+  regional_context?: RegionalContext;
 }
 
 const sevColor: Record<string, string> = {
@@ -48,11 +51,49 @@ const sevColor: Record<string, string> = {
   'emergência': 'bg-destructive text-destructive-foreground animate-pulse',
 };
 
+function RegionalContextDetails({ context, english }: { context: RegionalContext; english: boolean }) {
+  const messages: Record<string, string> = english ? {
+    available: 'Regional data considered', partial: 'Partial regional coverage', unavailable: 'Regional data unavailable; assessment continued without them.',
+    authentication_required: 'Sign in to use regional data.', invalid_location: 'No valid location available.', emergency_skipped: 'Regional lookup skipped to avoid delaying emergency care.',
+  } : {
+    available: 'Dados regionais considerados', partial: 'Cobertura regional parcial', unavailable: 'Dados regionais indisponíveis; a avaliação continuou sem eles.',
+    authentication_required: 'Entre na conta para utilizar dados regionais.', invalid_location: 'Sem localização válida disponível.', emergency_skipped: 'Consulta regional dispensada para não atrasar atendimento de emergência.',
+  };
+  const value = (v: number | null | undefined, suffix: string) => v == null ? (english ? 'Not available' : 'Indisponível') : `${v}${suffix}`;
+  const sourceNames = { weather: 'Google Weather', air: 'Google Air Quality', pollen: 'Google Pollen' };
+  const sourceLinks = {
+    weather: 'https://developers.google.com/maps/documentation/weather/reference/rest/v1/currentConditions/lookup',
+    air: 'https://developers.google.com/maps/documentation/air-quality',
+    pollen: 'https://developers.google.com/maps/documentation/pollen/reference/rest/v1/forecast/lookup',
+  };
+  return <section aria-label={english ? 'Regional context used' : 'Contexto regional utilizado'} className="space-y-3 rounded-2xl border bg-muted/30 p-4">
+    <div className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" /><h3 className="text-sm font-semibold">{english ? 'Regional context used' : 'Contexto regional utilizado'}</h3></div>
+    <p role="status" className="text-xs text-muted-foreground">{messages[context.status]}</p>
+    <p className="text-xs text-muted-foreground">{english ? 'Approximate area' : 'Zona aproximada'}{context.city ? `: ${context.city}` : ''}</p>
+    {context.weather && <dl className="grid grid-cols-2 gap-3 text-xs">
+      <div><dt className="text-muted-foreground">{english ? 'Outdoor temperature' : 'Temperatura ambiente'}</dt><dd className="mt-1 font-semibold">{value(context.weather.temperature_c, ' °C')}</dd></div>
+      <div><dt className="text-muted-foreground">{english ? 'Feels like' : 'Sensação térmica'}</dt><dd className="mt-1 font-semibold">{value(context.weather.feels_like_c, ' °C')}</dd></div>
+      <div><dt className="text-muted-foreground">{english ? 'Humidity' : 'Humidade'}</dt><dd className="mt-1 font-semibold">{value(context.weather.humidity_percent, '%')}</dd></div>
+      <div><dt className="text-muted-foreground">{english ? 'UV index' : 'Índice UV'}</dt><dd className="mt-1 font-semibold">{value(context.weather.uv_index, '')}</dd></div>
+    </dl>}
+    {context.air && <p className="text-xs">{english ? 'Universal air quality index' : 'Índice universal de qualidade do ar'}: <strong>{context.air.index}/100</strong> — {english ? 'higher means cleaner air' : 'mais alto indica ar mais limpo'}</p>}
+    {context.pollen?.length > 0 && <p className="text-xs">{english ? 'Pollen index' : 'Índice de pólen'}: {context.pollen.map(v => `${({ TREE: english ? 'Trees' : 'Árvores', GRASS: english ? 'Grass' : 'Gramíneas', WEED: english ? 'Weeds' : 'Ervas' })[v.type] ?? v.type} ${v.index}/5`).join(' · ')}</p>}
+    <ul className="space-y-1 border-t pt-2 text-[11px] text-muted-foreground">
+      {context.sources.map(source => <li key={source.kind}>
+        <a href={sourceLinks[source.kind]} target="_blank" rel="noopener noreferrer" className="underline">{sourceNames[source.kind]}</a>: {source.status === 'available' ? (english ? 'available' : 'disponível') : source.status === 'stale' ? (english ? 'outdated; not used' : 'desatualizado; não utilizado') : (english ? 'unavailable; not used' : 'indisponível; não utilizado')}
+        {source.observed_at && <> · <time dateTime={source.observed_at}>{new Date(source.observed_at).toLocaleString(english ? 'en-GB' : 'pt-PT')}</time></>}
+        {['permission_denied', 'service_not_enabled', 'server_key_referrer_restricted'].includes(source.reason ?? '') && <> · {english ? 'Google permission required' : 'Google não autorizou esta fonte'}</>}
+      </li>)}
+    </ul>
+    <p className="text-[11px] leading-relaxed text-muted-foreground">{english ? 'Environmental conditions are not your body temperature and do not confirm the cause of symptoms. No current local outbreaks have been verified.' : 'As condições ambientais não são a temperatura do corpo e não confirmam a causa dos sintomas. Não foram verificados surtos locais atuais.'}</p>
+  </section>;
+}
+
 export default function Triage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t, locale } = useCountry();
-  const { coordinates, calculateDistance, countryCode } = useLocation();
+  const { coordinates, coordinatesSource, city, requestLocation, loading: locationLoading, error: locationError, calculateDistance, countryCode } = useLocation();
   const isUk = countryCode === 'GB';
   const [symptoms, setSymptoms] = useState('');
   const [age, setAge] = useState('');
@@ -60,6 +101,7 @@ export default function Triage() {
   const [temperatureC, setTemperatureC] = useState('');
   const [painLevel, setPainLevel] = useState('');
   const [additionalContext, setAdditionalContext] = useState('');
+  const [includeRegionalContext, setIncludeRegionalContext] = useState(false);
   const [loading, setLoading] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
   const [result, setResult] = useState<TriageResult | null>(null);
@@ -226,6 +268,12 @@ export default function Triage() {
           painLevel: painValue,
           additionalContext: additionalContext.trim(),
           country: countryCode,
+          includeRegionalContext,
+          ...(includeRegionalContext && coordinates ? { regionalLocation: {
+            latitude: Math.round(coordinates.latitude * 10) / 10,
+            longitude: Math.round(coordinates.longitude * 10) / 10,
+            city: coordinatesSource === 'device' ? '' : city,
+          } } : {}),
         },
         signal: requestController.signal,
       });
@@ -466,6 +514,30 @@ export default function Triage() {
             </div>
           </details>
 
+          <div className="space-y-3 rounded-2xl border bg-muted/30 p-4">
+            <div className="flex items-start gap-3">
+              <Checkbox id="regional-context" checked={includeRegionalContext} onCheckedChange={value => setIncludeRegionalContext(value === true)} disabled={loading || !user} className="mt-1" />
+              <div className="space-y-1">
+                <Label htmlFor="regional-context" className="cursor-pointer font-semibold">
+                  {isUk ? 'Use regional context (optional)' : 'Usar contexto regional (opcional)'}
+                </Label>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {isUk ? 'Google weather, air quality and pollen, when available. Only an approximate location is sent to Google, never your symptoms. These data do not establish a diagnosis or a local outbreak.'
+                    : 'Clima, qualidade do ar e pólen da Google, quando disponíveis. Só a localização aproximada é enviada à Google, nunca os sintomas. Estes dados não confirmam um diagnóstico nem um surto local.'}
+                </p>
+              </div>
+            </div>
+            {!user && <p className="text-xs text-muted-foreground">{isUk ? 'Sign in to enable this extra; ordinary triage remains available.' : 'Entre na sua conta para ativar este extra; a triagem normal continua disponível.'}</p>}
+            {includeRegionalContext && <div className="space-y-2 border-t pt-3">
+              <p className="text-xs font-medium">{isUk ? 'Approximate area: ' : 'Zona aproximada: '}{coordinatesSource === 'device' ? (isUk ? 'device location' : 'localização do dispositivo') : city}</p>
+              <Button type="button" variant="outline" size="sm" onClick={requestLocation} disabled={locationLoading || loading}>
+                <MapPin className="mr-2 h-3 w-3" />{locationLoading ? (isUk ? 'Locating…' : 'A localizar…') : (isUk ? 'Use my location' : 'Usar a minha localização')}
+              </Button>
+              {locationError && <p role="status" className="text-xs text-muted-foreground">{locationError}</p>}
+              {!coordinates && <p className="text-xs text-muted-foreground">{isUk ? 'No coordinates are available; triage will continue without environmental data.' : 'Sem coordenadas disponíveis; a triagem continuará sem dados ambientais.'}</p>}
+            </div>}
+          </div>
+
           <Button
             className="w-full h-14 rounded-2xl font-black text-lg shadow-premium group"
             onClick={run}
@@ -506,6 +578,8 @@ export default function Triage() {
                       : result.severity}
                   </Badge>
                 </div>
+
+                {result.regional_context && <RegionalContextDetails context={result.regional_context} english={isUk} />}
 
                 <div className="space-y-3">
                   {result.summary && (
