@@ -11,3 +11,4 @@
 - Keep the triage client deadline longer than the server NVIDIA deadline and report provider authorization failures separately from basic safety guidance; this prevents premature fallback and hidden credential failures.
 - Fetch regional Google context only with explicit opt-in and a verified session, on submission, using rounded coordinates and at most three bounded parallel lookups; never send symptoms to Google or delay emergency handling.
 - Keep regional metrics source-dated and server-normalized; unavailable or stale data never becomes fabricated safe weather, low pollen, outbreak claims, or a patient's body temperature.
+- Keep the UK permanent directory sourced from licensed official datasets; Google Places content is fetched on signed-in user intent, never bulk-imported or shown on the Leaflet map, to respect source licensing.

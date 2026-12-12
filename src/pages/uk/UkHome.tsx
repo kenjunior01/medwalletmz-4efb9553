@@ -7,6 +7,12 @@ import { SEOHead } from '@/components/seo';
 
 const QUICK_LINKS = [
   {
+    icon: HeartPulse,
+    title: 'Find hospitals & pharmacies',
+    description: 'Browse official institutions and current Google information across the UK.',
+    to: '/uk/institutions',
+  },
+  {
     icon: FileText,
     title: 'Health records',
     description: 'Keep important health documents together.',

@@ -48,3 +48,8 @@
 - [x] Mostrar os dados considerados nos resultados e preservar a resposta imediata de emergência.
 - [x] Executar testes de validação/privacidade e verificar ecrãs; função atualizada publicada. Corrigida a consistência do resumo e prazo de atendimento quando a prioridade clínica é elevada.
 - [ ] Validar serviços Google no domínio autorizado (verificação ao vivo indisponível no ambiente de testes).
+
+# Instituições do Reino Unido
+- [ ] Criar diretório simples por localidade com informação Google consultada sob pedido, sem copiar o catálogo Google.
+- [ ] Importar instituições de fontes oficiais licenciadas por região, mantendo origem e cobertura explícitas (escolha confirmada pelo utilizador).
+- [ ] Integrar navegação, verificar permissões, testes e apresentação; Google ao vivo exige verificação no domínio autorizado.

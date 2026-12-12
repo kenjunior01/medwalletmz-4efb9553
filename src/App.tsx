@@ -36,6 +36,7 @@ const Landing = lazy(() => import("./pages/Landing"));
 const UkPlans = lazy(() => import("./pages/uk/UkPlans"));
 const UkSubscriptions = lazy(() => import("./pages/uk/UkSubscriptions"));
 const UkHome = lazy(() => import("./pages/uk/UkHome"));
+const UkInstitutions = lazy(() => import("./pages/uk/UkInstitutions"));
 const Auth = lazy(() => import("./pages/Auth"));
 const RegistrationWizard = lazy(() => import("./pages/RegistrationWizard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -446,6 +447,7 @@ const App = () => {
                   {/* UK landing — marketing page, no layout */}
                   <Route path="/uk" element={<Landing />} />
                   <Route path="/uk/plans" element={<UkPlans />} />
+                  <Route path="/uk/institutions" element={<UkInstitutions />} />
                   <Route path="/uk/subscriptions" element={<UkSubscriptions />} />
 
                   {/* Auth */}

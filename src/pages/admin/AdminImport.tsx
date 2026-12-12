@@ -212,6 +212,14 @@ export default function AdminImport() {
         </Badge>
       </div>
 
+      <Card>
+        <CardHeader><CardTitle>Instituições do Reino Unido</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          <p className="text-sm text-muted-foreground">Consulte o catálogo oficial e pesquise informações atuais Google por localidade. Os dados Google não são copiados para a curadoria.</p>
+          <Button asChild variant="outline"><Link to="/uk/institutions">Abrir diretório britânico <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+        </CardContent>
+      </Card>
+
       <Card className="border-primary/30 bg-primary/5 shadow-premium">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
