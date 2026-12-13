@@ -1,0 +1,1 @@
+ALTER TABLE public.uk_official_institutions DROP CONSTRAINT uk_official_institutions_category_check; ALTER TABLE public.uk_official_institutions ADD CONSTRAINT uk_official_institutions_category_check CHECK (category IN ('clinic','pharmacy','nhs_site','hospital','dispenser'));

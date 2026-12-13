@@ -5948,6 +5948,58 @@ export type Database = {
         }
         Relationships: []
       }
+      uk_official_institutions: {
+        Row: {
+          address: string
+          category: string
+          city: string | null
+          coverage: string
+          id: string
+          imported_at: string
+          name: string
+          opening_hours: Json | null
+          phone: string | null
+          postcode: string | null
+          source_code: string
+          source_dataset: string
+          source_edition: string
+          source_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          category: string
+          city?: string | null
+          coverage: string
+          id: string
+          imported_at?: string
+          name: string
+          opening_hours?: Json | null
+          phone?: string | null
+          postcode?: string | null
+          source_code: string
+          source_dataset: string
+          source_edition: string
+          source_url: string
+        }
+        Update: {
+          address?: string
+          category?: string
+          city?: string | null
+          coverage?: string
+          id?: string
+          imported_at?: string
+          name?: string
+          opening_hours?: Json | null
+          phone?: string | null
+          postcode?: string | null
+          source_code?: string
+          source_dataset?: string
+          source_edition?: string
+          source_url?: string
+        }
+        Relationships: []
+      }
       user_achievements: {
         Row: {
           achievement_id: string
