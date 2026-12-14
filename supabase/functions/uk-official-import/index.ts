@@ -23,20 +23,36 @@ Deno.serve(async req => {
     if (!response.ok) return json({ error: `Official source unavailable (${response.status})` }, 502);
     const text = await response.text();
     if (text.length > 20000000 || text.trimStart().startsWith('<')) return json({ error: 'Official source did not return the expected CSV' }, 502);
-    const parsed = Papa.parse(text, { header: dataset === 'pharmacy' || dataset.startsWith('scot_'), skipEmptyLines: true });
-    if (parsed.errors.length) return json({ error: 'Official CSV format changed; import stopped safely' }, 502);
-    if (dataset === 'pharmacy' && !parsed.meta.fields?.includes('PHARMACY_ODS_CODE_F_CODE')) return json({ error: 'Official CSV columns changed' }, 502);
-    const mapped = parsed.data.map((row: any) => dataset === 'pharmacy' ? mapPharmacyRow(row) : dataset.startsWith('scot_') ? mapScotlandRow(row, dataset as 'scot_gp' | 'scot_hospitals' | 'scot_dispensers') : mapOdsRow(row, dataset as 'gp' | 'ni_gp' | 'nhs_sites')).filter(Boolean);
-    const unique = [...new Map(mapped.map((row: any) => [row.id, row])).values()] as any[];
-    if (!unique.length) return json({ error: 'Official source returned no valid institutions; existing catalogue was preserved' }, 502);
-    const batch = unique.slice(offset, offset + limit);
+    // Keep only the requested batch, not 46,000 parsed rows and a second full mapped copy.
+    const batch: any[] = [];
+    const seen = new Set<string>();
+    let total = 0;
+    let formatError = false;
+    Papa.parse(text, {
+      header: dataset === 'pharmacy' || dataset.startsWith('scot_'), skipEmptyLines: true,
+      step: (result: any, parser: any) => {
+        if (result.errors.length || (dataset === 'pharmacy' && !result.meta.fields?.includes('PHARMACY_ODS_CODE_F_CODE'))) {
+          formatError = true; parser.abort(); return;
+        }
+        const row = result.data;
+        const mapped = dataset === 'pharmacy' ? mapPharmacyRow(row)
+          : dataset.startsWith('scot_') ? mapScotlandRow(row, dataset as 'scot_gp' | 'scot_hospitals' | 'scot_dispensers')
+          : mapOdsRow(row, dataset as 'gp' | 'ni_gp' | 'nhs_sites');
+        if (!mapped || seen.has(mapped.id)) return;
+        seen.add(mapped.id);
+        if (total >= offset && batch.length < limit) batch.push(mapped);
+        total++;
+      },
+    });
+    if (formatError) return json({ error: 'Official CSV format changed; import stopped safely' }, 502);
+    if (!total) return json({ error: 'Official source returned no valid institutions; existing catalogue was preserved' }, 502);
     const client = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     const importedAt = new Date().toISOString();
     for (let i = 0; i < batch.length; i += 500) {
       const { error } = await client.from('uk_official_institutions').upsert(batch.slice(i, i + 500).map(row => ({ ...row, imported_at: importedAt })), { onConflict: 'id' });
       if (error) throw error;
     }
-    return json({ dataset, imported: batch.length, total: unique.length, nextOffset: offset + batch.length < unique.length ? offset + batch.length : null, coverage: source.coverage });
+    return json({ dataset, imported: batch.length, total, nextOffset: offset + batch.length < total ? offset + batch.length : null, coverage: source.coverage });
   } catch (error) {
     console.error('UK official import failed', error instanceof Error ? error.message : 'Import error');
     return json({ error: 'Official import failed. Existing catalogue was preserved; retry the same batch.' }, 503);

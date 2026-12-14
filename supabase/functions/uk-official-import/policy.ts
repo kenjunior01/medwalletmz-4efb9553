@@ -23,7 +23,8 @@ export function mapPharmacyRow(row: Record<string, string>) {
   const code = row.PHARMACY_ODS_CODE_F_CODE?.trim(); const name = row.PHARMACY_TRADING_NAME?.trim();
   if (!code || !name) return null;
   const days = ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
-  return { id: `pharmacy:${code}`, source_code: code, source_dataset: 'pharmacy', name, category: 'pharmacy',
+  return { id: `pharmacy:${code}`, source_code: code, source_dataset: 'pharmacy', name,
+    category: row.CONTRACT_TYPE?.toLowerCase().includes('appliance') ? 'dispenser' : 'pharmacy',
     address: ['ADDRESS_FIELD_1','ADDRESS_FIELD_2','ADDRESS_FIELD_3','ADDRESS_FIELD_4'].map(k => row[k]?.trim()).filter(Boolean).join(', '),
     city: row.ADDRESS_FIELD_3?.trim() || null, postcode: row.POST_CODE?.trim() || null, phone: null,
     opening_hours: Object.fromEntries(days.map(day => [day, row[`PHARMACY_OPENING_HOURS_${day}`]?.trim() || null])),

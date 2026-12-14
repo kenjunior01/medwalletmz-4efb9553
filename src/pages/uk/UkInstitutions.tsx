@@ -125,7 +125,7 @@ export default function UkInstitutions() {
     if (!user || locality.trim().length < 2) return;
     const same = searchStarted && params.get('locality') === locality.trim() && params.get('category') === category && !params.get('pageToken');
     setDetailStarted(false);
-    setParams({ locality: locality.trim(), category });
+    setParams(prev => { const next = new URLSearchParams(prev); next.set('locality', locality.trim()); next.set('category', category); next.delete('pageToken'); next.delete('place'); return next; });
     setSearchStarted(true);
     if (same) void search.refetch();
   }
