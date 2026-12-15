@@ -3,7 +3,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Globe } from "@/components/icons/lucide-compat";
 
 export function LanguageSelector() {
-  const { allCountries, country, setCountryById, locale, setLocale, t } = useCountry();
+  const { allCountries, country, setCountryById, detectedCountrySuggestion, suggestCountryByIp, locale, setLocale, t } = useCountry();
 
   const languages = [
     { code: 'pt', name: 'Português (MZ)', flag: '🇲🇿' },
@@ -55,6 +55,23 @@ export function LanguageSelector() {
             </SelectContent>
           </Select>
         </div>
+        {detectedCountrySuggestion && detectedCountrySuggestion.id !== country?.id ? (
+          <button
+            type="button"
+            className="mt-1 text-[11px] text-primary underline text-left"
+            onClick={() => setCountryById(detectedCountrySuggestion.id)}
+          >
+            Usar região sugerida: {detectedCountrySuggestion.name}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="mt-1 text-[11px] text-muted-foreground underline text-left"
+            onClick={() => void suggestCountryByIp()}
+          >
+            Sugerir região pela rede
+          </button>
+        )}
       </div>
     </div>
   );

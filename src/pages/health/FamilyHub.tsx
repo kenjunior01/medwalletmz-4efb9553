@@ -99,7 +99,7 @@ export default function FamilyHub() {
       setMembers(m);
       setDashboard(d);
     } catch (e: any) {
-      setError(e?.message ?? (locale.startsWith('en') ? 'Could not load family members.' : 'Erro ao carregar familiares'));
+      setError(locale.startsWith('en') ? 'Could not load family members.' : 'Não foi possível carregar os familiares.');
     } finally {
       setLoading(false);
     }
@@ -170,7 +170,7 @@ export default function FamilyHub() {
       setForm(EMPTY_FORM);
       setEditingId(null);
     } catch (e: any) {
-      setError(e?.message ?? (locale.startsWith('en') ? 'Could not save family member.' : 'Erro ao guardar familiar'));
+      setError(locale.startsWith('en') ? 'Could not save family member.' : 'Não foi possível guardar o familiar.');
     } finally {
       setSaving(false);
     }
@@ -183,7 +183,7 @@ export default function FamilyHub() {
       await loadAll();
       setView('list');
     } catch (e: any) {
-      setError(e?.message ?? (locale.startsWith('en') ? 'Could not remove family member.' : 'Erro ao remover'));
+      setError(locale.startsWith('en') ? 'Could not remove family member.' : 'Não foi possível remover o familiar.');
     }
   };
 
@@ -473,7 +473,7 @@ function MemberDetail({ memberId, onBack, onEdit, t }: { memberId: string; onBac
       setSchedule(s);
       setAdherence(a);
     } catch (e: any) {
-      setError(e?.message ?? (locale.startsWith('en') ? 'Something went wrong.' : 'Erro'));
+      setError(locale.startsWith('en') ? 'Something went wrong.' : 'Não foi possível atualizar.');
     } finally {
       setLoading(false);
     }
@@ -488,7 +488,7 @@ function MemberDetail({ memberId, onBack, onEdit, t }: { memberId: string; onBac
       await markMedicationTaken(logId);
       await load();
     } catch (e: any) {
-      setError(e?.message ?? (locale.startsWith('en') ? 'Something went wrong.' : 'Erro'));
+      setError(locale.startsWith('en') ? 'Something went wrong.' : 'Não foi possível atualizar.');
     } finally {
       setActionLoading(null);
     }
@@ -502,7 +502,7 @@ function MemberDetail({ memberId, onBack, onEdit, t }: { memberId: string; onBac
       await markMedicationSkipped(logId, reason);
       await load();
     } catch (e: any) {
-      setError(e?.message ?? (locale.startsWith('en') ? 'Something went wrong.' : 'Erro'));
+      setError(locale.startsWith('en') ? 'Something went wrong.' : 'Não foi possível atualizar.');
     } finally {
       setActionLoading(null);
     }

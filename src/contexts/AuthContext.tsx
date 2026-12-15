@@ -169,6 +169,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT' || _event === 'USER_UPDATED') {
           void loadRoles(session?.user ?? null);
+          if (_event === 'SIGNED_OUT') {
+            void offlineManager.clearCache();
+          }
           // Auto-cache critical data for offline access on sign-in
           if (_event === 'SIGNED_IN' && session?.user) {
             offlineManager.init();
@@ -324,6 +327,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Analytics: reset identity on sign-out
     resetAnalytics().catch((e) => { logger.warn('Analytics reset failed', { error: e }); });
     await supabase.auth.signOut();
+    await offlineManager.clearCache();
     setUser(null);
     setSession(null);
     setRoles([]);

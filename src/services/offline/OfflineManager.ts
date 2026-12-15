@@ -44,6 +44,7 @@ const STORAGE_KEYS = {
   prescriptions: 'mz_offline_prescriptions',
   wallet: 'mz_offline_wallet',
   lastSync: 'mz_offline_last_sync',
+  owner: 'mz_offline_owner',
 } as const;
 
 /** Keys prefixed with this are sensitive and must be encrypted */
@@ -94,9 +95,7 @@ async function deriveKey(): Promise<CryptoKey | null> {
 async function encrypt<T>(value: T): Promise<string> {
   const key = await deriveKey();
   if (!key) {
-    // Fallback: if encryption not available, store with a prefix warning
-    logger.warn('[OfflineManager] Encryption unavailable, storing as plaintext (dev only)');
-    return 'PLAIN:' + JSON.stringify(value);
+    throw new Error('Offline encryption unavailable');
   }
   const iv = crypto.getRandomValues(new Uint8Array(12)); // 96-bit IV for AES-GCM
   const encoded = new TextEncoder().encode(JSON.stringify(value));
@@ -111,10 +110,6 @@ async function encrypt<T>(value: T): Promise<string> {
 /** Decrypt a value that was encrypted with encrypt() */
 async function decrypt<T>(encrypted: string): Promise<T | null> {
   try {
-    // Handle plaintext fallback
-    if (encrypted.startsWith('PLAIN:')) {
-      return JSON.parse(encrypted.slice(6)) as T;
-    }
     const key = await deriveKey();
     if (!key) return null;
 
@@ -431,12 +426,17 @@ class OfflineManager {
 
   /** Cache all critical data for a user (call when going online or on login). */
   async cacheAll(userId: string): Promise<void> {
+    const previousOwner = safeGetItem<string | null>(STORAGE_KEYS.owner, null);
+    if (previousOwner && previousOwner !== userId) {
+      await this.clearCache();
+    }
     await Promise.all([
       this.cacheProfile(userId),
       this.cachePrescriptions(userId),
       this.cacheWalletBalance(userId),
       this.cacheNearbyFacilities(),
     ]);
+    safeSetItem(STORAGE_KEYS.owner, userId);
     safeSetItem(STORAGE_KEYS.lastSync, new Date().toISOString());
   }
 

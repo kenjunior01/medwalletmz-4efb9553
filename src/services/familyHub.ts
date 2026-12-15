@@ -11,6 +11,10 @@ import { supabase as typedSupabase } from '@/integrations/supabase/client';
 // Cast para acesso a tabelas ainda não presentes nos tipos gerados
 const supabase = typedSupabase as any;
 
+function familyAccessError(): Error {
+  return new Error('Não foi possível aceder aos dados familiares. Tente novamente ou contacte o suporte.');
+}
+
 export type Relationship = 'parent' | 'child' | 'spouse' | 'sibling' | 'grandparent' | 'other';
 
 export interface FamilyMember {
@@ -66,7 +70,10 @@ export async function addFamilyMember(userId: string, member: Omit<FamilyMember,
     .insert({ caretaker_user_id: userId, ...member })
     .select()
     .single();
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.warn('[familyHub] addFamilyMember failed', { code: error.code });
+    throw familyAccessError();
+  }
   return data;
 }
 
@@ -78,7 +85,10 @@ export async function updateFamilyMember(memberId: string, patch: Partial<Family
     .eq('id', memberId)
     .select()
     .single();
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.warn('[familyHub] updateFamilyMember failed', { code: error.code });
+    throw familyAccessError();
+  }
   return data;
 }
 
@@ -86,10 +96,16 @@ export async function updateFamilyMember(memberId: string, patch: Partial<Family
 export async function removeFamilyMember(memberId: string, hardDelete = false): Promise<void> {
   if (hardDelete) {
     const { error } = await supabase.from('family_members').delete().eq('id', memberId);
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.warn('[familyHub] removeFamilyMember failed', { code: error.code });
+      throw familyAccessError();
+    }
   } else {
     const { error } = await supabase.from('family_members').update({ is_active: false }).eq('id', memberId);
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.warn('[familyHub] removeFamilyMember failed', { code: error.code });
+      throw familyAccessError();
+    }
   }
 }
 
@@ -98,7 +114,10 @@ export async function getFamilyMembers(userId: string, includeInactive = false):
   let q = supabase.from('family_members').select('*').eq('caretaker_user_id', userId).order('created_at', { ascending: true });
   if (!includeInactive) q = q.eq('is_active', true);
   const { data, error } = await q;
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.warn('[familyHub] getFamilyMembers failed', { code: error.code });
+    throw familyAccessError();
+  }
   return data ?? [];
 }
 

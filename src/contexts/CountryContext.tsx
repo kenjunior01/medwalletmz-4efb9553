@@ -577,6 +577,8 @@ interface CountryContextType {
   country: Country | null;
   allCountries: Country[];
   setCountryById: (id: string) => void;
+  detectedCountrySuggestion: Country | null;
+  suggestCountryByIp: () => Promise<Country | null>;
   locale: string;
   setLocale: (locale: string) => void;
   t: (key: string, params?: Record<string, string>) => string;
@@ -588,6 +590,7 @@ const CountryContext = createContext<CountryContextType | undefined>(undefined);
 
 export function CountryProvider({ children }: { children: ReactNode }) {
   const { countryCode: gpsCountry, setCountryCode } = useLocation();
+  const [detectedCountrySuggestion, setDetectedCountrySuggestion] = useState<Country | null>(null);
   const [country, setCountry] = useState<Country | null>(() => {
     try {
       const savedCountryId = localStorage.getItem('selectedCountryId')
@@ -697,26 +700,6 @@ export function CountryProvider({ children }: { children: ReactNode }) {
    * (lista = países com is_active = true na tabela countries + GB garantido).
    * A escolha manual do utilizador (localStorage) tem sempre prioridade.
    */
-  function autoDetectRegion(list: Country[], fallback: Country) {
-    let hasSavedChoice = false;
-    try {
-      hasSavedChoice = Boolean(
-        localStorage.getItem('selectedCountryId') || localStorage.getItem('selectedCountry')
-      );
-    } catch {
-      hasSavedChoice = false;
-    }
-    if (hasSavedChoice) return;
-    void detectCountryByIp().then((detected) => {
-      if (!detected || detected === fallback.id) return;
-      const target = list.find((c) => c.id === detected);
-      if (target) {
-        setCountry(target); // só aplica se a região tem dados
-        logger.info(`[region] Região auto-selecionada por IP: ${detected}`);
-      }
-    });
-  }
-
   async function fetchCountries() {
     try {
       setLoading(true);
@@ -731,7 +714,6 @@ export function CountryProvider({ children }: { children: ReactNode }) {
           || gpsCountry;
         const initialCountry = STATIC_COUNTRIES.find(c => c.id === preferredId) || UK_LAUNCH_COUNTRY;
         setCountry(initialCountry);
-        autoDetectRegion(STATIC_COUNTRIES, initialCountry);
         return;
       }
 
@@ -751,7 +733,6 @@ export function CountryProvider({ children }: { children: ReactNode }) {
         || UK_LAUNCH_COUNTRY;
       if (initialCountry) {
         setCountry(initialCountry);
-        autoDetectRegion(merged, initialCountry);
       }
     } catch (error) {
       logger.error('Error fetching countries:', { error: error });
@@ -771,9 +752,17 @@ export function CountryProvider({ children }: { children: ReactNode }) {
     }
   }, [allCountries, locale]);
 
+  const suggestCountryByIp = useCallback(async (): Promise<Country | null> => {
+    const detected = await detectCountryByIp();
+    const suggestion = detected ? allCountries.find((item) => item.id === detected) ?? null : null;
+    setDetectedCountrySuggestion(suggestion);
+    return suggestion;
+  }, [allCountries]);
+
   return (
     <CountryContext.Provider value={{
-      country, allCountries, setCountryById, locale, setLocale, t, loading, reload: fetchCountries
+      country, allCountries, setCountryById, detectedCountrySuggestion, suggestCountryByIp,
+      locale, setLocale, t, loading, reload: fetchCountries
     }}>
       <RegionThemeProvider countryId={country?.id || 'GB'}>
         {children}

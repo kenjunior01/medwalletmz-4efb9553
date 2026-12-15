@@ -1,15 +1,6 @@
 /**
- * Deteção de região por IP — MedWallet (lançamento: Reino Unido primeiro).
- *
- * Serviço gratuito (GeoJS — sem chave, com CORS), usado apenas para SUGERIR
- * a região ideal do utilizador na primeira visita. A escolha manual do
- * utilizador (Definições / seletor de país) SEMPRE tem prioridade.
- *
- * Ordem de resolução (implementada no CountryContext):
- *   1. País guardado em localStorage (escolha explícita) → respeitado
- *   2. País detetado por IP — só é aplicado SE existir na lista de países
- *      com dados (tabela `countries` com is_active = true + GB garantido)
- *   3. Caso contrário → Reino Unido (GB), padrão de lançamento
+ * IP detection is only a user-requested suggestion. It is never applied
+ * automatically and is never considered proof of residence or service region.
  */
 
 const CACHE_KEY = 'mw_region_ip_detected';
