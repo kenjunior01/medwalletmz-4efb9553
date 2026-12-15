@@ -139,7 +139,7 @@
          ========================================================================= -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
 
     <!-- =========================================================================
@@ -154,41 +154,10 @@
          apps.android.application-id para PWA install prompt melhorado
          ========================================================================= -->
     <meta name="google-play-app" content="app-id=mz.medwallet.app" />
+    <script src="/bootstrap.js"></script>
   </head>
 
   <body>
-    <!-- =========================================================================
-         ANTI-FOUC THEME SCRIPT — aplica dark mode antes do paint
-         ========================================================================= -->
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem("theme");
-          var sys = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-          var resolved = stored === "light" || stored === "dark" ? stored : sys;
-          if (resolved === "dark") document.documentElement.classList.add("dark");
-          document.documentElement.style.colorScheme = resolved;
-        } catch (e) {}
-      })();
-    </script>
-
-    <!-- =========================================================================
-         PWA INSTALL PROMPT — detecta beforeinstallprompt para uso posterior
-         ========================================================================= -->
-    <script>
-      window.addEventListener('beforeinstallprompt', function(e) {
-        e.preventDefault();
-        window.__deferredInstallPrompt = e;
-        document.dispatchEvent(new CustomEvent('pwaInstallable'));
-      });
-      window.addEventListener('appinstalled', function() {
-        console.log('[PWA] App instalada com sucesso');
-        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-          navigator.serviceWorker.controller.postMessage({ type: 'APP_INSTALLED' });
-        }
-      });
-    </script>
-
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

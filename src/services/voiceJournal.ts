@@ -186,8 +186,7 @@ Se não conseguires ouvir claramente, define confidence baixo e transcribe o que
 export async function analyzeAudioWithNemotron(audioPath: string): Promise<AudioAnalysisResult | null> {
   if (!isNemotronAvailable()) return null;
   try {
-    const signedUrl = await getPublicAudioUrl(audioPath);
-    if (!signedUrl) return null;
+    const signedUrl = await getSignedAudioUrl(audioPath);
     const res = await nemotronChat({
       mode: 'raw',
       systemPrompt: AUDIO_ANALYSIS_PROMPT,
@@ -367,10 +366,11 @@ export async function deleteVoiceJournal(id: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
-export async function getPublicAudioUrl(audioPath: string): Promise<string | null> {
-  const { data, error } = await supabase.storage.from('voice-journals').createSignedUrl(audioPath, 3600);
-  if (error) return null;
-  return data?.signedUrl ?? null;
+export async function getSignedAudioUrl(audioPath: string): Promise<string> {
+  const { data, error } = await supabase.storage.from('voice-journals').createSignedUrl(audioPath, 60);
+  if (error) throw new Error(error.message);
+  if (!data?.signedUrl) throw new Error('Não foi possível gerar uma ligação temporária para o áudio.');
+  return data.signedUrl;
 }
 
 /* ---------- Mood helpers ---------- */

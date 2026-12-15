@@ -25,7 +25,6 @@ import {
   Thermometer, Navigation, Sparkles,
 } from "@/components/icons/lucide-compat";
 import { useApeVisits, useCreateApeVisit } from "@/hooks/useMzVerticals";
-import { loadGoogleMaps } from "@/lib/googleMapsLoader";
 import { fetchEnvironmentalHealth, type EnvironmentalData } from "@/lib/googleEnvironmental";
 import { openWhatsApp, buildMalariaResult } from "@/lib/whatsapp";
 import { createManualPayment, buildMpesaInstructions, type ManualPayment } from "@/lib/mpesa";
@@ -56,8 +55,6 @@ export default function ApeDashboard() {
     setGeoLoading(true);
     setGeoError(null);
     try {
-      // Carrega Google Maps JS API (garante que google.maps está disponível)
-      await loadGoogleMaps();
       if (!('geolocation' in navigator)) throw new Error('Geolocalização não suportada neste dispositivo');
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -398,7 +395,7 @@ export default function ApeDashboard() {
                 <Wind className="h-5 w-5 text-emerald-400" />
                 <h3 className="text-sm font-semibold text-slate-100">Qualidade do Ar + Clima</h3>
               </div>
-              <p className="text-xs text-slate-400">Google Air Quality + Open-Meteo weather para a localização atual.</p>
+              <p className="text-xs text-slate-400">A localização arredondada é enviada à Open-Meteo apenas quando pedes a consulta. Não são enviados dados de pacientes.</p>
               <Button onClick={handleFetchEnv} disabled={envLoading || !geoResult} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white">
                 {envLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Wind className="h-4 w-4 mr-2" />}
                 {envLoading ? 'A obter...' : 'Ver Qualidade do Ar'}
@@ -406,9 +403,10 @@ export default function ApeDashboard() {
               {envData && (
                 <div className="text-xs space-y-1 bg-slate-800/40 rounded p-2">
                   <div className="flex items-center gap-1 text-slate-300">
-                    <Thermometer className="h-3 w-3 text-amber-400" /> {envData.temp}°C · {envData.condition}
+                    <Thermometer className="h-3 w-3 text-amber-400" /> {envData.temp === null ? 'Indisponível' : `${envData.temp}°C`} · {envData.condition}
                   </div>
-                  <div className="text-slate-300">AQI: <span className="font-bold text-emerald-400">{envData.aqi}</span> ({envData.category})</div>
+                  <div className="text-slate-300">AQI: <span className="font-bold text-emerald-400">{envData.aqi === null ? 'Indisponível' : Math.round(envData.aqi)}</span> ({envData.category})</div>
+                  <div className="text-slate-500">Fonte Open-Meteo · Ar: {envData.sourceTimestamps.airQuality ?? 'indisponível'} · Clima: {envData.sourceTimestamps.weather ?? 'indisponível'}</div>
                   {envData.alerts.length > 0 && (
                     <div className="text-amber-400">⚠ {envData.alerts[0].message}</div>
                   )}

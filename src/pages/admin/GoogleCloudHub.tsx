@@ -428,14 +428,14 @@ async function testTranslate(): Promise<ServiceResult> {
 async function testAirQuality(): Promise<ServiceResult> {
   try {
     const data = await fetchEnvironmentalHealth(-25.9692, 32.5732); // Maputo
-    if (data.status === 'success') {
+    if (data.status === 'success' && data.aqi !== null && data.temp !== null) {
       return {
         status: 'active',
         message: `Maputo agora: AQI ${data.aqi} (${data.category}), ${data.temp}°C, ${data.recommendation.substring(0, 60)}...`,
         detail: `${data.alerts.length} alertas activos.`,
       };
     }
-    return { status: 'failed', message: 'Air Quality API indisponível.' };
+    return { status: 'failed', message: 'Não foram recebidas leituras completas de qualidade do ar e temperatura.' };
   } catch (e: any) {
     return { status: 'failed', message: e.message };
   }

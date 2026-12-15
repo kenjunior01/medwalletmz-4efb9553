@@ -26,7 +26,7 @@ import {
   createRecordingController, RecordingController,
   analyzeAudioSmart,
   saveVoiceJournal, getVoiceJournals, deleteVoiceJournal,
-  getPublicAudioUrl, formatDuration, MOOD_LABELS,
+  getSignedAudioUrl, formatDuration, MOOD_LABELS,
 } from '@/services/voiceJournal';
 
 type Stage = 'idle' | 'recording' | 'uploading' | 'analyzing' | 'saved';
@@ -454,41 +454,46 @@ function RecorderCard({ stage, duration, onStart, onStop, onCancel, waveCanvasRe
 function VoiceEntryCard({ entry, index, onDelete, t }: { entry: VoiceJournalEntry; index: number; onDelete: () => void; t: any }) {
   const [expanded, setExpanded] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioUrlExpiresAt, setAudioUrlExpiresAt] = useState(0);
   const [loadingAudio, setLoadingAudio] = useState(false);
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const mood = entry.detected_mood ? MOOD_LABELS[entry.detected_mood] : null;
 
-  const loadAudio = async () => {
-    if (audioUrl || loadingAudio) return;
+  const loadAudio = async (): Promise<string | null> => {
+    if (audioUrl && Date.now() < audioUrlExpiresAt - 5_000) return audioUrl;
+    if (loadingAudio) return null;
     setLoadingAudio(true);
     try {
-      const url = await getPublicAudioUrl(entry.audio_url);
+      const url = await getSignedAudioUrl(entry.audio_url);
       setAudioUrl(url);
+      setAudioUrlExpiresAt(Date.now() + 55_000);
+      return url;
     } catch (e) {
       logger.warn('Failed to load audio:', { error: e });
+      return null;
     } finally {
       setLoadingAudio(false);
     }
   };
 
   const togglePlay = async () => {
-    if (!audioUrl) {
-      await loadAudio();
-      return;
-    }
-    if (!audioRef.current) {
-      audioRef.current = new Audio(audioUrl);
-      audioRef.current.onended = () => setPlaying(false);
-    }
-    if (playing) {
+    if (playing && audioRef.current) {
       audioRef.current.pause();
       setPlaying(false);
-    } else {
-      audioRef.current.play().catch((e) => { logger.debug('Audio cleanup/autoplay failed', { error: e }); });
-      setPlaying(true);
+      return;
     }
+
+    const url = await loadAudio();
+    if (!url) return;
+    if (!audioRef.current || audioRef.current.src !== url) {
+      audioRef.current?.pause();
+      audioRef.current = new Audio(url);
+      audioRef.current.onended = () => setPlaying(false);
+    }
+    audioRef.current.play().catch((e) => { logger.warn('Audio playback failed:', { error: e }); });
+    setPlaying(true);
   };
 
   const recordedAt = entry.recorded_at ? new Date(entry.recorded_at) : null;

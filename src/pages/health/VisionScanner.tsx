@@ -49,6 +49,7 @@ export default function VisionScanner() {
   const [stage, setStage] = useState<Stage>('select');
   const [selectedType, setSelectedType] = useState<ScanType | null>(null);
   const [imagePreview, setImagePreview] = useState<string>('');
+  const [imagePath, setImagePath] = useState<string>('');
   const [scanResult, setScanResult] = useState<any>(null);
   const [savedScan, setSavedScan] = useState<VisionScan | null>(null);
   const [recentScans, setRecentScans] = useState<VisionScan[]>([]);
@@ -96,7 +97,8 @@ export default function VisionScanner() {
 
     setStage('uploading');
     try {
-      const imageUrl = await uploadScanImage(user.id, file);
+      const path = await uploadScanImage(user.id, file);
+      setImagePath(path);
       setStage('scanning');
 
       let result: any = {};
@@ -122,7 +124,7 @@ export default function VisionScanner() {
     try {
       const scan = await saveScan(user.id, {
         scan_type: selectedType,
-        image_url: imagePreview,
+        image_url: imagePath,
         extracted_data: scanResult,
         detected_medications: scanResult?.medications,
         detected_doctor: scanResult?.doctor_name,
@@ -154,6 +156,7 @@ export default function VisionScanner() {
     setStage('select');
     setSelectedType(null);
     setImagePreview('');
+    setImagePath('');
     setScanResult(null);
     setSavedScan(null);
     setCorrections({});

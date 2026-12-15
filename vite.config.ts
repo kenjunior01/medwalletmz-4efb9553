@@ -105,7 +105,7 @@ export default defineConfig(({ mode }) => {
       manifest: false,
       workbox: {
         maximumFileSizeToCacheInBytes: 2000000,
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        globPatterns: ["**/*.{css,html,svg,png,woff2}"],
         // Não fazer cache de:
         // - API do Supabase (sempre fresh)
         // - Google Fonts (CDN externo)
@@ -114,6 +114,16 @@ export default defineConfig(({ mode }) => {
           /^https:\/\/fonts\.(googleapis|gstatic)\.com\//,
         ],
         runtimeCaching: [
+          {
+            urlPattern: ({ request, url }) =>
+              url.origin === self.location.origin && request.destination === "script",
+            handler: "CacheFirst",
+            options: {
+              cacheName: "app-js-on-demand",
+              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 7 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             // Cache de fonts do Google (CacheFirst — são imutáveis)
             urlPattern: ({ url }) => url.origin === 'https://fonts.gstatic.com',

@@ -82,6 +82,10 @@ npm run dev
 - `VITE_SUPABASE_PUBLISHABLE_KEY`: Chave anónima.
 - `VITE_GOOGLE_CLIENT_ID`: Para autenticação social.
 
+### Headers de Segurança
+
+Os ficheiros `public/_headers` e `public/_redirects` definem headers e respostas 404 para endpoints inexistentes em hosts estáticos compatíveis, como Cloudflare Pages e Netlify. A CSP começa em `Content-Security-Policy-Report-Only`; valide os avisos do browser com os fluxos públicos e autenticados antes de a promover para `Content-Security-Policy`. Se o host de produção não aplicar estes formatos, configure os headers/regras no CDN ou servidor. Ajuste as origens da CSP quando alterar integrações; mantenha a proteção `frame-ancestors`.
+
 ---
 
 ## Roadmap

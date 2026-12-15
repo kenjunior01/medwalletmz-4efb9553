@@ -59,19 +59,6 @@
       "label": "MedWallet — Your health, organised"
     }
   ],
-  "share_target": {
-    "action": "/share",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url",
-      "files": [
-        { "name": "prescriptions", "accept": ["image/*","application/pdf"] }
-      ]
-    }
-  },
   "protocol_handlers": [
     { "protocol": "tel", "url": "/call/%s" },
     { "protocol": "mailto", "url": "/contact/%s" }

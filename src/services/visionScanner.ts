@@ -31,7 +31,7 @@ export interface VisionScan {
   id?: string;
   user_id?: string;
   scan_type: ScanType;
-  image_url: string;
+  image_url: string | null;
   extracted_data?: Record<string, any>;
   detected_medications?: DetectedMedication[];
   detected_doctor?: string;
@@ -54,6 +54,10 @@ export interface VisionScan {
 // ─── Upload ────────────────────────────────────────────────────────────────
 
 export async function uploadScanImage(userId: string, file: File): Promise<string> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError) throw new Error(authError.message);
+  if (!user || user.id !== userId) throw new Error('Não autorizado a carregar esta imagem.');
+
   const ext = file.name.split('.').pop() || 'jpg';
   const path = `${userId}/${Date.now()}.${ext}`;
 
@@ -63,8 +67,7 @@ export async function uploadScanImage(userId: string, file: File): Promise<strin
 
   if (error) throw new Error(error.message);
 
-  const { data } = supabase.storage.from('vision-scans').getPublicUrl(path);
-  return data.publicUrl;
+  return path;
 }
 
 // ─── Scan functions ────────────────────────────────────────────────────────
@@ -214,6 +217,10 @@ export async function saveScan(userId: string, scan: Omit<VisionScan, 'id' | 'us
 }
 
 export async function getScans(userId: string, limit: number = 20): Promise<VisionScan[]> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError) throw new Error(authError.message);
+  if (!user || user.id !== userId) throw new Error('Não autorizado a consultar estas digitalizações.');
+
   const { data, error } = await supabase
     .from('vision_scans')
     .select('*')
@@ -221,7 +228,15 @@ export async function getScans(userId: string, limit: number = 20): Promise<Visi
     .order('created_at', { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
-  return (data || []) as VisionScan[];
+
+  return await Promise.all(((data || []) as VisionScan[]).map(async (scan) => {
+    if (!scan.image_url || scan.image_url.startsWith('data:image/')) return scan;
+    const { data: signed, error: signedUrlError } = await supabase.storage
+      .from('vision-scans')
+      .createSignedUrl(scan.image_url, 60);
+    if (signedUrlError) throw new Error(signedUrlError.message);
+    return { ...scan, image_url: signed.signedUrl };
+  }));
 }
 
 export async function updateScanReview(scanId: string, corrections: Record<string, any>): Promise<void> {
