@@ -47,7 +47,7 @@ export function MedWalletLogo({
 }: MedWalletLogoProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const { country } = useCountry();
-  const theme = getTheme(country?.id || 'GB');
+  const theme = getTheme(country?.id || 'GLOBAL');
 
   const height = variant === 'icon' ? size : size * 0.5;
   const viewBox =

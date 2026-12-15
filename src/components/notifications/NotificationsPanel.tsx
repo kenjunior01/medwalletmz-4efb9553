@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Bell, Stethoscope, Package, FileText, Clock, CheckCheck, ChevronRight } from "@/components/icons/lucide-compat";
 import { cn } from "@/lib/utils";
 
+import { useCountry } from '@/contexts/CountryContext';
 import { logger } from '@/lib/logger';
 type NotificationType = "consultation" | "order" | "prescription" | "reminder";
 
@@ -70,6 +71,7 @@ const COLOR: Record<NotificationType, string> = {
 
 export function NotificationsPanel() {
   const { user } = useAuth();
+  const { country } = useCountry();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -165,7 +167,7 @@ export function NotificationsPanel() {
 
       // Reminders
       (reminders.data || []).forEach((r: any) => {
-        const when = new Date(r.scheduled_at).toLocaleString("pt-PT", {
+        const when = new Date(r.scheduled_at).toLocaleString(country?.default_locale || 'pt', {
           day: "2-digit",
           month: "2-digit",
           hour: "2-digit",

@@ -1,1 +1,2 @@
-export { default } from './profile';
+import Profile from './profile/index';
+export default Profile;

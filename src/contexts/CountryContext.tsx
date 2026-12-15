@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useLocation } from '@/contexts/LocationContext';
-import { detectCountryByIp } from '@/lib/regionDetect';
+import { detectCountryByIp, clearIpDetectionCache } from '@/lib/regionDetect';
 import { hexToHslComponents } from '@/lib/colors';
 import { RegionThemeProvider } from '@/themes/RegionThemeProvider';
 
@@ -110,6 +110,36 @@ const STATIC_COUNTRIES: Country[] = [
         "João Pessoa","Maceió","Cuiabá","Campo Grande","Teresina","Aracaju",
         "São Luís","Palmas","Rio Branco","Boa Vista","Macapá","Porto Velho"
       ],
+      provinces: [
+        { id: 'sao-paulo', name: 'São Paulo', capital: 'São Paulo' },
+        { id: 'rio-de-janeiro', name: 'Rio de Janeiro', capital: 'Rio de Janeiro' },
+        { id: 'minas-gerais', name: 'Minas Gerais', capital: 'Belo Horizonte' },
+        { id: 'espirito-santo', name: 'Espírito Santo', capital: 'Vitória' },
+        { id: 'rio-grande-do-sul', name: 'Rio Grande do Sul', capital: 'Porto Alegre' },
+        { id: 'santa-catarina', name: 'Santa Catarina', capital: 'Florianópolis' },
+        { id: 'parana', name: 'Paraná', capital: 'Curitiba' },
+        { id: 'bahia', name: 'Bahia', capital: 'Salvador' },
+        { id: 'pernambuco', name: 'Pernambuco', capital: 'Recife' },
+        { id: 'ceara', name: 'Ceará', capital: 'Fortaleza' },
+        { id: 'para', name: 'Pará', capital: 'Belém' },
+        { id: 'amazonas', name: 'Amazonas', capital: 'Manaus' },
+        { id: 'goias', name: 'Goiás', capital: 'Goiânia' },
+        { id: 'maranhao', name: 'Maranhão', capital: 'São Luís' },
+        { id: 'paraiba', name: 'Paraíba', capital: 'João Pessoa' },
+        { id: 'alagoas', name: 'Alagoas', capital: 'Maceió' },
+        { id: 'rio-grande-do-norte', name: 'Rio Grande do Norte', capital: 'Natal' },
+        { id: 'ceara', name: 'Ceará', capital: 'Fortaleza' },
+        { id: 'piaui', name: 'Piauí', capital: 'Teresina' },
+        { id: 'sergipe', name: 'Sergipe', capital: 'Aracaju' },
+        { id: 'tocantins', name: 'Tocantins', capital: 'Palmas' },
+        { id: 'mato-grosso', name: 'Mato Grosso', capital: 'Cuiabá' },
+        { id: 'mato-grosso-do-sul', name: 'Mato Grosso do Sul', capital: 'Campo Grande' },
+        { id: 'acre', name: 'Acre', capital: 'Rio Branco' },
+        { id: 'roraima', name: 'Roraima', capital: 'Boa Vista' },
+        { id: 'amapa', name: 'Amapá', capital: 'Macapá' },
+        { id: 'rondonia', name: 'Rondônia', capital: 'Porto Velho' },
+        { id: 'distrito-federal', name: 'Distrito Federal', capital: 'Brasília' }
+      ],
       health_categories: ['pharmacy','clinic','hospital','laboratory','veterinary'],
       phone_placeholder: "+55 (XX) 9XXXX-XXXX",
       registration_defaults: {
@@ -141,6 +171,25 @@ const STATIC_COUNTRIES: Country[] = [
     },
     config: {
       cities: ["Luanda", "Benguela", "Huambo", "Lubango", "Cabinda", "Malanje", "Namibe"],
+      provinces: [
+        { id: 'luanda', name: 'Luanda', capital: 'Luanda' },
+        { id: 'benguela', name: 'Benguela', capital: 'Benguela' },
+        { id: 'huambo', name: 'Huambo', capital: 'Huambo' },
+        { id: 'huila', name: 'Huíla', capital: 'Lubango' },
+        { id: 'cabinda', name: 'Cabinda', capital: 'Cabinda' },
+        { id: 'malanje', name: 'Malanje', capital: 'Malanje' },
+        { id: 'namibe', name: 'Namibe', capital: 'Namibe' },
+        { id: 'kuando-kubango', name: 'Cuando Cubango', capital: 'Menongue' },
+        { id: 'kwanza-norte', name: 'Cuanza Norte', capital: 'N\'dalatando' },
+        { id: 'kwanza-sul', name: 'Cuanza Sul', capital: 'Sumbe' },
+        { id: 'bengo', name: 'Bengo', capital: 'Caxito' },
+        { id: 'uanza', name: 'Uíge', capital: 'Uíge' },
+        { id: 'zaire', name: 'Zaire', capital: 'M\'banza-Kongo' },
+        { id: 'lunda-norte', name: 'Lunda Norte', capital: 'Dundo' },
+        { id: 'lunda-sul', name: 'Lunda Sul', capital: 'Saurimo' },
+        { id: 'moxico', name: 'Moxico', capital: 'Luena' },
+        { id: 'bié', name: 'Bié', capital: 'Kuito' }
+      ],
       phone_placeholder: "+244 9XX XXX XXX",
       registration_defaults: {
         consultation_fee: 5000,
@@ -170,6 +219,17 @@ const STATIC_COUNTRIES: Country[] = [
     },
     config: {
       cities: ["Johannesburg", "Cape Town", "Durban", "Pretoria", "Port Elizabeth", "Bloemfontein"],
+      provinces: [
+        { id: 'gauteng', name: 'Gauteng', capital: 'Johannesburg' },
+        { id: 'western-cape', name: 'Western Cape', capital: 'Cape Town' },
+        { id: 'kwa-zulu-natal', name: 'KwaZulu-Natal', capital: 'Pietermaritzburg' },
+        { id: 'eastern-cape', name: 'Eastern Cape', capital: 'Bhisho' },
+        { id: 'free-state', name: 'Free State', capital: 'Bloemfontein' },
+        { id: 'limpopo', name: 'Limpopo', capital: 'Polokwane' },
+        { id: 'mpumalanga', name: 'Mpumalanga', capital: 'Mbombela' },
+        { id: 'north-west', name: 'North West', capital: 'Mahikeng' },
+        { id: 'northern-cape', name: 'Northern Cape', capital: 'Kimberley' }
+      ],
       phone_placeholder: "+27 XX XXX XXXX",
       registration_defaults: {
         consultation_fee: 400,
@@ -199,6 +259,12 @@ const STATIC_COUNTRIES: Country[] = [
     },
     config: {
       cities: ['London', 'Manchester', 'Birmingham', 'Glasgow', 'Leeds', 'Bristol'],
+      provinces: [
+        { id: 'england', name: 'England', capital: 'London' },
+        { id: 'scotland', name: 'Scotland', capital: 'Edinburgh' },
+        { id: 'wales', name: 'Wales', capital: 'Cardiff' },
+        { id: 'northern-ireland', name: 'Northern Ireland', capital: 'Belfast' }
+      ],
       phone_placeholder: '+44 7XXX XXXXXX',
       health_categories: ['clinic', 'hospital', 'laboratory'],
       features: ['health_records', 'medication_reminders', 'family_profiles', 'document_sharing'],
@@ -206,7 +272,7 @@ const STATIC_COUNTRIES: Country[] = [
         { id: 'stripe', name: 'Credit/Debit Card', type: 'card', icon: '💳' },
         { id: 'apple_pay', name: 'Apple Pay', type: 'wallet', icon: '🍎' },
       ],
-    },
+    }
   },
   {
     id: 'PT', name: 'Portugal', currency_code: 'EUR', currency_symbol: '€', phone_code: '351',
@@ -219,6 +285,25 @@ const STATIC_COUNTRIES: Country[] = [
     },
     config: {
       cities: ["Lisboa", "Porto", "Braga", "Coimbra", "Setúbal", "Aveiro", "Faro"],
+      provinces: [
+        { id: 'lisboa', name: 'Lisboa', capital: 'Lisboa' },
+        { id: 'porto', name: 'Porto', capital: 'Porto' },
+        { id: 'braga', name: 'Braga', capital: 'Braga' },
+        { id: 'coimbra', name: 'Coimbra', capital: 'Coimbra' },
+        { id: 'setubal', name: 'Setúbal', capital: 'Setúbal' },
+        { id: 'aveiro', name: 'Aveiro', capital: 'Aveiro' },
+        { id: 'faro', name: 'Faro', capital: 'Faro' },
+        { id: 'santarem', name: 'Santarém', capital: 'Santarém' },
+        { id: 'leiria', name: 'Leiria', capital: 'Leiria' },
+        { id: 'viana-do-castelo', name: 'Viana do Castelo', capital: 'Viana do Castelo' },
+        { id: 'viseu', name: 'Viseu', capital: 'Viseu' },
+        { id: 'guarda', name: 'Guarda', capital: 'Guarda' },
+        { id: 'castelo-branco', name: 'Castelo Branco', capital: 'Castelo Branco' },
+        { id: 'evora', name: 'Évora', capital: 'Évora' },
+        { id: 'beja', name: 'Beja', capital: 'Beja' },
+        { id: 'madeira', name: 'Região Autónoma da Madeira', capital: 'Funchal' },
+        { id: 'azores', name: 'Região Autónoma dos Açores', capital: 'Ponta Delgada' }
+      ],
       phone_placeholder: "+351 9XX XXX XXX",
       registration_defaults: {
         consultation_fee: 40,
@@ -248,6 +333,37 @@ const STATIC_COUNTRIES: Country[] = [
     },
     config: {
       cities: ["Mumbai", "Delhi", "Bangalore", "Hyderabad", "Ahmedabad", "Chennai", "Kolkata"],
+      provinces: [
+        { id: 'maharashtra', name: 'Maharashtra', capital: 'Mumbai' },
+        { id: 'delhi', name: 'Delhi', capital: 'New Delhi' },
+        { id: 'karnataka', name: 'Karnataka', capital: 'Bangalore' },
+        { id: 'telangana', name: 'Telangana', capital: 'Hyderabad' },
+        { id: 'gujarat', name: 'Gujarat', capital: 'Ahmedabad' },
+        { id: 'tamil-nadu', name: 'Tamil Nadu', capital: 'Chennai' },
+        { id: 'west-bengal', name: 'West Bengal', capital: 'Kolkata' },
+        { id: 'uttar-pradesh', name: 'Uttar Pradesh', capital: 'Lucknow' },
+        { id: 'rajasthan', name: 'Rajasthan', capital: 'Jaipur' },
+        { id: 'andhra-pradesh', name: 'Andhra Pradesh', capital: 'Amaravati' },
+        { id: 'kerala', name: 'Kerala', capital: 'Thiruvananthapuram' },
+        { id: 'madhya-pradesh', name: 'Madhya Pradesh', capital: 'Bhopal' },
+        { id: 'bihar', name: 'Bihar', capital: 'Patna' },
+        { id: 'punjab', name: 'Punjab', capital: 'Chandigarh' },
+        { id: 'haryana', name: 'Haryana', capital: 'Chandigarh' },
+        { id: 'odisha', name: 'Odisha', capital: 'Bhubaneswar' },
+        { id: 'assam', name: 'Assam', capital: 'Dispur' },
+        { id: 'chhattisgarh', name: 'Chhattisgarh', capital: 'Raipur' },
+        { id: 'jharkhand', name: 'Jharkhand', capital: 'Ranchi' },
+        { id: 'uttarakhand', name: 'Uttarakhand', capital: 'Dehradun' },
+        { id: 'himachal-pradesh', name: 'Himachal Pradesh', capital: 'Shimla' },
+        { id: 'goa', name: 'Goa', capital: 'Panaji' },
+        { id: 'tripura', name: 'Tripura', capital: 'Agartala' },
+        { id: 'manipur', name: 'Manipur', capital: 'Imphal' },
+        { id: 'meghalaya', name: 'Meghalaya', capital: 'Shillong' },
+        { id: 'nagaland', name: 'Nagaland', capital: 'Kohima' },
+        { id: 'arunachal-pradesh', name: 'Arunachal Pradesh', capital: 'Itanagar' },
+        { id: 'mizoram', name: 'Mizoram', capital: 'Aizawl' },
+        { id: 'sikkim', name: 'Sikkim', capital: 'Gangtok' }
+      ],
       phone_placeholder: "+91 XXXXX-XXXXX",
       registration_defaults: {
         consultation_fee: 800,
@@ -326,6 +442,51 @@ const STATIC_COUNTRIES: Country[] = [
     branding_config: { primary_color: '#BB0000', secondary_color: '#006600', accent_color: '#000000' },
     config: {
       cities: ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret", "Lamu"],
+      provinces: [
+        { id: 'nairobi', name: 'Nairobi', capital: 'Nairobi' },
+        { id: 'mombasa', name: 'Mombasa', capital: 'Mombasa' },
+        { id: 'kisumu', name: 'Kisumu', capital: 'Kisumu' },
+        { id: 'nakuru', name: 'Nakuru', capital: 'Nakuru' },
+        { id: 'eldoret', name: 'Uasin Gishu', capital: 'Eldoret' },
+        { id: 'machakos', name: 'Machakos', capital: 'Machakos' },
+        { id: 'kiambu', name: 'Kiambu', capital: 'Kiambu' },
+        { id: 'meru', name: 'Meru', capital: 'Meru' },
+        { id: 'nyeri', name: 'Nyeri', capital: 'Nyeri' },
+        { id: 'kirinyaga', name: 'Kirinyaga', capital: 'Kerugoya' },
+        { id: 'muranga', name: 'Murang\'a', capital: 'Murang\'a' },
+        { id: 'kilifi', name: 'Kilifi', capital: 'Kilifi' },
+        { id: 'kwale', name: 'Kwale', capital: 'Kwale' },
+        { id: 'taita-taveta', name: 'Taita-Taveta', capital: 'Voi' },
+        { id: 'lamu', name: 'Lamu', capital: 'Lamu' },
+        { id: 'taita-taveta', name: 'Taita-Taveta', capital: 'Voi' },
+        { id: 'garissa', name: 'Garissa', capital: 'Garissa' },
+        { id: 'wajir', name: 'Wajir', capital: 'Wajir' },
+        { id: 'mandera', name: 'Mandera', capital: 'Mandera' },
+        { id: 'marsabit', name: 'Marsabit', capital: 'Marsabit' },
+        { id: 'isiolo', name: 'Isiolo', capital: 'Isiolo' },
+        { id: 'samburu', name: 'Samburu', capital: 'Maralal' },
+        { id: 'laikipia', name: 'Laikipia', capital: 'Nanyuki' },
+        { id: 'nyandarua', name: 'Nyandarua', capital: 'Ol Kalou' },
+        { id: 'narok', name: 'Narok', capital: 'Narok' },
+        { id: 'kajiado', name: 'Kajiado', capital: 'Kajiado' },
+        { id: 'kericho', name: 'Kericho', capital: 'Kericho' },
+        { id: 'bomet', name: 'Bomet', capital: 'Bomet' },
+        { id: 'kakamega', name: 'Kakamega', capital: 'Kakamega' },
+        { id: 'vihanga', name: 'Vihiga', capital: 'Mbale' },
+        { id: 'bungoma', name: 'Bungoma', capital: 'Bungoma' },
+        { id: 'busia', name: 'Busia', capital: 'Busia' },
+        { id: 'siaya', name: 'Siaya', capital: 'Siaya' },
+        { id: 'kisii', name: 'Kisii', capital: 'Kisii' },
+        { id: 'nyamira', name: 'Nyamira', capital: 'Nyamira' },
+        { id: 'migori', name: 'Migori', capital: 'Migori' },
+        { id: 'homa-bay', name: 'Homa Bay', capital: 'Homa Bay' },
+        { id: 'baringo', name: 'Baringo', capital: 'Kabarnet' },
+        { id: 'elgeyo-marakwet', name: 'Elgeyo-Marakwet', capital: 'Iten' },
+        { id: 'nandi', name: 'Nandi', capital: 'Kapsabet' },
+        { id: 'trans-nzoia', name: 'Trans-Nzoia', capital: 'Kitale' },
+        { id: 'west-pokot', name: 'West Pokot', capital: 'Kapenguria' },
+        { id: 'turkana', name: 'Turkana', capital: 'Lodwar' }
+      ],
       phone_placeholder: "+254 7XX XXX XXX",
       registration_defaults: { consultation_fee: 1500, delivery_fee: 200 },
       payment_methods: [
@@ -343,6 +504,39 @@ const STATIC_COUNTRIES: Country[] = [
     branding_config: { primary_color: '#00A651', secondary_color: '#009739', accent_color: '#1A3C8F' },
     config: {
       cities: ["Dar es Salaam", "Dodoma", "Mwanza", "Arusha", "Mbeya", "Zanzibar"],
+      provinces: [
+        { id: 'dar-es-salaam', name: 'Dar es Salaam', capital: 'Dar es Salaam' },
+        { id: 'dodoma', name: 'Dodoma', capital: 'Dodoma' },
+        { id: 'mwanza', name: 'Mwanza', capital: 'Mwanza' },
+        { id: 'arusha', name: 'Arusha', capital: 'Arusha' },
+        { id: 'mbeya', name: 'Mbeya', capital: 'Mbeya' },
+        { id: 'morogoro', name: 'Morogoro', capital: 'Morogoro' },
+        { id: 'tanga', name: 'Tanga', capital: 'Tanga' },
+        { id: 'pwani', name: 'Pwani', capital: 'Kibaha' },
+        { id: 'kilimanjaro', name: 'Kilimanjaro', capital: 'Moshi' },
+        { id: 'manyara', name: 'Manyara', capital: 'Babati' },
+        { id: 'singida', name: 'Singida', capital: 'Singida' },
+        { id: 'tabora', name: 'Tabora', capital: 'Tabora' },
+        { id: 'rukwa', name: 'Rukwa', capital: 'Sumbawanga' },
+        { id: 'kigoma', name: 'Kigoma', capital: 'Kigoma' },
+        { id: 'shinyanga', name: 'Shinyanga', capital: 'Shinyanga' },
+        { id: 'kagera', name: 'Kagera', capital: 'Bukoba' },
+        { id: 'mara', name: 'Mara', capital: 'Musoma' },
+        { id: 'mtwara', name: 'Mtwara', capital: 'Mtwara' },
+        { id: 'linde', name: 'Lindi', capital: 'Lindi' },
+        { id: 'ruvuma', name: 'Ruvuma', capital: 'Songea' },
+        { id: 'iringa', name: 'Iringa', capital: 'Iringa' },
+        { id: 'njombe', name: 'Njombe', capital: 'Njombe' },
+        { id: 'katavi', name: 'Katavi', capital: 'Mpanda' },
+        { id: 'simiyu', name: 'Simiyu', capital: 'Bariadi' },
+        { id: 'geita', name: 'Geita', capital: 'Geita' },
+        { id: 'songwe', name: 'Songwe', capital: 'Vwawa' },
+        { id: 'zanzibar-north', name: 'Zanzibar North', capital: 'Mkokotoni' },
+        { id: 'zanzibar-south', name: 'Zanzibar South', capital: 'Koani' },
+        { id: 'zanzibar-urban', name: 'Zanzibar Urban/West', capital: 'Zanzibar City' },
+        { id: 'pemba-north', name: 'Pemba North', capital: 'Wete' },
+        { id: 'pemba-south', name: 'Pemba South', capital: 'Mkoani' }
+      ],
       phone_placeholder: "+255 6XX XXX XXX",
       registration_defaults: { consultation_fee: 25000, delivery_fee: 5000 },
       payment_methods: [
@@ -360,6 +554,12 @@ const STATIC_COUNTRIES: Country[] = [
     branding_config: { primary_color: '#000000', secondary_color: '#FFD100', accent_color: '#D40000' },
     config: {
       cities: ["Kampala", "Entebbe", "Jinja", "Gulu", "Mbarara", "Fort Portal"],
+      provinces: [
+        { id: 'central-region', name: 'Central Region', capital: 'Kampala' },
+        { id: 'eastern-region', name: 'Eastern Region', capital: 'Mbale' },
+        { id: 'northern-region', name: 'Northern Region', capital: 'Gulu' },
+        { id: 'western-region', name: 'Western Region', capital: 'Mbarara' }
+      ],
       phone_placeholder: "+256 7XX XXX XXX",
       registration_defaults: { consultation_fee: 50000, delivery_fee: 10000 },
       payment_methods: [
@@ -377,6 +577,20 @@ const STATIC_COUNTRIES: Country[] = [
     branding_config: { primary_color: '#009B3A', secondary_color: '#FCDD09', accent_color: '#DA121A' },
     config: {
       cities: ["Addis Ababa", "Dire Dawa", "Bahir Dar", "Hawassa", "Mekelle", "Adama"],
+      provinces: [
+        { id: 'addis-ababa', name: 'Addis Ababa', capital: 'Addis Ababa' },
+        { id: 'dire-dawa', name: 'Dire Dawa', capital: 'Dire Dawa' },
+        { id: 'amhara', name: 'Amhara', capital: 'Bahir Dar' },
+        { id: 'oromia', name: 'Oromia', capital: 'Addis Ababa' },
+        { id: 'tigray', name: 'Tigray', capital: 'Mekelle' },
+        { id: 'snnp', name: 'Southern Nations, Nationalities, and Peoples\' Region', capital: 'Hawassa' },
+        { id: 'sidama', name: 'Sidama', capital: 'Hawassa' },
+        { id: 'somali', name: 'Somali', capital: 'Jijiga' },
+        { id: 'afar', name: 'Afar', capital: 'Semera' },
+        { id: 'benishangul-gumuz', name: 'Benishangul-Gumuz', capital: 'Assosa' },
+        { id: 'gambela', name: 'Gambela', capital: 'Gambela' },
+        { id: 'harari', name: 'Harari', capital: 'Harar' }
+      ],
       phone_placeholder: "+251 9X XXX XXXX",
       registration_defaults: { consultation_fee: 500, delivery_fee: 100 },
       payment_methods: [
@@ -548,7 +762,34 @@ const STATIC_COUNTRIES: Country[] = [
   }
 ];
 
-const UK_LAUNCH_COUNTRY = STATIC_COUNTRIES.find(country => country.id === 'GB') || STATIC_COUNTRIES[0];
+/** Global fallback — neutral, no country branding */
+const GLOBAL_FALLBACK: Country = {
+  id: 'GLOBAL',
+  name: 'Global',
+  currency_code: 'USD',
+  currency_symbol: '$',
+  phone_code: '',
+  default_locale: 'en',
+  supported_locales: ['en', 'pt', 'es', 'fr', 'hi', 'pt-BR'],
+  timezone: 'UTC',
+  region: 'global',
+  region_label: 'Global',
+  branding_config: {
+    primary_color: '#1E6B9C',
+    secondary_color: '#64748B',
+    accent_color: '#0EA5E9',
+  },
+  config: {
+    health_categories: ['pharmacy', 'clinic', 'hospital', 'laboratory', 'veterinary'],
+    payment_methods: [
+      { id: "stripe", name: "Credit/Debit Card", type: "card", icon: "💳" },
+      { id: "wallet", name: "MedWallet Balance", type: "wallet", icon: "👛" }
+    ],
+    support: {
+      email: "support@medwallet.com"
+    }
+  }
+};
 
 /** Regional groupings — used for Regional Manager hierarchy */
 export const REGIONS = [
@@ -560,6 +801,7 @@ export const REGIONS = [
   { id: 'latam', label: 'América Latina', emoji: '🌎', countries: ['BR'] },
   { id: 'europe', label: 'Europa', emoji: '🏰', countries: ['GB', 'PT'] },
   { id: 'asia', label: 'Ásia', emoji: '🌏', countries: ['IN'] },
+  { id: 'global', label: 'Global', emoji: '🌐', countries: ['GLOBAL'] },
 ] as const;
 
 /** Get countries grouped by region */
@@ -584,6 +826,15 @@ interface CountryContextType {
   t: (key: string, params?: Record<string, string>) => string;
   loading: boolean;
   reload: () => Promise<void>;
+  // New: explicit user selection separate from detection
+  userSelectedCountryId: string | null;
+  setUserSelectedCountry: (id: string | null) => void;
+  // New: service region (derived from user selection)
+  serviceRegion: string;
+  // Global fallback access
+  globalFallback: Country;
+  // Whether user has made explicit selection
+  hasExplicitSelection: boolean;
 }
 
 const CountryContext = createContext<CountryContextType | undefined>(undefined);
@@ -591,28 +842,27 @@ const CountryContext = createContext<CountryContextType | undefined>(undefined);
 export function CountryProvider({ children }: { children: ReactNode }) {
   const { countryCode: gpsCountry, setCountryCode } = useLocation();
   const [detectedCountrySuggestion, setDetectedCountrySuggestion] = useState<Country | null>(null);
-  const [country, setCountry] = useState<Country | null>(() => {
-    try {
-      const savedCountryId = localStorage.getItem('selectedCountryId')
-        || localStorage.getItem('selectedCountry')
-        || gpsCountry;
-      return STATIC_COUNTRIES.find(item => item.id === savedCountryId) || UK_LAUNCH_COUNTRY;
-    } catch {
-      return UK_LAUNCH_COUNTRY;
-    }
-  });
+  const [country, setCountry] = useState<Country | null>(null);
   const [allCountries, setAllCountries] = useState<Country[]>(STATIC_COUNTRIES);
   const [locale, setLocale] = useState(() => {
     try {
       const saved = localStorage.getItem('appLocale');
       if (saved) return saved;
     } catch {
-      // Fall back to the product's launch language when storage is unavailable.
+      // Fall back to browser language
     }
-    return 'en';
+    return navigator.language.startsWith('pt') ? 'pt' : 'en';
   });
   const [loadedLocale, setLoadedLocale] = useState<string | null>(() => locale === 'pt' ? 'pt' : null);
   const [loading, setLoading] = useState(true);
+  // Track explicit user selection separate from auto-detection
+  const [userSelectedCountryId, setUserSelectedCountryId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('userSelectedCountryId');
+    } catch {
+      return null;
+    }
+  });
 
   const t = useCallback((path: string, params?: Record<string, string>) => {
     const keys = path.split('.');
@@ -676,7 +926,6 @@ export function CountryProvider({ children }: { children: ReactNode }) {
       if (primary_color) root.style.setProperty('--primary', hexToHslComponents(primary_color));
       if (secondary_color) root.style.setProperty('--secondary', hexToHslComponents(secondary_color));
       if (accent_color) root.style.setProperty('--accent', hexToHslComponents(accent_color));
-      // Set data-region attribute for CSS region-specific selectors
       root.setAttribute('data-country', country.id);
     }
   }, [country]);
@@ -694,11 +943,14 @@ export function CountryProvider({ children }: { children: ReactNode }) {
     fetchCountries();
   }, []);
 
+  /** Service region is derived from the explicitly selected country */
+  const serviceRegion = country?.region || 'global';
+
   /**
-   * Auto-deteção por IP — apenas na 1ª visita (sem país guardado).
-   * Só troca a região se o país detetado TIVER dados na plataforma
-   * (lista = países com is_active = true na tabela countries + GB garantido).
-   * A escolha manual do utilizador (localStorage) tem sempre prioridade.
+   * Auto-detection by IP — only on first visit (no explicit user selection).
+   * Only switches region if the detected country HAS data in the platform
+   * (list = countries with is_active = true in countries table + all static).
+   * User's explicit choice (localStorage) always takes priority.
    */
   async function fetchCountries() {
     try {
@@ -709,11 +961,8 @@ export function CountryProvider({ children }: { children: ReactNode }) {
 
       if (error) {
         logger.warn('Countries table query failed, using static definitions:', error.message);
-        const preferredId = localStorage.getItem('selectedCountryId')
-          || localStorage.getItem('selectedCountry')
-          || gpsCountry;
-        const initialCountry = STATIC_COUNTRIES.find(c => c.id === preferredId) || UK_LAUNCH_COUNTRY;
-        setCountry(initialCountry);
+        // Initialize with global fallback - no default country
+        setCountry(null);
         return;
       }
 
@@ -722,20 +971,25 @@ export function CountryProvider({ children }: { children: ReactNode }) {
         const staticC = STATIC_COUNTRIES.find(s => s.id === dbC.id);
         return { ...staticC, ...dbC };
       });
-      if (!merged.some(country => country.id === 'GB')) merged.push(UK_LAUNCH_COUNTRY);
 
       setAllCountries(merged);
-      const savedCountryId = localStorage.getItem('selectedCountryId')
-        || localStorage.getItem('selectedCountry')
-        || gpsCountry;
-      const initialCountry = merged.find((c: any) => c.id === savedCountryId)
-        || merged.find((c: any) => c.id === 'GB')
-        || UK_LAUNCH_COUNTRY;
-      if (initialCountry) {
-        setCountry(initialCountry);
+      
+      // Check for explicit user selection first
+      const savedCountryId = localStorage.getItem('userSelectedCountryId');
+      if (savedCountryId) {
+        const initialCountry = merged.find((c: any) => c.id === savedCountryId);
+        if (initialCountry) {
+          setCountry(initialCountry);
+          setUserSelectedCountryId(savedCountryId);
+          return;
+        }
       }
+      
+      // No explicit selection - stay on global fallback, trigger IP detection
+      setCountry(null);
     } catch (error) {
       logger.error('Error fetching countries:', { error: error });
+      setCountry(null);
     } finally {
       setLoading(false);
     }
@@ -745,26 +999,66 @@ export function CountryProvider({ children }: { children: ReactNode }) {
     const selected = allCountries.find(c => c.id === id);
     if (selected) {
       setCountry(selected);
+      // Store as explicit user selection
+      localStorage.setItem('userSelectedCountryId', id);
       localStorage.setItem('selectedCountryId', id);
       localStorage.setItem('selectedCountry', id);
+      setUserSelectedCountryId(id);
       setCountryCode(id);
       if (!selected.supported_locales?.includes(locale)) setLocale(selected.default_locale);
     }
   }, [allCountries, locale]);
 
+  const setUserSelectedCountry = useCallback((id: string | null) => {
+    if (id) {
+      const selected = allCountries.find(c => c.id === id);
+      if (selected) {
+        setCountry(selected);
+        localStorage.setItem('userSelectedCountryId', id);
+        localStorage.setItem('selectedCountryId', id);
+        localStorage.setItem('selectedCountry', id);
+        setUserSelectedCountryId(id);
+        setCountryCode(id);
+        if (!selected.supported_locales?.includes(locale)) setLocale(selected.default_locale);
+      }
+    } else {
+      // Clear explicit selection, fall back to global
+      localStorage.removeItem('userSelectedCountryId');
+      localStorage.removeItem('selectedCountryId');
+      localStorage.removeItem('selectedCountry');
+      setUserSelectedCountryId(null);
+      clearIpDetectionCache();
+      setCountry(null);
+      // Trigger re-detection
+      suggestCountryByIp().then(suggestion => {
+        if (suggestion) {
+          setDetectedCountrySuggestion(suggestion);
+        }
+      });
+    }
+  }, [allCountries, locale]);
+
   const suggestCountryByIp = useCallback(async (): Promise<Country | null> => {
+    // Only auto-detect if user hasn't made an explicit selection
+    if (userSelectedCountryId) return null;
+    
     const detected = await detectCountryByIp();
     const suggestion = detected ? allCountries.find((item) => item.id === detected) ?? null : null;
     setDetectedCountrySuggestion(suggestion);
     return suggestion;
-  }, [allCountries]);
+  }, [allCountries, userSelectedCountryId]);
 
   return (
     <CountryContext.Provider value={{
       country, allCountries, setCountryById, detectedCountrySuggestion, suggestCountryByIp,
-      locale, setLocale, t, loading, reload: fetchCountries
+      locale, setLocale, t, loading, reload: fetchCountries,
+      userSelectedCountryId,
+      setUserSelectedCountry,
+      serviceRegion,
+      globalFallback: GLOBAL_FALLBACK,
+      hasExplicitSelection: !!userSelectedCountryId,
     }}>
-      <RegionThemeProvider countryId={country?.id || 'GB'}>
+      <RegionThemeProvider countryId={country?.id || 'GLOBAL'}>
         {children}
       </RegionThemeProvider>
     </CountryContext.Provider>

@@ -59,7 +59,7 @@ export function HealthCard({ patient, className }: HealthCardProps) {
   const { t, country } = useCountry();
   const [isFlipped, setIsFlipped] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
-  const theme = getTheme(country?.id || 'GB');
+  const theme = getTheme(country?.id || 'GLOBAL');
 
   // Generate QR code from patient data (always called — conditionally skips inside)
   const generateQR = useCallback(async () => {
@@ -112,7 +112,7 @@ export function HealthCard({ patient, className }: HealthCardProps) {
   // Format date of birth
   const formatDate = (iso: string): string => {
     const d = new Date(iso + 'T00:00:00');
-    return d.toLocaleDateString('pt-MZ', { day: '2-digit', month: 'long', year: 'numeric' });
+    return d.toLocaleDateString(country?.default_locale || 'pt', { day: '2-digit', month: 'long', year: 'numeric' });
   };
 
   // Blood type badge colour

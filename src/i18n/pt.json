@@ -3049,5 +3049,34 @@
     "kind_consultation": "Consulta",
     "kind_prescription": "Prescrição",
     "kind_wallet": "Carteira"
+  },
+  "landing": {
+    "select_region": "Selecionar região",
+    "choose_region": "Escolher região",
+    "select_your_region": "Selecionar a sua região",
+    "browse_by_region": "Navegar por região",
+    "all_countries": "Todos os países",
+    "detected_region": "Detetámos que pode estar em",
+    "use_this_region": "Usar esta região",
+    "global_platform": "Uma plataforma global, adaptada às necessidades locais",
+    "all_in_one_place": "tudo num só lugar.",
+    "keep_organised": "Mantenha registos de saúde, lembretes de medicação e informação de cuidados familiares organizados, onde quer que esteja.",
+    "get_started": "Começar",
+    "open_platform": "Abrir a plataforma",
+    "features_vary": "Funcionalidades, pagamentos e disponibilidade variam por região. Selecione o seu país para ver o que está disponível.",
+    "features": {
+      "keep_health_information_together": "Mantenha a informação de saúde unida",
+      "keep_health_information_together_desc": "Organize registos, receitas e resultados de exames num só lugar privado.",
+      "stay_on_top_of_medicines": "Mantenha-se em dia com os medicamentos",
+      "stay_on_top_of_medicines_desc": "Use lembretes para ajudar a gerir rotinas de medicação do dia a dia.",
+      "support_the_people_you_care_for": "Apoie as pessoas de quem cuida",
+      "support_the_people_you_care_for_desc": "Mantenha os detalhes de saúde da família organizados e coordene cuidados quando necessário."
+    },
+    "building_for_all": "A construir para famílias e cuidadores em todo o mundo.",
+    "tailored_experience": "Estamos a construir para múltiplas regiões enquanto adaptamos a experiência às necessidades locais — pagamentos, idiomas, números de emergência e serviços de saúde.",
+    "explore_regions": "Explorar regiões suportadas",
+    "supported_countries": "Países suportados",
+    "more_coming": "Mais regiões adicionadas regularmente. Contacte-nos para solicitar o seu país.",
+    "medical_disclaimer": "O MedWallet é uma ferramenta organizacional e não substitui profissionais de saúde ou serviços de emergência."
   }
 }

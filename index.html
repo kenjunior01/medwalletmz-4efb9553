@@ -1,89 +1,92 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy-Report-Only" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://maps.googleapis.com https://maps.gstatic.com https://www.googletagmanager.com 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://app.posthog.com https://*.posthog.com https://*.i.posthog.com wss://*.posthog.com wss://*.i.posthog.com https://*.daily.co wss://*.daily.co; frame-src 'self' https://accounts.google.com https://*.daily.co https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' data: blob: https:; worker-src 'self' blob:;" />
-    <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin-allow-popups" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-7yokKN7Nj2wiNUUY1kGZHeYbIosAEmFKPkhlvU5/OAM=' https://maps.googleapis.com https://maps.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://pfqruzusjjxyidhqkiob.supabase.co wss://pfqruzusjjxyidhqkiob.supabase.co https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://get.geojs.io https://api.open-meteo.com https://air-quality-api.open-meteo.com https://www.google-analytics.com https://region1.google-analytics.com https://app.posthog.com https://*.posthog.com https://*.i.posthog.com wss://*.posthog.com wss://*.i.posthog.com https://*.myshopify.com https://*.shopify.com https://*.daily.co wss://*.daily.co; frame-src 'self' https://www.google.com https://accounts.google.com https://*.daily.co https://www.youtube.com https://www.youtube-nocookie.com https://www.openstreetmap.org; media-src 'self' data: blob: https://pfqruzusjjxyidhqkiob.supabase.co https://*.daily.co; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="Strict-Transport-Security" content="max-age=31536000; includeSubDomains" />
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="X-Frame-Options" content="DENY" />
+    <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin" />
+    <meta http-equiv="Cross-Origin-Resource-Policy" content="same-origin" />
+    <meta http-equiv="Permissions-Policy" content="camera=(self &quot;https://*.daily.co&quot;), microphone=(self &quot;https://*.daily.co&quot;), geolocation=(self), payment=()" />
+    <!-- Edge/CDN country header (injected by Cloudflare/Vercel/Netlify) -->
+    <meta name="cf-ipcountry" content="" />
     <meta name="google-site-verification" content="ifI8aEG_rHSf9Ys1xwEX_w3p0AxePu6qtzWu0GC2kuM" />
-
-    <!-- =========================================================================
-         VIEWPORT MOBILE — viewport-fit=cover para usar notch/safe areas
-         maximum-scale=5 permite zoom até 5x (acessibilidade)
-         ========================================================================= -->
-    <!-- STANDALONE/PWA: maximum-scale=1 para app nativo; user-scalable=yes para acessibilidade -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 
     <!-- =========================================================================
          PWA CORE META TAGS
          ========================================================================= -->
-    <title>MedWallet — Your health, organised</title>
-    <meta name="description" content="A global platform for organising health information and care, launching first in the United Kingdom." />
-    <meta name="keywords" content="MedWallet, digital health, health records, family care, medication reminders, health wallet" />
+    <title>MedWallet — Your health, organised globally</title>
+    <meta name="description" content="A global platform for organising health information and care. Available in 30+ countries with local payments, languages, and health services." />
+    <meta name="keywords" content="MedWallet, digital health, health records, family care, medication reminders, health wallet, global health" />
     <meta name="author" content="MedWallet" />
     <meta name="robots" content="index, follow" />
+
+    <!-- =========================================================================
+         MOBILE / PWA
+         ========================================================================= -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="MedWallet" />
+    <meta name="application-name" content="MedWallet" />
+    <meta name="theme-color" content="#1E6B9C" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0D1117" media="(prefers-color-scheme: dark)" />
+    <meta name="msapplication-TileColor" content="#1E6B9C" />
+    <meta name="msapplication-config" content="/browserconfig.xml" />
+
+    <!-- =========================================================================
+         HREFLANG — International SEO
+         ========================================================================= -->
     <link rel="canonical" href="https://medwalletmz.online/" />
-    <link rel="alternate" hreflang="pt-MZ" href="https://medwalletmz.online/" />
+    <link rel="alternate" hreflang="en" href="https://medwalletmz.online/" />
+    <link rel="alternate" hreflang="pt" href="https://medwalletmz.online/?lang=pt" />
     <link rel="alternate" hreflang="pt-BR" href="https://medwalletmz.online/?lang=pt-BR" />
-    <link rel="alternate" hreflang="pt-AO" href="https://medwalletmz.online/?lang=pt-AO" />
-    <link rel="alternate" hreflang="en" href="https://medwalletmz.online/?lang=en" />
-    <link rel="alternate" hreflang="en-GB" href="https://medwalletmz.online/uk" />
-    <link rel="alternate" hreflang="x-default" href="https://medwalletmz.online/landing" />
+    <link rel="alternate" hreflang="pt-PT" href="https://medwalletmz.online/?lang=pt-PT" />
+    <link rel="alternate" hreflang="pt-MZ" href="https://medwalletmz.online/?lang=pt-MZ" />
+    <link rel="alternate" hreflang="es" href="https://medwalletmz.online/?lang=es" />
+    <link rel="alternate" hreflang="fr" href="https://medwalletmz.online/?lang=fr" />
+    <link rel="alternate" hreflang="hi" href="https://medwalletmz.online/?lang=hi" />
+    <link rel="alternate" hreflang="af" href="https://medwalletmz.online/?lang=af" />
+    <link rel="alternate" hreflang="sw" href="https://medwalletmz.online/?lang=sw" />
+    <link rel="alternate" hreflang="am" href="https://medwalletmz.online/?lang=am" />
+    <link rel="alternate" hreflang="x-default" href="https://medwalletmz.online/" />
     <meta name="googlebot" content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1" />
 
     <!-- =========================================================================
-         THEME COLOR — emerald-700 (light) / dark slate (dark)
+         ICONS & MANIFEST
          ========================================================================= -->
-    <meta name="theme-color" content="#1E6B9C" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1117" />
-
-    <!-- =========================================================================
-         APPLE iOS / PWA
-         - apple-mobile-web-app-capable: standalone mode quando instalado
-         - status-bar-style: black-translucent para usar safe area
-         - apple-touch-icon: ícone para homescreen iOS
-         ========================================================================= -->
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="MedWallet" />
-    <meta name="format-detection" content="telephone=no" />
-
-    <!-- =========================================================================
-         PWA ICONS (todos os tamanhos para máxima compatibilidade)
-         ========================================================================= -->
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="mask-icon" href="/icon.svg" color="#1E6B9C" />
 
     <!-- =========================================================================
-         OPEN GRAPH — para previews em redes sociais e WhatsApp
+         PRECONNECT — Critical third-party origins
          ========================================================================= -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://medwalletmz.online/" />
-    <meta property="og:title" content="MedWallet — Your health, organised" />
-    <meta property="og:description" content="A global platform for organising health information and care, launching first in the United Kingdom." />
-    <meta property="og:image" content="https://medwalletmz.online/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="en_GB" />
-    <meta property="og:site_name" content="MedWallet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://pfqruzusjjxyidhqkiob.supabase.co" crossorigin />
+    <link rel="preconnect" href="https://maps.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://get.geojs.io" crossorigin />
 
     <!-- =========================================================================
-         TWITTER CARD
+         FONTS — Inter (self-hosted via Google Fonts)
          ========================================================================= -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="MedWallet — Your health, organised" />
-    <meta name="twitter:description" content="A global platform for organising health information and care, launching first in the United Kingdom." />
-    <meta name="twitter:image" content="https://medwalletmz.online/og-image.png" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" />
 
     <!-- =========================================================================
-         JSON-LD STRUCTURED DATA — para SEO e Google rich results
+         BOOTSTRAP — Inline critical JS for theme + PWA install prompt
+         ========================================================================= -->
+    <script src="/bootstrap.js"></script>
+
+    <!-- =========================================================================
+         JSON-LD STRUCTURED DATA — for SEO and Google rich results
          ========================================================================= -->
     <script type="application/ld+json">
     {
@@ -92,16 +95,16 @@
         {
           "@type": "WebApplication",
           "name": "MedWallet",
-          "description": "A global platform for organising health information and care, launching first in the United Kingdom.",
+          "description": "A global platform for organising health information and care. Available in 30+ countries with local payments, languages, and health services.",
           "url": "https://medwalletmz.online",
           "applicationCategory": "HealthApplication",
           "operatingSystem": "Web, Android, iOS",
-          "areaServed": ["GB", "MZ", "BR", "AO", "ZA", "PT", "IN"],
+          "areaServed": ["MZ", "BR", "AO", "ZA", "PT", "IN", "GB", "KE", "TZ", "UG", "ET", "RW", "NG", "GH", "SN", "CI", "CV", "GW", "MA", "EG", "CM", "CD", "ST", "CV", "PT"],
           "offers": {
             "@type": "Offer",
             "price": "0",
-            "priceCurrency": "GBP",
-            "description": "Availability and pricing depend on market."
+            "priceCurrency": "USD",
+            "description": "Free to use. Premium features and local payment availability vary by market."
           },
           "aggregateRating": {
             "@type": "AggregateRating",
@@ -116,13 +119,13 @@
           "alternateName": "MedWallet",
           "url": "https://medwalletmz.online",
           "logo": "https://medwalletmz.online/icon-512.png",
-          "description": "Digital health tools for organising records, family care and health services across supported markets.",
+          "description": "Digital health tools for organising records, family care and health services across supported markets worldwide.",
           "foundingDate": "2024",
           "sameAs": [],
           "contactPoint": {
             "@type": "ContactPoint",
             "contactType": "customer support",
-            "availableLanguage": ["Portuguese", "English"]
+            "availableLanguage": ["Portuguese", "English", "Spanish", "French", "Hindi", "Afrikaans", "Swahili", "Amharic"]
           }
         },
         {
@@ -130,35 +133,44 @@
           "name": "MedWallet Health Network",
           "url": "https://medwalletmz.online",
           "medicalSpecialty": ["GeneralPractice", "Pharmacy", "Veterinary", "Telemedicine"],
-          "areaServed": ["GB", "MZ", "BR", "AO", "ZA", "PT", "IN"]
+          "areaServed": ["MZ", "BR", "AO", "ZA", "PT", "IN", "GB", "KE", "TZ", "UG", "ET", "RW", "NG", "GH", "SN", "CI", "CV", "GW", "MA", "EG", "CM", "CD", "ST", "CV", "PT"]
         }
       ]
     }
     </script>
 
     <!-- =========================================================================
-         FONTS — preconnect + load assíncrono para não bloquear render
+         OPEN GRAPH — for social previews and WhatsApp
          ========================================================================= -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://medwalletmz.online/" />
+    <meta property="og:title" content="MedWallet — Your health, organised globally" />
+    <meta property="og:description" content="A global platform for organising health information and care. Available in 30+ countries with local payments, languages, and health services." />
+    <meta property="og:image" content="https://medwalletmz.online/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en" />
+    <meta property="og:locale:alternate" content="pt_PT" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:locale:alternate" content="hi_IN" />
+    <meta property="og:site_name" content="MedWallet" />
 
     <!-- =========================================================================
-         PERFORMANCE — DNS prefetch para Supabase e Google Fonts
+         TWITTER CARD
          ========================================================================= -->
-    <link rel="dns-prefetch" href="https://pfqruzusjjxyidhqkiob.supabase.co" />
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-    <link rel="dns-prefetch" href="https://generativelanguage.googleapis.com" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MedWallet — Your health, organised globally" />
+    <meta name="twitter:description" content="A global platform for organising health information and care. Available in 30+ countries with local payments, languages, and health services." />
+    <meta name="twitter:image" content="https://medwalletmz.online/og-image.png" />
 
     <!-- =========================================================================
-         ANDENTRO DE BLOCO — usar a meta tag abaixo caso precise registar
-         apps.android.application-id para PWA install prompt melhorado
+         ADDITIONAL META
          ========================================================================= -->
-    <meta name="google-play-app" content="app-id=mz.medwallet.app" />
-    <script src="/bootstrap.js"></script>
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="supported-color-schemes" content="light dark" />
   </head>
-
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

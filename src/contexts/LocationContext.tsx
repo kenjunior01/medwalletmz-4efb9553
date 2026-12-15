@@ -56,9 +56,9 @@ const DEFAULT_CITY_BY_COUNTRY: Record<string, string> = {
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [countryCode, setCountryCodeState] = useState<string>(() => {
     try {
-      return localStorage.getItem('selectedCountry') || 'GB';
+      return localStorage.getItem('selectedCountry') || '';
     } catch {
-      return 'GB';
+      return '';
     }
   });
 
@@ -68,9 +68,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       const savedCity = localStorage.getItem('selectedCity');
       return savedCountry === countryCode && savedCity
         ? savedCity
-        : DEFAULT_CITY_BY_COUNTRY[countryCode] || 'London';
+        : DEFAULT_CITY_BY_COUNTRY[countryCode] || '';
     } catch {
-      return 'London';
+      return '';
     }
   });
 

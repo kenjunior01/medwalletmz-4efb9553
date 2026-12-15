@@ -104,7 +104,7 @@ export function UserProposalsWidget({ userId }: { userId: string }) {
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-sm leading-tight truncate">{p.name}</p>
                   <p className="text-[10px] text-muted-foreground truncate">
-                    {p.city} · {new Date(p.created_at).toLocaleDateString('pt-MZ')}
+                    {p.city} · {new Date(p.created_at).toLocaleDateString(country?.default_locale || 'pt')}
                   </p>
                 </div>
                 <Badge className={`${meta.bg} ${meta.color} border-0 text-[10px]`}>

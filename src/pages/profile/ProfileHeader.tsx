@@ -1,4 +1,4 @@
-import { type RefObject } from "react";
+import { type RefObject, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   User, Camera, Edit2, ShieldCheck, Lock, IdCard, Loader2,
@@ -6,6 +6,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCountry } from "@/contexts/CountryContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { offlineManager } from "@/services/offline/OfflineManager";
 import { itemVariants } from './constants';
 import type { Profile } from './types';
 
@@ -33,6 +35,22 @@ export function ProfileHeader({
   misauLinked,
 }: ProfileHeaderProps) {
   const { t } = useCountry();
+  const { user } = useAuth();
+  
+  // Check if email is verified (Supabase stores this in user.email_confirmed_at)
+  const isEmailVerified = user?.email_confirmed_at !== null && user?.email_confirmed_at !== undefined;
+  
+  // Check if encryption is active (offline manager has encrypted data for this user)
+  const [isEncrypted, setIsEncrypted] = useState(false);
+  
+  useEffect(() => {
+    if (user?.id) {
+      // Check if we have encrypted offline data for this user
+      const hasEncryptedProfile = !!localStorage.getItem('mz_offline_profile');
+      const hasEncryptedPrescriptions = !!localStorage.getItem('mz_offline_prescriptions');
+      setIsEncrypted(hasEncryptedProfile || hasEncryptedPrescriptions);
+    }
+  }, [user?.id]);
 
   return (
     <>
@@ -91,22 +109,26 @@ export function ProfileHeader({
         </Button>
       </motion.div>
 
-      {/* TRUST BADGES STRIP */}
+      {/* TRUST BADGES STRIP - Only show when conditions are met */}
       <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-2">
-        <Badge
-          variant="outline"
-          className="gap-1.5 bg-green-50/50 border-green-200 text-green-700 text-xs py-1"
-        >
-          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("profile.trust_verified")}
-        </Badge>
-        <Badge
-          variant="outline"
-          className="gap-1.5 bg-blue-50/50 border-blue-200 text-blue-700 text-xs py-1"
-        >
-          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("profile.trust_encrypted")}
-        </Badge>
+        {isEmailVerified && (
+          <Badge
+            variant="outline"
+            className="gap-1.5 bg-green-50/50 border-green-200 text-green-700 text-xs py-1"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("profile.trust_verified")}
+          </Badge>
+        )}
+        {isEncrypted && (
+          <Badge
+            variant="outline"
+            className="gap-1.5 bg-blue-50/50 border-blue-200 text-blue-700 text-xs py-1"
+          >
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("profile.trust_encrypted")}
+          </Badge>
+        )}
         {misauLinked && (
           <Badge
             variant="outline"

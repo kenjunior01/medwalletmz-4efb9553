@@ -432,7 +432,7 @@ export default function AdminCoupons() {
                   {coupon.expires_at && (
                     <div className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
-                      <span>Expira: {new Date(coupon.expires_at).toLocaleDateString('pt-PT')}</span>
+                      <span>Expira: {new Date(coupon.expires_at).toLocaleDateString('pt')}</span>
                     </div>
                   )}
                 </div>

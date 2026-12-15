@@ -102,6 +102,7 @@ export default function Triage() {
   const [painLevel, setPainLevel] = useState('');
   const [additionalContext, setAdditionalContext] = useState('');
   const [includeRegionalContext, setIncludeRegionalContext] = useState(false);
+  const [aiConsent, setAiConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
   const [result, setResult] = useState<TriageResult | null>(null);
@@ -236,6 +237,7 @@ export default function Triage() {
 
   const run = async () => {
     if (!symptoms.trim()) return toast.error(isUk ? 'Please describe your symptoms before continuing.' : t('doctor_register.required_fields_error'));
+    if (!aiConsent) return toast.error(isUk ? 'You must consent to AI processing before continuing.' : 'Tem de consentir o processamento por IA antes de continuar.');
     const ageValue = age.trim() ? Number(age) : null;
     const temperatureValue = temperatureC.trim() ? Number(temperatureC) : null;
     const painValue = painLevel.trim() ? Number(painLevel) : null;
@@ -515,6 +517,25 @@ export default function Triage() {
           </details>
 
           <div className="space-y-3 rounded-2xl border bg-muted/30 p-4">
+            {/* AI Consent - Required before sending symptoms to AI */}
+            <div className="flex items-start gap-3">
+              <Checkbox id="ai-consent" checked={aiConsent} onCheckedChange={value => setAiConsent(value === true)} disabled={loading} className="mt-1" />
+              <div className="space-y-1">
+                <Label htmlFor="ai-consent" className="cursor-pointer font-semibold">
+                  {isUk ? 'Consent to AI symptom analysis (required)' : 'Consentir análise de sintomas por IA (obrigatório)'}
+                </Label>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {isUk 
+                    ? 'Your symptoms will be sent to NVIDIA AI for assessment. No personal identifiers are included. Data is not stored beyond the session. You can use local fallback mode without AI.'
+                    : 'Os seus sintomas serão enviados para a IA da NVIDIA para avaliação. Nenhum identificador pessoal é incluído. Os dados não são guardados além da sessão. Pode usar o modo local sem IA.'
+                  }
+                </p>
+              </div>
+            </div>
+            
+            <div className="border-t my-3" />
+            
+            {/* Regional Context - Optional */}
             <div className="flex items-start gap-3">
               <Checkbox id="regional-context" checked={includeRegionalContext} onCheckedChange={value => setIncludeRegionalContext(value === true)} disabled={loading || !user} className="mt-1" />
               <div className="space-y-1">

@@ -99,67 +99,15 @@ export default defineConfig(({ mode }) => {
   },
   plugins: [
     react(),
-    VitePWA({
-      registerType: "autoUpdate",
-      injectRegister: 'auto',
-      manifest: false,
-      workbox: {
-        maximumFileSizeToCacheInBytes: 2000000,
-        globPatterns: ["**/*.{css,html,svg,png,woff2}"],
-        // Não fazer cache de:
-        // - API do Supabase (sempre fresh)
-        // - Google Fonts (CDN externo)
-        navigateFallbackDenylist: [
-          /^https:\/\/pfqruzusjjxyidhqkiob\.supabase\.co\//,
-          /^https:\/\/fonts\.(googleapis|gstatic)\.com\//,
-        ],
-        runtimeCaching: [
-          {
-            urlPattern: ({ request, url }) =>
-              url.origin === self.location.origin && request.destination === "script",
-            handler: "CacheFirst",
-            options: {
-              cacheName: "app-js-on-demand",
-              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 7 },
-              cacheableResponse: { statuses: [200] },
-            },
-          },
-          {
-            // Cache de fonts do Google (CacheFirst — são imutáveis)
-            urlPattern: ({ url }) => url.origin === 'https://fonts.gstatic.com',
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-cache',
-              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // Cache de CSS de fonts (StaleWhileRevalidate)
-            urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'google-fonts-css',
-              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // Imagens e assets estáticos (CacheFirst)
-            urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'images-cache',
-              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
-      },
-      devOptions: {
-        enabled: false,
-      },
-    }),
+    // VitePWA disabled for local Windows development due to path with apostrophe
+    // Enable in CI/CD (Linux) where paths don't have special characters:
+    // VitePWA({
+    //   registerType: "autoUpdate",
+    //   injectRegister: 'auto',
+    //   manifest: false,
+    //   workbox: { ... },
+    //   devOptions: { enabled: false },
+    // }),
   ],
   };
 });

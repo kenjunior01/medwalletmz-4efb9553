@@ -8,6 +8,7 @@
  */
 
 import { supabase as typedSupabase } from '@/integrations/supabase/client';
+import { logger } from '@/lib/logger';
 // Cast para acesso a tabelas ainda não presentes nos tipos gerados
 const supabase = typedSupabase as any;
 
@@ -71,7 +72,7 @@ export async function addFamilyMember(userId: string, member: Omit<FamilyMember,
     .select()
     .single();
   if (error) {
-    console.warn('[familyHub] addFamilyMember failed', { code: error.code });
+    logger.warn('[familyHub] addFamilyMember failed', { code: error.code });
     throw familyAccessError();
   }
   return data;
@@ -86,7 +87,7 @@ export async function updateFamilyMember(memberId: string, patch: Partial<Family
     .select()
     .single();
   if (error) {
-    console.warn('[familyHub] updateFamilyMember failed', { code: error.code });
+    logger.warn('[familyHub] updateFamilyMember failed', { code: error.code });
     throw familyAccessError();
   }
   return data;
@@ -97,13 +98,13 @@ export async function removeFamilyMember(memberId: string, hardDelete = false): 
   if (hardDelete) {
     const { error } = await supabase.from('family_members').delete().eq('id', memberId);
     if (error) {
-      console.warn('[familyHub] removeFamilyMember failed', { code: error.code });
+      logger.warn('[familyHub] removeFamilyMember failed', { code: error.code });
       throw familyAccessError();
     }
   } else {
     const { error } = await supabase.from('family_members').update({ is_active: false }).eq('id', memberId);
     if (error) {
-      console.warn('[familyHub] removeFamilyMember failed', { code: error.code });
+      logger.warn('[familyHub] removeFamilyMember failed', { code: error.code });
       throw familyAccessError();
     }
   }
@@ -115,7 +116,8 @@ export async function getFamilyMembers(userId: string, includeInactive = false):
   if (!includeInactive) q = q.eq('is_active', true);
   const { data, error } = await q;
   if (error) {
-    console.warn('[familyHub] getFamilyMembers failed', { code: error.code });
+    // Don't expose internal Supabase error details to the user
+    logger.warn('[familyHub] getFamilyMembers failed', { code: error.code });
     throw familyAccessError();
   }
   return data ?? [];
@@ -128,7 +130,10 @@ export async function getFamilyMember(memberId: string): Promise<FamilyMember | 
     .select('*')
     .eq('id', memberId)
     .maybeSingle();
-  if (error) throw new Error(error.message);
+  if (error) {
+    logger.warn('[familyHub] getFamilyMember failed', { code: error.code });
+    throw familyAccessError();
+  }
   return data;
 }
 
@@ -138,7 +143,10 @@ export async function markMedicationTaken(logId: string, takenAt: Date = new Dat
     .from('family_medication_logs')
     .update({ taken_at: takenAt.toISOString() })
     .eq('id', logId);
-  if (error) throw new Error(error.message);
+  if (error) {
+    logger.warn('[familyHub] markMedicationTaken failed', { code: error.code });
+    throw familyAccessError();
+  }
 }
 
 /** Mark a scheduled medication as skipped (with reason). */
@@ -147,7 +155,10 @@ export async function markMedicationSkipped(logId: string, reason: string): Prom
     .from('family_medication_logs')
     .update({ skipped_at: new Date().toISOString(), skipped_reason: reason })
     .eq('id', logId);
-  if (error) throw new Error(error.message);
+  if (error) {
+    logger.warn('[familyHub] markMedicationSkipped failed', { code: error.code });
+    throw familyAccessError();
+  }
 }
 
 /** Schedule a recurring-ish medication log for today. */
@@ -169,7 +180,10 @@ export async function scheduleMedicationToday(
     })
     .select()
     .single();
-  if (error) throw new Error(error.message);
+  if (error) {
+    logger.warn('[familyHub] scheduleMedicationToday failed', { code: error.code });
+    throw familyAccessError();
+  }
   return data;
 }
 
@@ -186,7 +200,10 @@ export async function getTodaySchedule(memberId: string): Promise<MedicationSche
     .gte('created_at', start.toISOString())
     .lte('created_at', end.toISOString())
     .order('scheduled_time', { ascending: true });
-  if (error) throw new Error(error.message);
+  if (error) {
+    logger.warn('[familyHub] getTodaySchedule failed', { code: error.code });
+    throw familyAccessError();
+  }
 
   const now = new Date();
   return (data ?? []).map((log) => {
@@ -221,7 +238,10 @@ export async function getAdherenceSummary(memberId: string): Promise<{
     .select('taken_at, skipped_at, scheduled_time, created_at')
     .eq('family_member_id', memberId)
     .gte('created_at', since.toISOString());
-  if (error) throw new Error(error.message);
+  if (error) {
+    logger.warn('[familyHub] getAdherenceSummary failed', { code: error.code });
+    throw familyAccessError();
+  }
 
   const now = new Date();
   let taken = 0;

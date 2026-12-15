@@ -29,9 +29,7 @@ export function OnboardingLayout({
 }: OnboardingLayoutProps) {
   const navigate = useNavigate();
   const { country, locale } = useCountry();
-  const displayedCountryName = country?.id === 'GB'
-    ? country.name
-    : countryName || country?.name || 'United Kingdom';
+  const displayedCountryName = countryName || country?.name || 'Global';
   const isEnglish = locale.startsWith('en');
 
   return (

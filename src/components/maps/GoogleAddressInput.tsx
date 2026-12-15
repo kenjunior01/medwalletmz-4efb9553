@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label';
 import { MapPin, Loader2 } from "@/components/icons/lucide-compat";
 
 import { logger } from '@/lib/logger';
+import { useCountry } from '@/contexts/CountryContext';
 interface Props {
   value: string;
   onChange: (value: string, info?: { lat: number; lng: number; neighborhood?: string }) => void;
@@ -18,9 +19,11 @@ declare global {
 }
 
 export function GoogleAddressInput({ value, onChange, placeholder, label = "Endereço de Entrega" }: Props) {
+  const { country } = useCountry();
   const inputRef = useRef<HTMLInputElement>(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const countryCode = country?.id || 'MZ';
 
   useEffect(() => {
     const apiKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
@@ -36,17 +39,18 @@ export function GoogleAddressInput({ value, onChange, placeholder, label = "Ende
 
     const script = document.createElement('script');
     script.id = scriptId;
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&language=pt&region=MZ`;
+    const countryCode = country?.id || 'MZ';
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&language=pt&region=${countryCode}`;
     script.async = true;
     script.onload = () => setScriptLoaded(true);
     document.head.appendChild(script);
-  }, []);
+  }, [country?.id]);
 
   useEffect(() => {
     if (!scriptLoaded || !inputRef.current) return;
 
     const autocomplete = new window.google.maps.places.Autocomplete(inputRef.current, {
-      componentRestrictions: { country: 'MZ' },
+      componentRestrictions: { country: country?.id || 'MZ' },
       fields: ['formatted_address', 'geometry', 'name'],
     });
 
@@ -94,7 +98,7 @@ export function GoogleAddressInput({ value, onChange, placeholder, label = "Ende
         const apiKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
 
         try {
-          const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}&language=pt&region=MZ`);
+          const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}&language=pt&region=${countryCode}`);
           const data = await res.json();
           if (data.results?.[0]) {
             const result = data.results[0];

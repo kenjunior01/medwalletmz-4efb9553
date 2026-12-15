@@ -333,7 +333,7 @@ function WorkerHome() {
                     {b.customer_name ?? b.service_type}
                   </p>
                   <p className="text-xs text-slate-400">
-                    {b.scheduled_date ? new Date(b.scheduled_date).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
+                    {b.scheduled_date ? new Date(b.scheduled_date).toLocaleDateString(country?.default_locale || 'pt', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
                   </p>
                 </div>
                 <span className={cn(
@@ -499,7 +499,7 @@ function PromoterHome() {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-white truncate">{c.referral_code}</p>
                   <p className="text-xs text-slate-400">
-                    {c.created_at ? new Date(c.created_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }) : '—'}
+                    {c.created_at ? new Date(c.created_at).toLocaleDateString(country?.default_locale || 'pt', { day: '2-digit', month: 'short' }) : '—'}
                   </p>
                 </div>
                 <span className="text-xs text-emerald-400 font-bold">+{c.reward_amount ?? 0}</span>

@@ -35,6 +35,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCountry } from '@/contexts/CountryContext';
+import type { Country } from '@/contexts/CountryContext';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -726,7 +727,7 @@ export default function AdminCuration() {
                     </div>
                     {auditQuery.isLoading ? <Skeleton className="h-16" /> : auditQuery.data?.length ? (
                       <div className="space-y-2 max-h-52 overflow-y-auto">
-                        {auditQuery.data.map((log) => <AuditRow key={log.id} log={log} />)}
+                        {auditQuery.data.map((log) => <AuditRow key={log.id} log={log} country={country} />)}
                       </div>
                     ) : (
                       <p className="text-xs text-muted-foreground">Sem alterações registadas ainda.</p>
@@ -899,13 +900,13 @@ function ImagePreview({ proposal }: { proposal: Proposal }) {
   );
 }
 
-function AuditRow({ log }: { log: AuditLog }) {
+function AuditRow({ log, country }: { log: AuditLog; country: Country | null }) {
   const entries = Object.entries(log.changes ?? {});
   return (
     <div className="rounded-md border p-2 text-xs">
       <div className="flex items-center justify-between gap-2">
         <Badge variant="outline" className="text-[10px]">{log.action}</Badge>
-        <span className="text-muted-foreground">{new Date(log.created_at).toLocaleString('pt-MZ')}</span>
+        <span className="text-muted-foreground">{new Date(log.created_at).toLocaleString(country?.default_locale || 'pt')}</span>
       </div>
       <div className="mt-1 space-y-0.5">
         {entries.slice(0, 6).map(([key, value]) => (

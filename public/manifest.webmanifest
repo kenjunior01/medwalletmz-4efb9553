@@ -1,7 +1,7 @@
 {
-  "name": "MedWallet — Your health, organised",
+  "name": "MedWallet — Your health, organised globally",
   "short_name": "MedWallet",
-  "description": "A global platform for organising health information and care, launching first in the United Kingdom.",
+  "description": "A global platform for organising health information and care. Available in 30+ countries with local payments, languages, and health services.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,7 +9,7 @@
   "orientation": "portrait-primary",
   "background_color": "#F0F4FF",
   "theme_color": "#1E6B9C",
-  "lang": "en-GB",
+  "lang": "en",
   "dir": "ltr",
   "categories": ["health", "medical", "lifestyle", "shopping"],
   "id": "/?source=pwa",
@@ -56,7 +56,7 @@
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "MedWallet — Your health, organised"
+      "label": "MedWallet — Your health, organised globally"
     }
   ],
   "protocol_handlers": [

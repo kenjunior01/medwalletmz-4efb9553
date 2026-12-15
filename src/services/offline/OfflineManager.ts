@@ -557,9 +557,26 @@ class OfflineManager {
     Object.values(STORAGE_KEYS).forEach((key) => {
       safeRemoveItem(key);
     });
+    // Also clear any other user-specific localStorage keys
+    const keysToRemove = [
+      'mz_offline_facilities',
+      'mz_offline_facilities_ts',
+      'mz_offline_doctors',
+      'mz_offline_doctors_ts',
+    ];
+    keysToRemove.forEach(key => safeRemoveItem(key));
+    
     this.queue = [];
     this.persistQueue();
     logger.info('[OfflineManager] Cache cleared (including encrypted data)');
+  }
+
+  /** Clear cache for a specific user (called on user switch) */
+  async clearUserCache(userId: string): Promise<void> {
+    const currentOwner = safeGetItem<string | null>(STORAGE_KEYS.owner, null);
+    if (currentOwner === userId) {
+      await this.clearCache();
+    }
   }
 
   // ── Queue Info ─────────────────────────────────────────────────────────

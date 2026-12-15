@@ -1,17 +1,114 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import {
   Globe, Key, CreditCard, MapPin, Lock, BellRing, Palette, ChevronRight, ShieldCheck,
+  Smartphone, QrCode, Loader2, AlertTriangle, CheckCircle2,
 } from '@/components/icons/lucide-compat';
 import { LowDataToggle } from "@/components/profile/LowDataToggle";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { useCountry } from "@/contexts/CountryContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { logger } from '@/lib/logger';
 import { containerVariants, itemVariants } from './constants';
 
 export function SecurityTab() {
   const navigate = useNavigate();
   const { t } = useCountry();
+  const { user, hasRole } = useAuth();
+  const isAdmin = hasRole('admin');
+  const [mfaEnabled, setMfaEnabled] = useState(false);
+  const [mfaLoading, setMfaLoading] = useState(false);
+  const [mfaSecret, setMfaSecret] = useState<string | null>(null);
+  const [showMfaSetup, setShowMfaSetup] = useState(false);
+  const [mfaCode, setMfaCode] = useState('');
+
+  // Load MFA status on mount
+  useEffect(() => {
+    if (user) {
+      checkMfaStatus();
+    }
+  }, [user]);
+
+  const checkMfaStatus = async () => {
+    if (!user) return;
+    try {
+      const { data } = await supabase
+        .from('user_mfa')
+        .select('enabled')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      setMfaEnabled(data?.enabled ?? false);
+    } catch (err) {
+      logger.warn('Failed to check MFA status:', { error: err });
+    }
+  };
+
+  const enableMfa = async () => {
+    if (!user) return;
+    setMfaLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('mfa-setup', {
+        body: { user_id: user.id, action: 'generate' },
+      });
+      if (error) throw error;
+      if (data?.secret) {
+        setMfaSecret(data.secret);
+        setShowMfaSetup(true);
+      }
+    } catch (err) {
+      logger.error('Failed to generate MFA secret:', { error: err });
+      toast.error(t('security.mfa_setup_failed') ?? 'Failed to set up MFA. Please try again.');
+    } finally {
+      setMfaLoading(false);
+    }
+  };
+
+  const confirmMfa = async () => {
+    if (!user || !mfaCode || mfaCode.length !== 6) {
+      toast.error(t('security.invalid_code') ?? 'Please enter a valid 6-digit code.');
+      return;
+    }
+    setMfaLoading(true);
+    try {
+      const { error } = await supabase.functions.invoke('mfa-setup', {
+        body: { user_id: user.id, action: 'verify', code: mfaCode, secret: mfaSecret },
+      });
+      if (error) throw error;
+      setMfaEnabled(true);
+      setShowMfaSetup(false);
+      setMfaSecret(null);
+      setMfaCode('');
+      toast.success(t('security.mfa_enabled') ?? 'MFA enabled successfully!');
+    } catch (err) {
+      logger.error('Failed to verify MFA code:', { error: err });
+      toast.error(t('security.invalid_code') ?? 'Invalid code. Please try again.');
+    } finally {
+      setMfaLoading(false);
+    }
+  };
+
+  const disableMfa = async () => {
+    if (!user) return;
+    if (!confirm(t('security.mfa_disable_confirm') ?? 'Are you sure you want to disable MFA? This will make your account less secure.')) return;
+    setMfaLoading(true);
+    try {
+      const { error } = await supabase.functions.invoke('mfa-setup', {
+        body: { user_id: user.id, action: 'disable' },
+      });
+      if (error) throw error;
+      setMfaEnabled(false);
+      toast.success(t('security.mfa_disabled') ?? 'MFA disabled.');
+    } catch (err) {
+      logger.error('Failed to disable MFA:', { error: err });
+      toast.error(t('security.mfa_disable_failed') ?? 'Failed to disable MFA. Please try again.');
+    } finally {
+      setMfaLoading(false);
+    }
+  };
 
   return (
     <motion.div
@@ -43,6 +140,132 @@ export function SecurityTab() {
       >
         <LowDataToggle />
       </motion.div>
+
+      {/* MFA for Admins */}
+      {isAdmin && (
+        <motion.section
+          variants={itemVariants}
+          className="bg-card rounded-xl border border-border overflow-hidden"
+          aria-labelledby="mfa-heading"
+        >
+          <div className="px-4 py-3 border-b border-border">
+            <h3 id="mfa-heading" className="text-xs font-black uppercase tracking-widest text-muted-foreground/60 flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+              {t('security.mfa_title') ?? 'Two-Factor Authentication (Admin)'}
+            </h3>
+          </div>
+          <div className="p-4 space-y-4">
+            {!mfaEnabled && !showMfaSetup ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-amber-50 border border-amber-200">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
+                      <AlertTriangle className="h-5 w-5 text-amber-600" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-amber-800">{t('security.mfa_not_enabled') ?? 'MFA not enabled'}</p>
+                      <p className="text-sm text-amber-700">{t('security.mfa_admin_required') ?? 'Required for admin accounts to protect sensitive data.'}</p>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={enableMfa}
+                    disabled={mfaLoading}
+                    className="min-h-[44px] gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    {mfaLoading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        {t('common.loading') ?? 'Setting up...'}
+                      </>
+                    ) : (
+                      <>
+                        <ShieldCheck className="h-4 w-4" />
+                        {t('security.enable_mfa') ?? 'Enable MFA'}
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            ) : showMfaSetup && mfaSecret ? (
+              <div className="space-y-4">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <p className="font-semibold text-blue-800 mb-2">{t('security.mfa_setup_title') ?? 'Scan QR code with authenticator app'}</p>
+                  <p className="text-sm text-blue-700 mb-4">{t('security.mfa_setup_desc') ?? 'Use Google Authenticator, Authy, or 1Password to scan this code.'}</p>
+                  <div className="flex justify-center">
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`otpauth://totp/MedWallet:${user?.email}?secret=${mfaSecret}&issuer=MedWallet`)}`}
+                      alt={t('security.mfa_qr_alt') ?? 'MFA QR Code'}
+                      className="rounded-lg bg-white p-2 border"
+                    />
+                  </div>
+                  <p className="text-xs text-blue-600 mt-2 font-mono break-all">{mfaSecret}</p>
+                </div>
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-slate-700">{t('security.enter_code') ?? 'Enter 6-digit code from app'}</label>
+                  <input
+                    type="text"
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    maxLength={6}
+                    placeholder="000000"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-center tracking-widest text-lg"
+                    autoComplete="one-time-code"
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={confirmMfa}
+                      disabled={mfaLoading || mfaCode.length !== 6}
+                      className="flex-1 min-h-[44px] gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    >
+                      {mfaLoading ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          {t('common.verifying') ?? 'Verifying...'}
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="h-4 w-4" />
+                          {t('security.confirm') ?? 'Confirm'}
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={() => { setShowMfaSetup(false); setMfaSecret(null); setMfaCode(''); }}
+                      disabled={mfaLoading}
+                      className="flex-1 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+                    >
+                      {t('common.cancel') ?? 'Cancel'}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                      <ShieldCheck className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-emerald-800">{t('security.mfa_enabled') ?? 'MFA enabled'}</p>
+                      <p className="text-sm text-emerald-700">{t('security.mfa_enabled_desc') ?? 'Your admin account is protected with two-factor authentication.'}</p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    onClick={disableMfa}
+                    disabled={mfaLoading}
+                    className="text-destructive hover:bg-destructive/10 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
+                  >
+                    {t('security.disable_mfa') ?? 'Disable MFA'}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </motion.section>
+      )}
 
       {/* Change Password */}
       <motion.div

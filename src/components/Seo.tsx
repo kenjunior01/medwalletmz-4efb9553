@@ -23,3 +23,6 @@ export function Seo({ title, description, path }: SeoProps) {
     </Helmet>
   );
 }
+
+// Alias for backward compatibility with Landing.tsx
+export const SEOHead = Seo;

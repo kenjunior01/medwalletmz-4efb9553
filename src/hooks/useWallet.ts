@@ -25,29 +25,29 @@ async function fetchWallet(userId: string): Promise<WalletData> {
     .maybeSingle();
 
   if (!data) {
-    // Ensure wallet exists - now with country_id from profile
-    const { data: profile } = await (supabase as any).from('profiles').select('country_id').eq('user_id', userId).maybeSingle();
-    const defaultCountry = profile?.country_id || 'MZ';
-    const { data: country } = await (supabase as any)
-      .from('countries')
-      .select('currency_code')
-      .eq('id', defaultCountry)
-      .maybeSingle();
-    const defaultCurrency = country?.currency_code || FALLBACK_CURRENCY_BY_COUNTRY[defaultCountry] || 'USD';
+  // Ensure wallet exists - now with country_id from profile
+  const { data: profile } = await (supabase as any).from('profiles').select('country_id').eq('user_id', userId).maybeSingle();
+  const defaultCountry = profile?.country_id || '';
+  const { data: country } = await (supabase as any)
+    .from('countries')
+    .select('currency_code')
+    .eq('id', defaultCountry)
+    .maybeSingle();
+  const defaultCurrency = country?.currency_code || FALLBACK_CURRENCY_BY_COUNTRY[defaultCountry] || 'USD';
 
-    await (supabase as any).from('wallets').insert({
-      user_id: userId,
-      country_id: defaultCountry,
-      currency: defaultCurrency,
-      balance_mzn: 0,
-      total_deposited: 0,
-      total_spent: 0
-    });
+  await (supabase as any).from('wallets').insert({
+    user_id: userId,
+    country_id: defaultCountry,
+    currency: defaultCurrency,
+    balance_mzn: 0,
+    total_deposited: 0,
+    total_spent: 0
+  });
 
-    return { balance: 0, total_deposited: 0, total_spent: 0, currency: defaultCurrency, country_id: defaultCountry };
+  return { balance: 0, total_deposited: 0, total_spent: 0, currency: defaultCurrency, country_id: defaultCountry };
   }
 
-  const currency = data.currency || FALLBACK_CURRENCY_BY_COUNTRY[data.country_id || 'MZ'] || 'USD';
+  const currency = data.currency || FALLBACK_CURRENCY_BY_COUNTRY[data.country_id || ''] || 'USD';
   return {
     balance: Number(data.balance_mzn || 0),
     total_deposited: Number(data.total_deposited || 0),
@@ -99,7 +99,7 @@ export function useWallet() {
   const deposit = useCallback(async (amount: number, method?: string) => {
     if (!user) throw new Error('Sem sessão');
     const { data: profile } = await (supabase as any).from('profiles').select('country_id').eq('user_id', user.id).maybeSingle();
-    const { data: country } = await (supabase as any).from('countries').select('config').eq('id', profile?.country_id || 'MZ').maybeSingle();
+    const { data: country } = await (supabase as any).from('countries').select('config').eq('id', profile?.country_id || '').maybeSingle();
     const preferredMethod = method || country?.config?.payment_methods?.[0]?.id || 'wallet';
     const { data, error } = await (supabase as any).rpc('wallet_deposit', {
       _user_id: user.id, _amount: amount, _method: preferredMethod,

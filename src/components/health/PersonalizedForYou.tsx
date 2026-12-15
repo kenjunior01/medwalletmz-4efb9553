@@ -105,7 +105,8 @@ export function PersonalizedForYou() {
 
     // 3) Sugerir artigo educacional (Malária em África, ou genérico)
     const malariaArticle = articles?.find((a: any) => a.slug?.includes("malaria"));
-    if (malariaArticle && country?.id === 'MZ' && Math.random() > 0.5) {
+    const malariaRegions = ['MZ', 'AO', 'TZ', 'KE', 'UG', 'RW', 'ET', 'NG', 'GH', 'CI', 'SN', 'CM', 'CD', 'ZW'];
+    if (malariaArticle && malariaRegions.includes(country?.id || '') && Math.random() > 0.5) {
       return {
         kind: "article",
         slug: malariaArticle.slug,
@@ -129,7 +130,8 @@ export function PersonalizedForYou() {
     // 4) Weather Insight (Google Weather API) - Adaptativo por país
     const month = new Date().getHours(); // Just a variation or use month
     const currentMonth = new Date().getMonth();
-    const isRainySeason = country?.id === 'MZ' && (currentMonth >= 10 || currentMonth <= 3);
+    const rainySeasonRegions = ['MZ', 'TZ', 'KE', 'UG', 'RW', 'ET', 'NG', 'GH', 'SN', 'CI', 'CM', 'CD', 'AO', 'ZW', 'ZA', 'MA', 'EG'];
+    const isRainySeason = rainySeasonRegions.includes(country?.id || '') && (currentMonth >= 10 || currentMonth <= 3);
 
     if (isRainySeason) {
       return {

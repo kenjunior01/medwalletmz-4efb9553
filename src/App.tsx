@@ -42,10 +42,11 @@ const RegistrationWizard = lazy(() => import("./pages/RegistrationWizard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 // A app abre diretamente na raiz — sem landing page intermédia.
-// No Reino Unido (região de lançamento) mostra UkHome; nas restantes, Home.
+// Mostra Home genérica; UkHome apenas se o utilizador selecionar explicitamente GB.
 function AppHome() {
-  const { country } = useCountry();
-  return country?.id === 'GB' ? <UkHome /> : <Home />;
+  const { country, hasExplicitSelection } = useCountry();
+  // Only show UkHome if user explicitly selected GB
+  return hasExplicitSelection && country?.id === 'GB' ? <UkHome /> : <Home />;
 }
 
 // ---- Páginas principais (lazy-loaded) ----

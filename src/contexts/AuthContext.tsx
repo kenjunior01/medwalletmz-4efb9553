@@ -172,8 +172,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (_event === 'SIGNED_OUT') {
             void offlineManager.clearCache();
           }
-          // Auto-cache critical data for offline access on sign-in
+          // Clear previous user's cache on new sign-in
           if (_event === 'SIGNED_IN' && session?.user) {
+            void offlineManager.clearUserCache(session.user.id);
             offlineManager.init();
             // Defer heavy offline caching to avoid blocking post-login UI
             const deferCache = () => offlineManager.cacheAll(session.user.id).catch((e) => { logger.warn('Failed to cache data offline', { error: e }); });
@@ -234,7 +235,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         emailRedirectTo: redirectUrl,
         data: {
           full_name: fullName,
-          country_id: countryId || 'MZ',
+          country_id: countryId || '',
           phone: phone || null,
           user_type: userType || 'patient',
         }
@@ -326,8 +327,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     // Analytics: reset identity on sign-out
     resetAnalytics().catch((e) => { logger.warn('Analytics reset failed', { error: e }); });
-    await supabase.auth.signOut();
     await offlineManager.clearCache();
+    await supabase.auth.signOut();
     setUser(null);
     setSession(null);
     setRoles([]);

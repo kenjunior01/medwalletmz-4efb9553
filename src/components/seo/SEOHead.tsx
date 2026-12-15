@@ -9,8 +9,8 @@ interface SEOHeadProps {
 }
 
 export function SEOHead({
-  title = 'MedWallet — Your health, organised',
-  description = 'A global platform for organising health information and care, launching first in the United Kingdom.',
+  title = 'MedWallet — Your health, organised globally',
+  description = 'A global platform for organising health information and care. Available in 30+ countries with local payments, languages, and health services.',
   path = '/',
   type = 'website',
   image = 'https://medwalletmz.online/og-image.png',

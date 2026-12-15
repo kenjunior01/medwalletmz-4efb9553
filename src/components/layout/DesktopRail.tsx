@@ -107,8 +107,8 @@ export function DesktopRail() {
   const { wallet } = useWallet();
   const { userType } = useUserType();
   const { country } = useCountry();
-  const currencyCode = wallet?.currency || country?.currency_code || 'GBP';
-  const locale = country?.default_locale || 'en-GB';
+  const currencyCode = wallet?.currency || country?.currency_code || 'USD';
+  const locale = country?.default_locale || 'en';
 
   if (!user) {
     return (

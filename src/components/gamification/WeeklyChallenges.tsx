@@ -6,11 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { useCountry } from "@/contexts/CountryContext";
 
 export function WeeklyChallenges() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { country } = useCountry();
+  const locale = country?.default_locale || 'pt';
 
   const { data: challenges } = useQuery({
     queryKey: ['active-challenges'],
@@ -157,7 +160,7 @@ export function WeeklyChallenges() {
 
               <div className="flex items-center gap-1 mt-2 text-[10px] text-muted-foreground">
                 <Clock className="h-3 w-3" />
-                Termina {new Date(challenge.ends_at).toLocaleDateString('pt-MZ', { weekday: 'short' })}
+                Termina {new Date(challenge.ends_at).toLocaleDateString(locale, { weekday: 'short' })}
               </div>
             </div>
           );
