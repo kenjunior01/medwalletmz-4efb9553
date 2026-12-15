@@ -50,6 +50,7 @@
 - [ ] Validar serviços Google no domínio autorizado (verificação ao vivo indisponível no ambiente de testes).
 
 # Instituições do Reino Unido
-- [ ] Criar diretório simples por localidade com informação Google consultada sob pedido, sem copiar o catálogo Google.
-- [ ] Importar instituições de fontes oficiais licenciadas por região, mantendo origem e cobertura explícitas (escolha confirmada pelo utilizador).
-- [ ] Integrar navegação, verificar permissões, testes e apresentação; Google ao vivo exige verificação no domínio autorizado.
+- [x] Criar diretório por localidade com informação Google consultada sob pedido, sem copiar o catálogo Google.
+- [x] Importar 54.547 registos de sete fontes oficiais licenciadas, mantendo códigos, origem e cobertura explícitas.
+- [x] Integrar navegação, verificar hospital real no computador/telemóvel e ações por sessão; 13 testes e importação real aprovados.
+- [ ] Confirmar pesquisa/detalhes Google no domínio autorizado: verificação ao vivo indisponível no ambiente de testes.
