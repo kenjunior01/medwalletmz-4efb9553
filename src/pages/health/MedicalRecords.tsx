@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { detectText } from '@/lib/googleVision';
 import { useCountry } from '@/contexts/CountryContext';
+import { createPrivateUploadPath, validateMedicalUpload } from '@/lib/secureUpload';
 
 const TYPE_LABELS_PT: Record<string, string> = {
   exam: 'Exame', report: 'Relatório', imaging: 'Imagem', lab: 'Laboratório', other: 'Outro',
@@ -113,8 +114,13 @@ export default function MedicalRecords() {
       let fileUrl: string | null = null;
       let fileMime: string | null = null;
       if (file) {
-        const path = `${user.id}/${Date.now()}-${file.name}`;
-        const { error: upErr } = await supabase.storage.from('medical-records').upload(path, file);
+        validateMedicalUpload(file, 'document');
+        const path = createPrivateUploadPath(user.id, file, 'medical-records');
+        const { error: upErr } = await supabase.storage.from('medical-records').upload(path, file, {
+          cacheControl: '60',
+          upsert: false,
+          contentType: file.type,
+        });
         if (upErr) throw upErr;
         fileUrl = path;
         fileMime = file.type;

@@ -19,6 +19,7 @@ const supabase = typedSupabase as any;
 import { nemotronChat, isNemotronAvailable } from '@/lib/nemotron';
 
 import { logger } from '@/lib/logger';
+import { createPrivateUploadPath, validateMedicalUpload } from '@/lib/secureUpload';
 export type ProcessingStatus = 'pending' | 'transcribing' | 'analyzing' | 'completed' | 'failed';
 
 export type DetectedMood = 'happy' | 'calm' | 'sad' | 'anxious' | 'angry' | 'neutral' | 'tired';
@@ -151,10 +152,8 @@ function pickMimeType(): string | undefined {
 /* ---------- Upload ---------- */
 
 export async function uploadVoiceAudio(userId: string, blob: Blob): Promise<string> {
-  const ext = blob.type.includes('wav') ? 'wav'
-    : blob.type.includes('webm') ? 'webm'
-    : blob.type.includes('ogg') ? 'ogg' : 'm4a';
-  const path = `${userId}/${Date.now()}.${ext}`;
+  validateMedicalUpload(new File([blob], 'voice-journal', { type: blob.type }), 'audio');
+  const path = createPrivateUploadPath(userId, new File([blob], 'voice-journal', { type: blob.type }), 'voice-journals');
   const { error } = await supabase.storage.from('voice-journals').upload(path, blob, {
     contentType: blob.type,
     cacheControl: '3600',

@@ -9,6 +9,7 @@ const supabase = typedSupabase as any;
 import { nemotronChat, nemotronEmbed, isNemotronAvailable } from '@/lib/nemotron';
 
 import { logger } from '@/lib/logger';
+import { createPrivateUploadPath, validateMedicalUpload } from '@/lib/secureUpload';
 export type ScanType = 'prescription' | 'lab_result' | 'medicine_label' | 'doctor_note' | 'vaccine_card' | 'other';
 
 export interface DetectedMedication {
@@ -58,8 +59,8 @@ export async function uploadScanImage(userId: string, file: File): Promise<strin
   if (authError) throw new Error(authError.message);
   if (!user || user.id !== userId) throw new Error('Não autorizado a carregar esta imagem.');
 
-  const ext = file.name.split('.').pop() || 'jpg';
-  const path = `${userId}/${Date.now()}.${ext}`;
+  validateMedicalUpload(file, 'image');
+  const path = createPrivateUploadPath(userId, file, 'vision-scans');
 
   const { error } = await supabase.storage
     .from('vision-scans')
