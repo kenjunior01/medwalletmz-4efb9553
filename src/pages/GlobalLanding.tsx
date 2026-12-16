@@ -100,6 +100,7 @@ export default function GlobalLanding() {
           <Link to="/auth" className="hidden rounded-full bg-teal-400 px-4 py-2 text-sm font-semibold text-slate-950 sm:inline-flex">
             {t('common.sign_in') || 'Sign in'}
           </Link>
+        </div>
         </header>
 
       <main>
