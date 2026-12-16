@@ -4,6 +4,7 @@ import { Home, Stethoscope, Pill, ClipboardList, ArrowLeft, Search, Compass } fr
 import { Button } from "@/components/ui/button";
 
 import { logger } from '@/lib/logger';
+import { shouldRenderApiNotFound } from '@/lib/apiRoutePolicy';
 const suggestions = [
   { to: "/", label: "Início", icon: Home, tone: "from-primary/20 to-primary/5" },
   { to: "/health/doctors", label: "Médicos", icon: Stethoscope, tone: "from-secondary/20 to-secondary/5" },
@@ -16,6 +17,7 @@ const suggestions = [
 const NotFound = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const isApiRoute = shouldRenderApiNotFound(location.pathname);
 
   useEffect(() => {
     logger.warn("404:", location.pathname);
@@ -31,7 +33,9 @@ const NotFound = () => {
           404
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
-          Essa página ainda não existe no MedWallet. Talvez uma destas te leve onde precisas:
+          {isApiRoute
+            ? 'Este endpoint não existe no MedWallet.'
+            : 'Essa página ainda não existe no MedWallet. Talvez uma destas te leve onde precisas:'}
         </p>
         <code className="mt-2 inline-block text-xs text-muted-foreground/70 bg-muted/50 px-2 py-1 rounded">
           {location.pathname}

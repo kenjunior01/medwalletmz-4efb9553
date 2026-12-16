@@ -712,6 +712,14 @@ const App = () => {
                   <Route path="/lab/register" element={<RegistrationWizard />} />
                   <Route path="/lab/dashboard" element={<ProtectedRoute allowedRoles={['lab']}><LabDashboard /></ProtectedRoute>} />
 
+                  {/* Invalid API/service paths must never render application data or routes. */}
+                  <Route path="/api" element={<NotFound />} />
+                  <Route path="/api/*" element={<NotFound />} />
+                  <Route path="/graphql" element={<NotFound />} />
+                  <Route path="/graphql/*" element={<NotFound />} />
+                  <Route path="/server-status" element={<NotFound />} />
+                  <Route path="/server-status/*" element={<NotFound />} />
+
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 </Suspense>
