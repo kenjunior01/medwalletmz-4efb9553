@@ -20,6 +20,11 @@ export async function isAdminOrInternal(req: Request): Promise<boolean> {
   if (isInternalRequest(req)) return true;
   const identity = await currentUser(req);
   if (!identity) return false;
+  const token = req.headers.get('Authorization')?.slice(7);
+  if (token) {
+    const { data: claimsData, error: claimsError } = await identity.client.auth.getClaims(token);
+    if (claimsError || claimsData?.claims?.aal !== 'aal2') return false;
+  }
   const { data, error } = await identity.client.rpc('has_role', { _user_id: identity.user.id, _role: 'admin' });
   return !error && data === true;
 }

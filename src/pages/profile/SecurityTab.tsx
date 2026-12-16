@@ -23,6 +23,8 @@ export function SecurityTab() {
   const [mfaEnabled, setMfaEnabled] = useState(false);
   const [mfaLoading, setMfaLoading] = useState(false);
   const [mfaSecret, setMfaSecret] = useState<string | null>(null);
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaQrCode, setMfaQrCode] = useState<string | null>(null);
   const [showMfaSetup, setShowMfaSetup] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
 
@@ -36,12 +38,9 @@ export function SecurityTab() {
   const checkMfaStatus = async () => {
     if (!user) return;
     try {
-      const { data } = await supabase
-        .from('user_mfa')
-        .select('enabled')
-        .eq('user_id', user.id)
-        .maybeSingle();
-      setMfaEnabled(data?.enabled ?? false);
+      const { data, error } = await supabase.auth.mfa.listFactors();
+      if (error) throw error;
+      setMfaEnabled((data?.totp ?? []).some((factor) => factor.status === 'verified'));
     } catch (err) {
       logger.warn('Failed to check MFA status:', { error: err });
     }
@@ -51,12 +50,15 @@ export function SecurityTab() {
     if (!user) return;
     setMfaLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('mfa-setup', {
-        body: { user_id: user.id, action: 'generate' },
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: 'MedWallet',
       });
       if (error) throw error;
-      if (data?.secret) {
-        setMfaSecret(data.secret);
+      if (data?.totp?.secret) {
+        setMfaFactorId(data.id);
+        setMfaSecret(data.totp.secret);
+        setMfaQrCode(data.totp.qr_code);
         setShowMfaSetup(true);
       }
     } catch (err) {
@@ -68,19 +70,27 @@ export function SecurityTab() {
   };
 
   const confirmMfa = async () => {
-    if (!user || !mfaCode || mfaCode.length !== 6) {
+    if (!user || !mfaFactorId || !mfaCode || mfaCode.length !== 6) {
       toast.error(t('security.invalid_code') ?? 'Please enter a valid 6-digit code.');
       return;
     }
     setMfaLoading(true);
     try {
-      const { error } = await supabase.functions.invoke('mfa-setup', {
-        body: { user_id: user.id, action: 'verify', code: mfaCode, secret: mfaSecret },
+      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({
+        factorId: mfaFactorId,
       });
-      if (error) throw error;
+      if (challengeError) throw challengeError;
+      const { error: verifyError } = await supabase.auth.mfa.verify({
+        factorId: mfaFactorId,
+        challengeId: challenge.id,
+        code: mfaCode,
+      });
+      if (verifyError) throw verifyError;
       setMfaEnabled(true);
       setShowMfaSetup(false);
       setMfaSecret(null);
+      setMfaQrCode(null);
+      setMfaFactorId(null);
       setMfaCode('');
       toast.success(t('security.mfa_enabled') ?? 'MFA enabled successfully!');
     } catch (err) {
@@ -96,10 +106,14 @@ export function SecurityTab() {
     if (!confirm(t('security.mfa_disable_confirm') ?? 'Are you sure you want to disable MFA? This will make your account less secure.')) return;
     setMfaLoading(true);
     try {
-      const { error } = await supabase.functions.invoke('mfa-setup', {
-        body: { user_id: user.id, action: 'disable' },
+      const { data, error: listError } = await supabase.auth.mfa.listFactors();
+      if (listError) throw listError;
+      const verifiedFactor = (data?.totp ?? []).find((factor) => factor.status === 'verified');
+      if (!verifiedFactor) throw new Error('MFA factor not found');
+      const { error: unenrollError } = await supabase.auth.mfa.unenroll({
+        factorId: verifiedFactor.id,
       });
-      if (error) throw error;
+      if (unenrollError) throw unenrollError;
       setMfaEnabled(false);
       toast.success(t('security.mfa_disabled') ?? 'MFA disabled.');
     } catch (err) {
@@ -193,7 +207,7 @@ export function SecurityTab() {
                   <p className="text-sm text-blue-700 mb-4">{t('security.mfa_setup_desc') ?? 'Use Google Authenticator, Authy, or 1Password to scan this code.'}</p>
                   <div className="flex justify-center">
                     <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`otpauth://totp/MedWallet:${user?.email}?secret=${mfaSecret}&issuer=MedWallet`)}`}
+                      src={mfaQrCode ?? `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg"/>')}`}
                       alt={t('security.mfa_qr_alt') ?? 'MFA QR Code'}
                       className="rounded-lg bg-white p-2 border"
                     />
