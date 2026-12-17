@@ -7083,6 +7083,10 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      ensure_current_user_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       ensure_wallet: {
         Args: { _user_id: string }
         Returns: {

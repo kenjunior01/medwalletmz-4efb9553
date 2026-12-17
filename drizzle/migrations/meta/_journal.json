@@ -71,6 +71,13 @@
       "when": 1797135235459,
       "tag": "0009_extend_uk_official_directory_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797475915812,
+      "tag": "0010_restore_account_profile_provisioning",
+      "breakpoints": true
     }
   ]
 }

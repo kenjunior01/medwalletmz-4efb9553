@@ -54,3 +54,10 @@
 - [x] Importar 54.547 registos de sete fontes oficiais licenciadas, mantendo códigos, origem e cobertura explícitas.
 - [x] Integrar navegação, verificar hospital real no computador/telemóvel e ações por sessão; 13 testes e importação real aprovados.
 - [ ] Confirmar pesquisa/detalhes Google no domínio autorizado: verificação ao vivo indisponível no ambiente de testes.
+
+# Registo Google e email
+- [x] Confirmar métodos ativos, emails e endereços de retorno.
+- [x] Restaurar criação automática e recuperação segura do próprio perfil.
+- [x] Corrigir o retorno de autenticação e preservar o destino de registo.
+- [ ] Executar testes de registo, login e retorno no navegador.
+- [ ] Confirmar consentimento Google e chegada do email com a conta pessoal do utilizador (exige interação do titular).

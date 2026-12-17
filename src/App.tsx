@@ -453,6 +453,7 @@ const App = () => {
 
                   {/* Auth */}
                   <Route path="/auth" element={<Auth />} />
+                  <Route path="/auth/callback" element={<Auth />} />
                   <Route path="/auth/forgot-password" element={<ForgotPassword />} />
                   <Route path="/auth/change-password" element={<ChangePassword />} />
                   <Route path="/manager/login" element={<Suspense fallback={<LoadingScreen />}><ManagerLogin /></Suspense>} />

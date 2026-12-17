@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UserTypeSelector } from '@/components/auth/UserTypeSelector';
 import { logger } from '@/lib/logger';
+import { authErrorMessage, safeAuthNext } from '@/lib/authPolicy';
 // Factory para schemas de validação com mensagens traduzidas
 const makeEmailSchema = (t: (k: string) => string) => z.string().email(t('auth.validation_invalid_email'));
 const makePasswordSchema = (t: (k: string) => string) => z.string().min(6, t('auth.validation_password_min'));
@@ -120,15 +121,7 @@ export default function Auth() {
   const initialTab = useMemo(() => new URLSearchParams(location.search).get('tab'), [location.search]);
   // Security: read nextPath from URL params and validate to prevent open redirect attacks
   const rawNextPath = useMemo(() => new URLSearchParams(location.search).get('next') || '', [location.search]);
-  const safeNextPath = useMemo(() => {
-    if (!rawNextPath) return null;
-    if (!rawNextPath.startsWith('/') || rawNextPath.startsWith('//') || rawNextPath.startsWith('/\\')) return null;
-    // Block protocol-relative and absolute URLs (e.g. javascript:, https:, data:)
-    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawNextPath)) return null;
-    // Block encoded variants that could bypass the above checks
-    if (rawNextPath.includes('%3A') || rawNextPath.includes('%2F%2F')) return null;
-    return rawNextPath;
-  }, [rawNextPath]);
+  const safeNextPath = useMemo(() => safeAuthNext(rawNextPath), [rawNextPath]);
   const mode = useMemo(() => new URLSearchParams(location.search).get('mode'), [location.search]);
 
   useEffect(() => {
@@ -140,7 +133,9 @@ export default function Auth() {
   const goAfterAuth = async (userId?: string | null) => {
     try {
       if (!userId) return navigate(safeNextPath || '/register');
-      if (safeNextPath) return navigate(safeNextPath);
+      const pendingNext = safeAuthNext(localStorage.getItem('pending_auth_next'));
+      localStorage.removeItem('pending_auth_next');
+      if (safeNextPath || pendingNext) return navigate(safeNextPath || pendingNext!);
 
       // Busca perfil e roles simultaneamente para decisão mais inteligente
       const [profileRes, rolesRes] = await Promise.all([
@@ -148,7 +143,7 @@ export default function Auth() {
         supabase.from('user_roles').select('role').eq('user_id', userId)
       ]);
 
-      const hasRoles = rolesRes.data && rolesRes.data.length > 0;
+      const hasRoles = rolesRes.data?.some(({ role }) => role !== 'customer');
       const onboardingDone = profileRes.data?.onboarding_completed;
 
       // Se já tem papéis (médico, farmácia, etc), garantimos que o onboarding está OK
@@ -200,7 +195,7 @@ export default function Auth() {
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
     try {
-      emailSchema.parse(email);
+      emailSchema.parse(email.trim());
     } catch (e) {
       if (e instanceof z.ZodError) newErrors.email = e.issues[0].message;
     }
@@ -255,7 +250,7 @@ export default function Auth() {
     try {
       const { error, user: signedIn } = await signIn(email.trim(), password, referralCode);
       if (error) {
-        toast.error(error.message.includes('Invalid login credentials') ? t('auth.invalid_credentials') : t('common.error'));
+        toast.error(authErrorMessage(error, t('common.error')));
         // Rate limit: após 3 falhas, inicia cooldown de 30s
         const next = failedAttempts + 1;
         setFailedAttempts(next);
@@ -284,9 +279,12 @@ export default function Auth() {
     if (!validateForm()) return;
     setLoading(true);
     try {
+      const destination = safeNextPath || (userType === 'rider' ? '/health/riders' : userType === 'health_worker' ? '/health/workers/profile' : userType === 'promoter' ? '/referrals' : '/register');
+      localStorage.setItem('pending_auth_next', destination);
       const { error, needsEmailConfirmation } = await signUp(email.trim(), password, fullName, referralCode, country?.id, normalizePhone(phone), userType ?? undefined);
       if (error) {
-        toast.error(error.message.includes('already registered') ? t('auth.email_registered') : t('common.error'));
+        localStorage.removeItem('pending_auth_next');
+        toast.error(authErrorMessage(error, t('common.error')));
       } else if (needsEmailConfirmation) {
         setConfirmationPending(true);
         setPassword('');

@@ -5,7 +5,7 @@ import { lovable } from '@/integrations/lovable/index';
 import { offlineManager } from '@/services/offline/OfflineManager';
 import { identifyUser, resetAnalytics } from '@/services/analytics';
 import { trackGaEvent } from '@/lib/analytics';
-import { isAllowedSocialProvider, requiresEmailConfirmation } from '@/lib/authPolicy';
+import { isAllowedSocialProvider, requiresEmailConfirmation, safeAuthNext } from '@/lib/authPolicy';
 import { logError, logInfo, logWarn, newRequestId } from '@/lib/logger';
 
 import { logger } from '@/lib/logger';
@@ -132,6 +132,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      const { error: profileError } = await supabase.rpc('ensure_current_user_profile');
+      if (profileError) logError('auth', 'Não foi possível preparar o perfil', profileError, newRequestId('profile'));
+
       const { data, error } = await supabase
         .from('user_roles')
         .select('role, country_id, province_id')
@@ -168,7 +171,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT' || _event === 'USER_UPDATED') {
-          void loadRoles(session?.user ?? null);
+          setLoading(true);
+          // Run outside the Auth callback: authenticated requests need its session lock released.
+          setTimeout(() => {
+            void loadRoles(session?.user ?? null).finally(() => { if (mounted) setLoading(false); });
+          }, 0);
           if (_event === 'SIGNED_OUT') {
             void offlineManager.clearCache();
           }
@@ -227,7 +234,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signUp = async (email: string, password: string, fullName: string, referralCode?: string, countryId?: string, phone?: string, userType?: 'patient' | 'health_worker' | 'rider' | 'promoter') => {
-    const redirectUrl = `${window.location.origin}/`;
+    const redirectUrl = `${window.location.origin}/auth/callback`;
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -283,6 +290,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = async (email: string, password: string, referralCode?: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
+    if (!error && data.user) {
+      const { error: profileError } = await supabase.rpc('ensure_current_user_profile');
+      if (profileError) return { error: profileError as Error, user: data.user };
+    }
+
     if (!error && data.user && referralCode) {
       await applyReferralCode(referralCode, data.user.id);
     }
@@ -301,20 +313,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (referralCode) {
       localStorage.setItem('pending_referral_code', referralCode);
     }
-    if (nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')) {
-      localStorage.setItem('pending_auth_next', nextPath);
+    const safeNext = safeAuthNext(nextPath ?? null);
+    if (safeNext) {
+      localStorage.setItem('pending_auth_next', safeNext);
     } else {
       localStorage.removeItem('pending_auth_next');
     }
     try {
-      trackGaEvent('login', { method: provider });
       const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: window.location.origin,
+        redirect_uri: `${window.location.origin}/auth/callback`,
         ...(provider === 'google' ? { extraParams: { prompt: 'select_account' } } : {}),
       });
       if (result.error) {
         return { error: result.error instanceof Error ? result.error : new Error(String(result.error)) };
       }
+      trackGaEvent('login', { method: provider });
       return { error: null };
     } catch (e) {
       return { error: e instanceof Error ? e : new Error(String(e)) };
