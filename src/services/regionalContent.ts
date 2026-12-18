@@ -113,18 +113,9 @@ export async function deleteContent(id: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
-/** Increment views counter. */
+/** Counts a view for a signed-in reader; the server checks the content is published. */
 export async function recordView(id: string): Promise<void> {
-  const { error } = await supabase.rpc('increment_content_views', { content_id: id });
-  if (error) {
-    // Fallback: read + update
-    try {
-      const cur = await getContentById(id);
-      if (cur) {
-        await updateContent(id, { views_count: (cur.views_count ?? 0) + 1 });
-      }
-    } catch { /* noop */ }
-  }
+  await supabase.rpc('increment_content_views', { content_id: id });
 }
 
 /** Only authorised managers can adjust campaign counters. */

@@ -21,7 +21,7 @@ const REGIONS = {
 type Category = keyof typeof CATEGORIES;
 type Attribution = { provider?: string; providerUri?: string };
 type Place = {
-  id: string; displayName?: { text?: string }; formattedAddress?: string; businessStatus?: string;
+  id: string; detailToken?: string; displayName?: { text?: string }; formattedAddress?: string; businessStatus?: string;
   internationalPhoneNumber?: string; nationalPhoneNumber?: string; websiteUri?: string; googleMapsUri?: string;
   rating?: number; userRatingCount?: number;
   regularOpeningHours?: { weekdayDescriptions?: string[] };
@@ -116,8 +116,9 @@ export default function UkInstitutions() {
   });
   const details = useQuery({
     queryKey: ['uk-institution', user?.id, selectedId],
-    queryFn: () => lookup<DetailResult>({ action: 'details', placeId: selectedId }),
-    enabled: !!user && !!selectedId && detailStarted, retry: false, gcTime: 0, staleTime: Infinity,
+    queryFn: () => lookup<DetailResult>({ action: 'details', placeId: selectedId,
+      detailToken: search.data?.places.find(p => p.id === selectedId)?.detailToken }),
+    enabled: !!user && !!selectedId && detailStarted && !!search.data?.places.some(p => p.id === selectedId && p.detailToken), retry: false, gcTime: 0, staleTime: Infinity,
     refetchOnWindowFocus: false, refetchOnReconnect: false, refetchOnMount: false,
   });
   function submit(event: React.FormEvent) {

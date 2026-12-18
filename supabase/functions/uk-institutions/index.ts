@@ -1,7 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { currentUser } from '../_shared/requestAuth.ts';
 import { z } from 'npm:zod@3';
-import { isUkPlace, providerMessage, searchBody } from './policy.ts';
+import { isUkPlace, providerMessage, searchBody, signDetailToken, verifyDetailToken } from './policy.ts';
 
 const institutionRequest = z.discriminatedUnion('action', [
   z.object({ action: z.literal('search'),
@@ -9,7 +9,8 @@ const institutionRequest = z.discriminatedUnion('action', [
     category: z.enum(['hospital', 'clinic', 'pharmacy', 'laboratory', 'veterinary']),
     pageToken: z.string().min(1).max(4096).optional(),
   }).strict(),
-  z.object({ action: z.literal('details'), placeId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/) }).strict(),
+  z.object({ action: z.literal('details'), placeId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/),
+    detailToken: z.string().regex(/^\d{10}\.[A-Za-z0-9_-]{43}$/) }).strict(),
 ]);
 
 const GATEWAY = 'https://connector-gateway.lovable.dev/google_maps';
@@ -34,6 +35,12 @@ Deno.serve(async req => {
     const mapsKey = Deno.env.get('GOOGLE_MAPS_API_KEY');
     if (!key || !mapsKey) return json({ error: 'Google Maps connection requires configuration.', requestId }, 503);
     const input = parsed.data;
+    const signingKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!signingKey) return json({ error: 'Institution details require configuration.', requestId }, 503);
+    // Details are fetched only for a place this user received from a United Kingdom search.
+    if (input.action === 'details' && !await verifyDetailToken(signingKey, identity.user.id, input.placeId, input.detailToken)) {
+      return json({ error: 'Search for the institution again to open its details.', requestId }, 403);
+    }
     const search = input.action === 'search';
     const response = await fetch(search ? `${GATEWAY}/places/v1/places:searchText` : `${GATEWAY}/places/v1/places/${input.placeId}`, {
       method: search ? 'POST' : 'GET',
@@ -50,7 +57,9 @@ Deno.serve(async req => {
     const data = await response.json();
     if (search) {
       // Google content stays in this response, never in the permanent platform catalogue.
-      return json({ places: (data.places ?? []).filter(isUkPlace), nextPageToken: data.nextPageToken ?? null,
+      const places = await Promise.all((data.places ?? []).filter(isUkPlace).map(async (place: { id: string }) => ({
+        ...place, detailToken: await signDetailToken(signingKey, identity.user.id, place.id) })));
+      return json({ places, nextPageToken: data.nextPageToken ?? null,
         fetchedAt: new Date().toISOString(), source: 'Google Maps', coverage: 'Search results are not a complete national register.', requestId });
     }
     if (!isUkPlace(data)) return json({ error: 'This institution is outside the United Kingdom.', requestId }, 404);

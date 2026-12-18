@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 
-export async function playElevenLabsSpeech(text: string, voiceId?: string): Promise<HTMLAudioElement> {
+export async function playElevenLabsSpeech(text: string): Promise<HTMLAudioElement> {
   const { data: { session } } = await supabase.auth.getSession();
   const projectId = import.meta.env['VITE_SUPABASE_PROJECT_ID'] as string | undefined;
   const supabaseUrl = (import.meta.env['VITE_SUPABASE_URL'] as string | undefined)
@@ -18,7 +18,7 @@ export async function playElevenLabsSpeech(text: string, voiceId?: string): Prom
       Authorization: `Bearer ${session.access_token}`,
       ...(anonKey ? { apikey: anonKey } : {}),
     },
-    body: JSON.stringify({ text: text.slice(0, 2400), voiceId }),
+    body: JSON.stringify({ text: text.slice(0, 2400) }),
   });
 
   if (!response.ok) {

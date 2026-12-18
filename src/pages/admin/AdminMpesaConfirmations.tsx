@@ -44,7 +44,15 @@ export default function AdminMpesaConfirmations() {
     setBusy(id);
     const { error } = await supabase.rpc('confirm_mpesa_payment', { _id: id, _mpesa_tx_id: txIds[id] || null });
     setBusy(null);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      const reasons: Record<string, string> = {
+        transaction_id_required: 'Indique o ID da transação M-Pesa (8 a 20 letras ou números).',
+        transaction_id_already_used: 'Este ID de transação M-Pesa já foi usado noutro carregamento.',
+        self_confirmation_not_allowed: 'Não pode confirmar o seu próprio carregamento. Peça a outro gestor.',
+      };
+      toast.error(reasons[error.message] ?? error.message);
+      return;
+    }
     toast.success('Pagamento confirmado');
     load();
   };
@@ -96,7 +104,7 @@ export default function AdminMpesaConfirmations() {
 
               <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-2 items-center">
                 <Input
-                  placeholder="ID transação M-Pesa (opcional)"
+                  placeholder="ID da transação M-Pesa (obrigatório)"
                   value={txIds[r.id] || ''}
                   onChange={e => setTxIds(prev => ({ ...prev, [r.id]: e.target.value }))}
                 />

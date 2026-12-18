@@ -19,7 +19,7 @@ export function KlipyBanner({ query }: { query?: string }) {
 
   useEffect(() => {
     // Skip fetching GIFs entirely when data-saver is on (saves ~1-2MB per page load on 3G)
-    if (dataSaverEnabled) {
+    if (dataSaverEnabled || !user) {
       setLoading(false);
       setItems([]);
       return;
@@ -35,7 +35,6 @@ export function KlipyBanner({ query }: { query?: string }) {
           media: 'gifs',
           query: baseQuery,
           per_page: 12,
-          customer_id: user?.id || 'guest',
         },
       });
       if (cancelled) return;

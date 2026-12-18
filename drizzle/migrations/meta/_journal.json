@@ -92,6 +92,13 @@
       "when": 1797563554040,
       "tag": "0012_guard_worker_and_insurer_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797564053761,
+      "tag": "0013_close_selected_self_reward_and_status_gaps",
+      "breakpoints": true
     }
   ]
 }

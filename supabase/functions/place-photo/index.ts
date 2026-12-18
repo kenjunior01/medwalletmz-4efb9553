@@ -1,49 +1,47 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { currentUser } from '../_shared/requestAuth.ts';
+import { isAdminOrInternal } from '../_shared/requestAuth.ts';
 
-// Proxy for Google Places photo. Query: ?name=<photoResourceName>&max=<px>
+// Proxy for a Google Places photo, used only by the administrator catalogue tools.
+// Query: ?name=<photoResourceName>&max=<px>
 const GATEWAY = Deno.env.get('MAPS_GATEWAY_URL') ?? '';
-const GATEWAY_KEY = Deno.env.get('AI_GATEWAY_API_KEY')!;
-const MAPS_KEY = Deno.env.get('GOOGLE_MAPS_API_KEY')!;
+const PHOTO_NAME = /^places\/[A-Za-z0-9_-]{1,256}\/photos\/[A-Za-z0-9_-]{1,512}$/;
+const PHOTO_HOSTS = ['.googleusercontent.com', '.googleapis.com'];
+
+const text = (message: string, status: number) => new Response(message, { status, headers: corsHeaders });
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    if (!await currentUser(req)) return new Response('Sessão necessária', { status: 401, headers: corsHeaders });
+    // Photo lookups are billed, so they are reserved for administrators and server tasks.
+    if (!await isAdminOrInternal(req)) return text('Acesso administrativo necessário', 403);
+    const gatewayKey = Deno.env.get('AI_GATEWAY_API_KEY');
+    const mapsKey = Deno.env.get('GOOGLE_MAPS_API_KEY');
+    if (!GATEWAY || !gatewayKey || !mapsKey) return text('photo unavailable', 503);
+
     const url = new URL(req.url);
-    const name = url.searchParams.get('name');
-    const max = url.searchParams.get('max') || '600';
-    if (!name || !/^places\/[A-Za-z0-9_-]+\/photos\/[A-Za-z0-9_-]+$/.test(name)) return new Response('invalid name', { status: 400, headers: corsHeaders });
+    const name = url.searchParams.get('name') ?? '';
+    if (!PHOTO_NAME.test(name)) return text('invalid name', 400);
+    const requested = Number(url.searchParams.get('max') ?? '600');
+    if (!Number.isInteger(requested) || requested < 100 || requested > 1600) return text('invalid max', 400);
 
-    // Ask Google for signed URL (skip redirect so we can cache)
-    const resp = await fetch(
-      `${GATEWAY}/places/v1/${encodeURI(name)}/media?maxHeightPx=${max}&skipHttpRedirect=true`,
-      {
-        headers: {
-          'Authorization': `Bearer ${GATEWAY_KEY}`,
-          'X-Connection-Api-Key': MAPS_KEY,
-        },
-      },
-    );
-    if (!resp.ok) {
-      return new Response('photo unavailable', { status: 404, headers: corsHeaders });
-    }
-    const j = await resp.json();
-    const photoUri: string | undefined = j.photoUri;
-    if (!photoUri) return new Response('no uri', { status: 404, headers: corsHeaders });
+    const resp = await fetch(`${GATEWAY}/places/v1/${name}/media?maxHeightPx=${requested}&skipHttpRedirect=true`, {
+      headers: { Authorization: `Bearer ${gatewayKey}`, 'X-Connection-Api-Key': mapsKey },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!resp.ok) return text('photo unavailable', 404);
+    const photoUri: unknown = (await resp.json()).photoUri;
+    let target: URL;
+    try { target = new URL(String(photoUri)); } catch { return text('photo unavailable', 404); }
+    // Only Google's own image hosts are fetched from the server.
+    if (target.protocol !== 'https:' || !PHOTO_HOSTS.some(host => target.hostname.endsWith(host))) return text('photo unavailable', 404);
 
-    // Fetch the actual image and stream it (with cache headers)
-    const img = await fetch(photoUri);
-    if (!img.ok) return new Response('img fetch failed', { status: 502, headers: corsHeaders });
-    const buf = await img.arrayBuffer();
-    return new Response(buf, {
-      headers: {
-        ...corsHeaders,
-        'Content-Type': img.headers.get('content-type') || 'image/jpeg',
-        'Cache-Control': 'public, max-age=86400, s-maxage=604800',
-      },
+    const img = await fetch(target, { signal: AbortSignal.timeout(10000) });
+    if (!img.ok) return text('photo unavailable', 502);
+    return new Response(await img.arrayBuffer(), {
+      headers: { ...corsHeaders, 'Content-Type': img.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'private, max-age=86400' },
     });
   } catch (e) {
-    return new Response((e as Error).message, { status: 500, headers: corsHeaders });
+    console.error('place-photo error:', e instanceof Error ? e.name : 'UnknownError');
+    return text('photo unavailable', 500);
   }
 });

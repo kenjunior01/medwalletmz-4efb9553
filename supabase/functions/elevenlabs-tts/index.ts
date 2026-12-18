@@ -2,7 +2,6 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 const DEFAULT_VOICE_ID = 'EXAVITQu4vr4xnSDxMaL'; // Sarah (natural multilingual/Portuguese)
-const ALLOWED_VOICE_RE = /^[A-Za-z0-9]{10,40}$/;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -41,8 +40,8 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => null);
     const text = typeof body?.text === 'string' ? body.text.trim() : '';
-    const rawVoice = typeof body?.voiceId === 'string' ? body.voiceId.trim() : DEFAULT_VOICE_ID;
-    const voiceId = ALLOWED_VOICE_RE.test(rawVoice) ? rawVoice : DEFAULT_VOICE_ID;
+    // The voice is chosen by the platform; a voice sent by the browser is ignored.
+    const voiceId = DEFAULT_VOICE_ID;
 
     if (!text || text.length > 2500) {
       return new Response(JSON.stringify({ error: 'Texto inválido (1 a 2500 caracteres)' }), {
@@ -76,7 +75,7 @@ Deno.serve(async (req) => {
       const errorBody = await response.text();
       console.error(`ElevenLabs TTS failed [${response.status}]: ${errorBody}`);
       return new Response(
-        JSON.stringify({ error: 'Falha ao gerar áudio', status: response.status, details: errorBody }),
+        JSON.stringify({ error: 'Falha ao gerar áudio', status: response.status }),
         { status: response.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
