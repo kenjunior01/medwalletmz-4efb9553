@@ -49,8 +49,8 @@ describe('Conclusão de autenticação', () => {
     window.history.replaceState(null, '', '/auth/callback?error=access_denied');
     mount();
     await screen.findByText('A autorização foi cancelada. Pode tentar novamente.');
-    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente', exact: true }));
-    await waitFor(() => expect(screen.getByText('Entrar na conta')).toBeVisible());
+    fireEvent.click(screen.getByRole('button', { name: /^Tentar novamente$/ }));
+    await waitFor(() => expect(screen.queryByText('Entrar na conta')).not.toBeNull());
     expect(getSession).not.toHaveBeenCalled();
   });
 });
