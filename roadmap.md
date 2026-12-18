@@ -59,5 +59,5 @@
 - [x] Confirmar métodos ativos, emails e endereços de retorno.
 - [x] Restaurar criação automática e recuperação segura do próprio perfil.
 - [x] Corrigir o retorno de autenticação e preservar o destino de registo.
-- [ ] Executar testes de registo, login e retorno no navegador.
-- [ ] Confirmar consentimento Google e chegada do email com a conta pessoal do utilizador (exige interação do titular).
+- [x] Verificar formulário com confirmação simulada, retorno cancelado, perfil de conta temporária e abertura real do Google.
+- [ ] Confirmar consentimento Google, chegada do email e entrada por palavra-passe com a conta pessoal do utilizador (exige interação do titular; alteração da senha temporária recusada pela proteção de autenticação).

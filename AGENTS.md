@@ -13,3 +13,5 @@
 - Keep regional metrics source-dated and server-normalized; unavailable or stale data never becomes fabricated safe weather, low pollen, outbreak claims, or a patient's body temperature.
 - Keep the UK permanent directory sourced from licensed official datasets; Google Places content is fetched on signed-in user intent, never bulk-imported or shown on the Leaflet map, to respect source licensing.
 - Stream official UK CSV sources incrementally and keep only the requested import batch; full-file parsers exceed function memory on the NHS sites dataset.
+
+- Keep signup profile provisioning in public lifecycle functions and an authenticated self-only repair RPC; default roles remain customer and metadata never grants professional privileges.

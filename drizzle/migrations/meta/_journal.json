@@ -78,6 +78,13 @@
       "when": 1797475915812,
       "tag": "0010_restore_account_profile_provisioning",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797563172503,
+      "tag": "0011_preserve_signup_profile_metadata",
+      "breakpoints": true
     }
   ]
 }
