@@ -85,6 +85,13 @@
       "when": 1797563172503,
       "tag": "0011_preserve_signup_profile_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797563554040,
+      "tag": "0012_guard_worker_and_insurer_verification",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { isInternalRequest } from '../_shared/requestAuth.ts';
 
 // FLYWHEEL CRON — Single entry point for all scheduled flywheel tasks
 // Called by pg_cron or Supabase scheduled edge functions
@@ -9,14 +10,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get('Authorization');
-    const token = authHeader?.replace('Bearer ', '').trim();
-    if (!token) return json({ error: 'Token obrigatorio' }, 401);
-
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    if (payload?.role !== 'service_role') {
-      return json({ error: 'Acesso negado: apenas service_role' }, 403);
-    }
+    // Only the scheduler or another server function holding a server-held credential may run these jobs.
+    if (!isInternalRequest(req)) return json({ error: 'Acesso negado' }, 403);
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -119,7 +114,8 @@ Deno.serve(async (req) => {
     });
 
   } catch (e) {
-    return json({ error: (e as Error).message }, 500);
+    console.error('flywheel-cron failed', e);
+    return json({ error: 'Falha ao executar tarefas agendadas' }, 500);
   }
 });
 

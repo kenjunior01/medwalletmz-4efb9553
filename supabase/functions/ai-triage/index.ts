@@ -1,7 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createLogger, getRequestId, requestIdHeaders } from '../_shared/log.ts';
 import { nvidiaRequest } from '../_shared/nvidia.ts';
-import { NVIDIA_TRIAGE_TIMEOUT_MS, triageAvailabilityNote } from '../_shared/triageAvailability.ts';
+import { NVIDIA_TRIAGE_TIMEOUT_MS, triageAvailabilityNote, triageSignInNote, mayUseMeteredTriage } from '../_shared/triageAvailability.ts';
 import { currentUser } from '../_shared/requestAuth.ts';
 import { googleRegionalContext } from '../_shared/googleRegionalContext.ts';
 import { regionalLocation, applyRegionalClinicalFloor, type RegionalContext } from '../_shared/regionalContextPolicy.ts';
@@ -376,10 +376,21 @@ Deno.serve(async (req) => {
       }, 200, jsonHeaders);
     }
 
+    // Billable NVIDIA and Google calls require a verified session; visitors keep the deterministic safety rules.
+    const identity = await currentUser(req);
+    if (!mayUseMeteredTriage(identity)) {
+      logger.info('Triagem sem sessão: apenas regras locais', { country });
+      return jsonResponse({
+        ...localResult,
+        _provider: 'local_rules',
+        _note: triageSignInNote(country === 'GB'),
+        ...(record.includeRegionalContext === true ? { regional_context: { status: 'authentication_required', approximate: true, city: '', checked_at: new Date().toISOString(), sources: [] } } : {}),
+        _request_id: requestId,
+      }, 200, jsonHeaders);
+    }
+
     let regionalContext: RegionalContext | undefined;
     if (record.includeRegionalContext === true) {
-      // Ordinary triage remains available; billable Google calls require a verified session and explicit consent.
-      const identity = await currentUser(req);
       const location = regionalLocation(record.regionalLocation);
       const unavailable: RegionalContext = { status: 'unavailable', city: location?.city ?? '', approximate: true, checked_at: new Date().toISOString(), sources: [] };
       regionalContext = !identity ? { ...unavailable, status: 'authentication_required' }
