@@ -1,3 +1,5 @@
+import { listFacilities, type FacilityType } from "@/lib/facilityDirectory";
+import { HealthcareGoogleSearch } from "@/components/maps/HealthcareGoogleSearch";
 import { Seo } from "@/components/Seo";
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -38,7 +40,7 @@ export default function Facilities() {
   const { t, country } = useCountry();
   const userLoc = coordinates ? { lat: coordinates.latitude, lng: coordinates.longitude } : null;
   const [sp, setSp] = useSearchParams();
-  const initial = (sp.get("type") as string) || "clinic";
+  const initial = ["clinic", "hospital", "laboratory"].includes(sp.get("type") || "") ? sp.get("type")! : "clinic";
   const [tab, setTab] = useState<string>(initial);
   const [onlyMyCity, setOnlyMyCity] = useState<boolean>(() => localStorage.getItem("filter_only_my_city") !== "0");
   const [items, setItems] = useState<any[]>([]);
@@ -89,18 +91,15 @@ export default function Facilities() {
   }, [recentSearches]);
 
   useEffect(() => { localStorage.setItem("filter_only_my_city", onlyMyCity ? "1" : "0"); }, [onlyMyCity]);
-  useEffect(() => { setSp({ type: tab }, { replace: true }); }, [tab]);
+  useEffect(() => { setSp(previous => { previous.set("type", tab); return previous; }, { replace: true }); }, [tab]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      let q = supabase.from("clinics").select("*").eq("is_active", true).eq("type", tab);
-      if (onlyMyCity && city) q = q.eq("city", city);
-      if (specialty !== "all") q = q.or(`specialties.ilike.%${specialty}%,medical_specialties.ilike.%${specialty}%`);
-      const { data, error: fetchError } = await q.order("is_verified", { ascending: false }).limit(100);
-      if (fetchError) throw fetchError;
-      setItems(data || []);
+      const data = await listFacilities(tab as FacilityType, onlyMyCity ? city || undefined : undefined);
+      setItems(data);
+
     } catch (err: any) {
       setError(err?.message || t("common.error"));
       setItems([]);
@@ -192,6 +191,8 @@ export default function Facilities() {
           </p>
         </div>
 
+        <Button variant="outline" onClick={() => nav('/uk/institutions')}>Diretório oficial do Reino Unido</Button>
+        <HealthcareGoogleSearch category={tab} initialQuery={`${tab === "hospital" ? "Hospitais" : tab === "laboratory" ? "Laboratórios" : "Clínicas"} em ${city || country?.name || "Moçambique"}`} />
         {/* Search form with recent searches */}
         <form
           role="search"
@@ -481,7 +482,7 @@ export default function Facilities() {
                         variant="outline"
                         size="sm"
                         className="rounded-2xl border-primary/20 text-primary hover:bg-primary/5 font-bold min-h-[44px] focus-visible:ring-2 focus-visible:ring-ring"
-                        onClick={() => nav(tab === "laboratory" ? "/lab/register" : "/clinic/register")}
+                        onClick={() => nav(tab === "laboratory" ? "/lab/register" : tab === "hospital" ? "/hospital/register" : "/clinic/register")}
                       >
                         {t("facilities.register_cta", { type: meta.label.slice(0, -1) })}
                       </Button>

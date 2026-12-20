@@ -1,3 +1,4 @@
+import { listFacilities, type FacilityType } from '@/lib/facilityDirectory';
 import { useState, useEffect } from 'react';
 import { useCountry } from '@/contexts/CountryContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -38,13 +39,11 @@ export default function FacilityExplorer() {
           if (stores) allData = [...allData, ...stores];
         }
 
-        // Se o filtro for 'all' ou um dos tipos de clínicas
         if (filter !== 'pharmacy') {
-          let cq: any = supabase.from('clinics').select('*').eq('is_active', true);
-          if (country?.id) cq = cq.eq('country_id', country.id);
-          if (filter !== 'all') cq = cq.eq('type', filter === 'lab' ? 'laboratory' : filter);
-          const { data: clinics } = await cq;
-          if (clinics) allData = [...allData, ...clinics];
+          const types: FacilityType[] = filter === 'all' ? ['clinic', 'hospital', 'laboratory']
+            : [filter === 'lab' ? 'laboratory' : filter as FacilityType];
+          const rows = await Promise.all(types.map(type => listFacilities(type)));
+          allData.push(...rows.flat());
         }
 
         setFacilities(allData.sort((a, b) => (b.rating || 0) - (a.rating || 0)));

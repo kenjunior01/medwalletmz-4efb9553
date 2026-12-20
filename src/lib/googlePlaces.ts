@@ -1,33 +1,11 @@
+import { healthcareGoogle } from './healthcareGoogle';
 import { logger } from '@/lib/logger';
-/**
- * Google Places API — integração com a Places API (New) do Google Maps Platform.
- *
- * Recursos oferecidos que potenciam a plataforma:
- *  - Place Details: fotos, horários abertura, rating, reviews, website, telefone,
- *    preço, popular times (live e previsão), wheelchair accessible, etc.
- *  - Places Photos: fotos reais tiradas por utilizadores no local
- *  - Nearby Search: "saúde perto de si" — clínicas, hospitais, farmácias próximas
- *  - Text Search: pesquisa por nome/tipo (ex: "farmácia em Maputo")
- *  - Geocoding: converter morada → coordenadas (autocomplete no AdminCuration)
- *
- * Endpoints (REST, sem JS API):
- *  - https://places.googleapis.com/v1/places:searchText
- *  - https://places.googleapis.com/v1/places:searchNearby
- *  - https://places.googleapis.com/v1/places/{placeId}
- *  - https://places.googleapis.com/v1/{place/photo}/media
- *  - https://maps.googleapis.com/maps/api/geocode/json
- *
- * Auth: API Key (header "X-Goog-Api-Key" para Places v1, query ?key= para Geocoding)
- *
- * Custo: a Places API (New) cobra por pedido conforme os campos pedidos
- * (Place Details = $0.04/pedido com fotos; Nearby = $0.032/pedido).
- * Por isso, os campos pedidos são always explicitamente listados em "fieldMask".
- */
+/** Google healthcare lookups run on the authenticated server. Results are consulted on demand, not bulk-imported. */
+const detailPasses = new Map<string, string>();
+const photoUrls = new Map<string, string>();
 
-const API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY) as string | undefined;
 
-const PLACES_V1_BASE = "https://places.googleapis.com/v1";
-const GEOCODE_BASE = "https://maps.googleapis.com/maps/api/geocode/json";
+
 
 // ---------- Types ----------
 
@@ -35,6 +13,7 @@ export interface PlacePhoto {
   name: string; // resource name, ex: "places/ChIJ.../photos/AUc..."
   widthPx?: number;
   heightPx?: number;
+  authorAttributions?: Array<{displayName: string; uri?: string}>;
 }
 
 /**
@@ -172,26 +151,13 @@ export async function getPlaceDetails(
   placeId: string,
   languageCode = mapsLanguage(),
 ): Promise<PlaceDetails | null> {
-  if (!API_KEY) return null;
-  try {
-    const url = `${PLACES_V1_BASE}/places/${placeId}?languageCode=${languageCode}`;
-    const res = await fetch(url, {
-      method: "GET",
-      headers: {
-        "X-Goog-Api-Key": API_KEY,
-        "X-Goog-FieldMask": fieldMask(PLACE_DETAILS_FIELDS),
-      },
-    });
-    if (!res.ok) {
-      logger.warn("[googlePlaces] getPlaceDetails failed:", [res.status, await res.text()]);
-      return null;
-    }
-    const data = await res.json();
-    return data as PlaceDetails;
-  } catch (e) {
-    logger.warn("[googlePlaces] getPlaceDetails error:", { error: e });
-    return null;
+  const {place} = await healthcareGoogle({action:'details',placeId,token:detailPasses.get(placeId)});
+  // Resolve a bounded set of photos through the authenticated server, never a browser API key.
+  for (const photo of place.photos ?? []) {
+    try { const result = await healthcareGoogle({action:'photo',name:photo.name,token:photo.photoToken}); photoUrls.set(photo.name,result.photoUri); }
+    catch { /* Optional imagery must not hide the institution. */ }
   }
+  return place as PlaceDetails;
 }
 
 /**
@@ -203,35 +169,8 @@ export async function findPlaceIdByLocation(
   lng: number,
   type?: string,
 ): Promise<string | null> {
-  if (!API_KEY) return null;
-  try {
-    const body: any = {
-      languageCode: mapsLanguage(),
-      includedTypes: type ? [type] : undefined,
-      locationRestriction: {
-        circle: {
-          center: { latitude: lat, longitude: lng },
-          radius: 200, // 200m — bem próximo
-        },
-      },
-      rankPreference: "DISTANCE",
-      maxResultCount: 1,
-    };
-    const res = await fetch(`${PLACES_V1_BASE}/places:searchNearby`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": API_KEY,
-        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress",
-      },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.places?.[0]?.id ?? null;
-  } catch {
-    return null;
-  }
+  const places=await searchNearbyHealth({lat,lng,radiusMeters:200,includedTypes:type?[type]:['hospital','doctor'],maxResultCount:1});
+  return places[0]?.id ?? null;
 }
 
 /**
@@ -268,12 +207,7 @@ export function buildPhotoUrl(
   maxWidthPx = 800,
   maxHeightPx = 600,
 ): string {
-  if (!photoName) return "";
-  const url = new URL(`${PLACES_V1_BASE}/${photoName}/media`);
-  url.searchParams.set("maxWidthPx", String(maxWidthPx));
-  url.searchParams.set("maxHeightPx", String(maxHeightPx));
-  if (API_KEY) url.searchParams.set("key", API_KEY);
-  return url.toString();
+  return photoUrls.get(photoName) || '';
 }
 
 // ---------- "Aberto agora?" ----------
@@ -379,48 +313,9 @@ export interface NearbySearchOptions {
  *  - hospital, pharmacy, doctor, dentist, physiotherapist, veterinary_care
  */
 export async function searchNearbyHealth(options: NearbySearchOptions): Promise<NearbyPlace[]> {
-  if (!API_KEY) return [];
-  const {
-    lat,
-    lng,
-    radiusMeters = 5000,
-    includedTypes = ["hospital", "pharmacy", "doctor", "dentist"],
-    maxResultCount = 20,
-    languageCode = mapsLanguage(),
-  } = options;
-
-  try {
-    const body = {
-      languageCode,
-      includedTypes,
-      locationRestriction: {
-        circle: {
-          center: { latitude: lat, longitude: lng },
-          radius: radiusMeters,
-        },
-      },
-      rankPreference: "DISTANCE",
-      maxResultCount,
-    };
-    const res = await fetch(`${PLACES_V1_BASE}/places:searchNearby`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": API_KEY,
-        "X-Goog-FieldMask": fieldMask(NEARBY_FIELDS),
-      },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      logger.warn("[googlePlaces] searchNearbyHealth failed:", res.status);
-      return [];
-    }
-    const data = await res.json();
-    return (data.places as NearbyPlace[]) || [];
-  } catch (e) {
-    logger.warn("[googlePlaces] searchNearbyHealth error:", { error: e });
-    return [];
-  }
+  const data=await healthcareGoogle({action:'nearby',location:{lat:options.lat,lng:options.lng},radius:Math.min(options.radiusMeters??5000,30000),types:options.includedTypes??['hospital','pharmacy','doctor','dentist']});
+  for(const place of data.places) detailPasses.set(place.id,place.detailToken);
+  return data.places.slice(0,options.maxResultCount??20);
 }
 
 // ---------- Text Search ----------
@@ -430,37 +325,9 @@ export async function searchTextHealth(
   location?: { lat: number; lng: number },
   radiusMeters = 20000,
 ): Promise<NearbyPlace[]> {
-  if (!API_KEY) return [];
-  try {
-    const body: any = {
-      languageCode: mapsLanguage(),
-      textQuery: query,
-      maxResultCount: 20,
-    };
-    if (location) {
-      body.locationBias = {
-        circle: {
-          center: { latitude: location.lat, longitude: location.lng },
-          radius: radiusMeters,
-        },
-      };
-    }
-    const res = await fetch(`${PLACES_V1_BASE}/places:searchText`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": API_KEY,
-        "X-Goog-FieldMask": fieldMask(NEARBY_FIELDS),
-      },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return (data.places as NearbyPlace[]) || [];
-  } catch (e) {
-    logger.warn("[googlePlaces] searchTextHealth error:", { error: e });
-    return [];
-  }
+  const data=await healthcareGoogle({action:'search',query,...(location?{location}:{})});
+  for(const place of data.places) detailPasses.set(place.id,place.detailToken);
+  return data.places;
 }
 
 // ---------- Geocoding (morada → coordenadas) ----------
@@ -474,43 +341,18 @@ export interface GeocodeResult {
 }
 
 export async function geocodeAddress(address: string, region = "GB"): Promise<GeocodeResult[]> {
-  if (!API_KEY || !address.trim()) return [];
-  try {
-    // Reino Unido (lançamento) → resultados em inglês; restantes regiões → português
-    const lang = region === "GB" ? "en" : "pt";
-    const url = `${GEOCODE_BASE}?address=${encodeURIComponent(address)}&key=${API_KEY}&language=${lang}&region=${region}`;
-    const res = await fetch(url);
-    if (!res.ok) return [];
-    const data = await res.json();
-    if (data.status !== "OK" || !data.results?.length) return [];
-    return data.results.map((r: any) => ({
-      lat: r.geometry.location.lat,
-      lng: r.geometry.location.lng,
-      formattedAddress: r.formatted_address,
-      placeId: r.place_id,
-      partialMatch: r.partial_match,
-    }));
-  } catch (e) {
-    logger.warn("[googlePlaces] geocodeAddress error:", { error: e });
-    return [];
-  }
+  const places=await searchTextHealth(address);
+  return places.filter(p=>p.location).map(p=>({lat:p.location!.latitude,lng:p.location!.longitude,formattedAddress:p.formattedAddress??address,placeId:p.id}));
 }
 
 /**
  * Reverse geocoding — coordenadas → morada legível.
  */
 export async function reverseGeocode(lat: number, lng: number, language = "pt"): Promise<string | null> {
-  if (!API_KEY) return null;
-  try {
-    const url = `${GEOCODE_BASE}?latlng=${lat},${lng}&key=${API_KEY}&language=${language}&result_type=street_address|route|neighborhood|locality`;
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (data.status !== "OK" || !data.results?.length) return null;
-    return data.results[0].formatted_address as string;
-  } catch {
-    return null;
-  }
+  // Preserve the existing authenticated geocoding endpoint rather than calling Google from the browser.
+  const { supabase } = await import('@/integrations/supabase/client');
+  const {data,error}=await supabase.functions.invoke('geocode-address',{body:{latitude:lat,longitude:lng}});
+  return !error ? data?.formattedAddress ?? data?.address ?? null : null;
 }
 
 // ---------- Tipo Google Maps → nosso tipo interno ----------

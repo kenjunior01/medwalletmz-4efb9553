@@ -39,95 +39,9 @@ export async function fetchRouteDistance(
   mode: TravelMode = 'driving',
   traffic: TrafficModel = 'best_guess',
 ): Promise<DistanceResult | null> {
-  const key = originKey(origin.lat, origin.lng);
-
-  // 1) tentar cache fresca
-  try {
-    const sb = await getSupabase();
-    if (sb) {
-      const { data } = await (sb as any)
-        .from('place_distance_cache')
-        .select('duration_seconds, distance_meters, polyline, expires_at')
-        .eq('origin_lat', origin.lat)
-        .eq('origin_lng', origin.lng)
-        .eq('dest_kind', destKind)
-        .eq('dest_id', destId)
-        .gt('expires_at', new Date().toISOString())
-        .maybeSingle();
-
-      const row = data as CacheRow | null;
-      if (row) {
-        return {
-          distanceMeters: row.distance_meters,
-          durationSeconds: row.duration_seconds,
-          polyline: row.polyline,
-          via: 'google_routes',
-        };
-      }
-    }
-  } catch (_) { /* swallow */ }
-
-  // 2) Chamar Google Maps Routes API (v2)
-  const apiKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
-  if (!apiKey) {
-    const mapboxToken = (import.meta as any).env?.VITE_MAPBOX_TOKEN;
-    if (mapboxToken) return fetchMapboxRoute(origin, dest, mapboxToken);
-    return null;
-  }
-
-  try {
-    const gMode = mode === 'walking' ? 'WALK' : mode === 'bicycling' ? 'BICYCLE' : 'DRIVE';
-    const response = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Goog-Api-Key': apiKey,
-        'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline'
-      },
-      body: JSON.stringify({
-        origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
-        destination: { location: { latLng: { latitude: dest.lat, longitude: dest.lng } } },
-        travelMode: gMode,
-        routingPreference: 'TRAFFIC_AWARE',
-        units: 'METRIC',
-        languageCode: 'pt-PT'
-      })
-    });
-
-    if (!response.ok) throw new Error(`Google Routes ${response.status}`);
-    const json = await response.json();
-    const route = json?.routes?.[0];
-    if (!route) return null;
-
-    const durationSeconds = parseInt(route.duration?.replace('s', '') || '0');
-    const distanceMeters = route.distanceMeters ?? 0;
-    const polyline = route.polyline?.encodedPolyline;
-
-    // 3) escrever cache
-    try {
-      const sb = await getSupabase();
-      if (sb) {
-        await (sb as any).from('place_distance_cache').upsert({
-          origin_lat: origin.lat,
-          origin_lng: origin.lng,
-          dest_kind: destKind,
-          dest_id: destId,
-          duration_seconds: durationSeconds,
-          distance_meters: distanceMeters,
-          polyline: polyline,
-          fetched_at: new Date().toISOString(),
-          expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-        }, { onConflict: 'origin_lat,origin_lng,dest_kind,dest_id' });
-      }
-    } catch (_) { }
-
-    return { distanceMeters, durationSeconds, polyline, via: 'google_routes' };
-  } catch (e) {
-    logger.warn('[google-routes] falhou', { error: e });
-    const mapboxToken = (import.meta as any).env?.VITE_MAPBOX_TOKEN;
-    if (mapboxToken) return fetchMapboxRoute(origin, dest, mapboxToken);
-    return null;
-  }
+  const {healthcareGoogle}=await import('./healthcareGoogle');
+  try {return await healthcareGoogle<DistanceResult>({action:'route',origin,destination:dest,mode});}
+  catch(error){logger.warn('Percurso Google indisponível',{error});return null;}
 }
 
 /** Fallback Mapbox para robustez */

@@ -1,3 +1,5 @@
+import { HealthcareGoogleSearch } from '@/components/maps/HealthcareGoogleSearch';
+import { getFacility } from '@/lib/facilityDirectory';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -32,15 +34,7 @@ export default function FacilityDetail() {
 
     const { data: facility, isLoading: loading } = useQuery({
         queryKey: ['facility', id],
-        queryFn: async () => {
-            const { data, error } = await supabase
-                .from('clinics')
-                .select('*')
-                .eq('id', id)
-                .maybeSingle();
-            if (error) throw error;
-            return data as any;
-        },
+        queryFn: () => getFacility(id!),
         enabled: !!id
     });
 
@@ -67,6 +61,7 @@ export default function FacilityDetail() {
 
     // Google Places API — enriquece com fotos, horário, reviews, popular times
     const { data: placeDetails, isLoading: placeLoading } = usePlaceDetailsForFacility({
+        enabled: false,
         google_place_id: facility?.google_place_id,
         latitude: facility?.latitude,
         longitude: facility?.longitude,
@@ -116,6 +111,7 @@ export default function FacilityDetail() {
                 </div>
             </div>
 
+            <div className="p-4"><HealthcareGoogleSearch category={facility.type} initialQuery={`${facility.name} ${facility.city || ''}`} /></div>
             {/* Content Tabs */}
             <div className="p-4">
                 <Tabs defaultValue="info" className="w-full">

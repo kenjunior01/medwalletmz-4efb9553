@@ -10,6 +10,7 @@
  *  - NearbyHealthList      → "Saúde perto de si" usando Nearby Search
  */
 
+import { useAuth } from '@/contexts/AuthContext';
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -279,7 +280,9 @@ export function usePlaceDetailsForFacility(facility: {
   longitude?: number | null;
   type?: string;
   name?: string;
+  enabled?: boolean;
 }) {
+  const {user} = useAuth();
   return useQuery({
     queryKey: ["place-details", facility.google_place_id, facility.latitude, facility.longitude],
     queryFn: async () => {
@@ -302,7 +305,7 @@ export function usePlaceDetailsForFacility(facility: {
       }
       return null;
     },
-    enabled: Boolean(facility.google_place_id || (facility.latitude && facility.longitude)),
+    enabled: !!user && facility.enabled === true && Boolean(facility.google_place_id || (facility.latitude && facility.longitude)),
     staleTime: 1000 * 60 * 30, // 30 min de cache
     retry: 1,
   });
@@ -318,12 +321,14 @@ export function NearbyHealthList({
   radiusMeters?: number;
 }) {
   const { coordinates } = useLocation();
+  const {user} = useAuth();
+  const [requested, setRequested] = useState(false);
   const [items, setItems] = useState<NearbyPlace[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!coordinates) return;
+    if (!coordinates || !user || !requested) return;
     setLoading(true);
     setError(null);
     searchNearbyHealth({
@@ -340,7 +345,7 @@ export function NearbyHealthList({
       })
       .catch(() => setError("Erro ao procurar serviços de saúde. Tente novamente."))
       .finally(() => setLoading(false));
-  }, [coordinates?.latitude, coordinates?.longitude, max, radiusMeters]);
+  }, [coordinates?.latitude, coordinates?.longitude, max, radiusMeters, user?.id, requested]);
 
   if (!coordinates) {
     return (
@@ -349,6 +354,8 @@ export function NearbyHealthList({
       </div>
     );
   }
+
+  if (!requested) return <Button onClick={() => setRequested(true)} disabled={!user}>Pesquisar serviços Google próximos</Button>;
 
   if (loading) {
     return (

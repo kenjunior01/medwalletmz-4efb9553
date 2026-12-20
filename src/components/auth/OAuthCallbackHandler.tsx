@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { safeAuthNext } from '@/lib/authPolicy';
+import { safeAuthNext, authCallbackMessage } from '@/lib/authPolicy';
 import { toast } from 'sonner';
 import { AlertTriangle, Loader2 } from '@/components/icons/lucide-compat';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ export function OAuthCallbackHandler({ children }: { children: React.ReactNode }
     return ['code', 'access_token', 'error', 'error_code'].some(key => params.has(key)) ? 'processing' : 'idle';
   });
   const [errorMessage, setErrorMessage] = useState('');
+  const [errorCode, setErrorCode] = useState('');
 
   useEffect(() => {
     const params = callbackParams();
@@ -25,9 +26,9 @@ export function OAuthCallbackHandler({ children }: { children: React.ReactNode }
     const error = params.get('error') || params.get('error_code');
     if (error) {
       setState('error');
-      setErrorMessage(error === 'access_denied'
-        ? 'A autorização foi cancelada. Pode tentar novamente.'
-        : 'A autorização ou o link de confirmação falhou ou expirou. Volte a entrar ou peça outro link.');
+      const code = params.get('error_code') || error;
+      setErrorCode(/^[a-z_0-9-]{1,80}$/.test(code) ? code : 'authorization_failed');
+      setErrorMessage(authCallbackMessage(params));
       window.history.replaceState(null, '', window.location.pathname);
       return;
     }
@@ -81,6 +82,7 @@ export function OAuthCallbackHandler({ children }: { children: React.ReactNode }
         <AlertTriangle className="h-12 w-12 text-destructive mx-auto" aria-hidden="true" />
         <h2 className="text-xl font-bold">Não foi possível entrar</h2>
         <p className="text-sm text-muted-foreground">{errorMessage}</p>
+        <p className="text-xs text-muted-foreground">{errorCode && `Código: ${errorCode}`}</p>
         <Button onClick={() => { setState('idle'); navigate('/auth', { replace: true }); }}>Tentar novamente</Button>
       </div>
     </div>

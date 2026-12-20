@@ -48,7 +48,7 @@ describe('Conclusão de autenticação', () => {
   it('permite nova tentativa quando a autorização é cancelada', async () => {
     window.history.replaceState(null, '', '/auth/callback?error=access_denied');
     mount();
-    await screen.findByText('A autorização foi cancelada. Pode tentar novamente.');
+    await screen.findByText('A Google não autorizou esta entrada. Volte a escolher a conta e confirme a autorização.');
     fireEvent.click(screen.getByRole('button', { name: /^Tentar novamente$/ }));
     await waitFor(() => expect(screen.queryByText('Entrar na conta')).not.toBeNull());
     expect(getSession).not.toHaveBeenCalled();

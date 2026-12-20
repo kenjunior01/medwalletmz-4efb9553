@@ -61,3 +61,9 @@
 - [x] Corrigir o retorno de autenticação e preservar o destino de registo.
 - [x] Verificar formulário com confirmação simulada, retorno cancelado, perfil de conta temporária e abertura real do Google.
 - [ ] Confirmar consentimento Google, chegada do email e entrada por palavra-passe com a conta pessoal do utilizador (exige interação do titular; alteração da senha temporária recusada pela proteção de autenticação).
+
+# Entrada Google, hospitais e informação Google
+- [ ] Corrigir a leitura de hospitais/laboratórios nas listas e nos detalhes, sem esconder os registos antigos.
+- [ ] Diagnosticar o erro após escolher a conta Google e distinguir motivos do retorno de autenticação.
+- [ ] Disponibilizar contactos, horários, fotos, avaliações, pesquisa por proximidade e percursos Google sob pedido autenticado.
+- [ ] Verificar os testes e a navegação; Google ao vivo exige verificação na pré-visualização do utilizador.

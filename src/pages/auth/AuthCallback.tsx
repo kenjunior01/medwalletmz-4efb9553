@@ -3,16 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { AlertTriangle, Loader2 } from '@/components/icons/lucide-compat';
 import { Button } from '@/components/ui/button';
+import { safeAuthNext, authCallbackMessage } from '@/lib/authPolicy';
 import { logger } from '@/lib/logger';
 
-const sanitizeNextPath = (value: string | null) => {
-  if (!value || !value.startsWith('/') || value.startsWith('//')) return '/';
-  return value;
-};
-
 const consumePendingNextPath = () => {
-  const next = sanitizeNextPath(window.localStorage.getItem('pending_auth_next'));
-  window.localStorage.removeItem('pending_auth_next');
+  const next = safeAuthNext(localStorage.getItem('pending_auth_next')) || '/';
+  localStorage.removeItem('pending_auth_next');
   return next;
 };
 
@@ -37,14 +33,7 @@ export default function AuthCallback() {
     const oauthErrorDescription = params.get('error_description');
 
     if (oauthError) {
-      const friendly: Record<string, string> = {
-        access_denied: 'Cancelaste o login com o Google. Tenta novamente quando quiseres.',
-        server_error: 'Ocorreu um erro no servidor do Google. Tenta novamente em alguns segundos.',
-        redirect_uri_mismatch: 'Configuração de redirect incorreta. Contacta o suporte.',
-        invalid_request: 'Pedido de autenticação inválido. Tenta novamente.',
-        unauthorized_client: 'Cliente não autorizado. Contacta o suporte.',
-      };
-      setError(friendly[oauthError] ?? oauthErrorDescription ?? 'Falha no login.');
+      setError(authCallbackMessage(params));
       return;
     }
 

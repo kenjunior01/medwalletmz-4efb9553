@@ -30,3 +30,8 @@ describe('Retorno e erros de autenticação', () => {
     expect(authErrorMessage({code:'over_email_send_rate_limit'}, 'Erro')).toContain('Aguarde');
   });
 });
+
+describe('Google return errors are distinct from email links',()=>{
+ it('identifies a Google denial without blaming email expiry',async()=>{const {authCallbackMessage}=await import('./authPolicy');expect(authCallbackMessage(new URLSearchParams('error=access_denied'))).toContain('Google');expect(authCallbackMessage(new URLSearchParams('error=server_error'))).not.toContain('expirou');});
+ it('uses the detailed code when supplied with an outer denial',async()=>{const {authCallbackMessage}=await import('./authPolicy');expect(authCallbackMessage(new URLSearchParams('error=access_denied&error_code=otp_expired'))).toContain('link de email expirou');});
+});

@@ -29,3 +29,16 @@ export function authErrorMessage(error: { message?: string; code?: string }, fal
   if (message.includes('fetch') || message.includes('network')) return 'Não foi possível ligar ao serviço. Verifique a internet e tente novamente.';
   return fallback;
 }
+export function authCallbackMessage(params: URLSearchParams): string {
+  const code = params.get('error_code') || params.get('error') || '';
+  const messages: Record<string,string> = {
+    otp_expired: 'O link de email expirou ou já foi utilizado. Peça um novo link.',
+    access_denied: 'A Google não autorizou esta entrada. Volte a escolher a conta e confirme a autorização.',
+    server_error: 'Não foi possível concluir a autorização Google. Tente novamente; se persistir, indique o código apresentado abaixo.',
+    invalid_request: 'O pedido de entrada é inválido. Inicie uma nova entrada com Google.',
+    redirect_uri_mismatch: 'O endereço de retorno Google não corresponde à configuração da aplicação.',
+    unauthorized_client: 'A configuração Google não autorizou esta aplicação.',
+    bad_oauth_state: 'A tentativa Google perdeu a ligação ao navegador. Inicie uma nova entrada neste navegador.',
+  };
+  return messages[code] || 'Não foi possível concluir a autorização. Inicie uma nova entrada com Google.';
+}

@@ -54,6 +54,7 @@ export function GoogleMap({
         center,
         zoom,
         disableDefaultUI: false,
+        clickableIcons: false,
         zoomControl: true,
         streetViewControl: false,
         mapTypeControl: false,
