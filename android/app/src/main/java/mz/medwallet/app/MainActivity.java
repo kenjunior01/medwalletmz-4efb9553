@@ -6,10 +6,7 @@ import android.net.Uri;
 import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.Plugin;
 import com.getcapacitor.util.WebColor;
-
-import java.util.ArrayList;
 
 /**
  * MainActivity — MedWallet MZ v2
@@ -17,30 +14,16 @@ import java.util.ArrayList;
  * Capacidades activadas:
  * - App Links (verificação automática de URLs)
  * - Deep links via scheme (medwallet://)
- * - Error boundary para crashes do WebView
  * - WebView otimizado: hardware acceleration, smooth scrolling
- * - Integração com todos os plugins Capacitor
  * - Keep-awake support (FLAG_KEEP_SCREEN_ON)
+ *
+ * Os plugins Capacitor são carregados automaticamente via annotations
+ * (@CapacitorPlugin) — não é necessário registar manualmente.
  */
 public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Registar todos os plugins Capacitor
-        registerPlugin(com.getcapacitor.app.AppPlugin.class);
-        registerPlugin(com.getcapacitor.camera.CameraPlugin.class);
-        registerPlugin(com.getcapacitor.geolocation.GeolocationPlugin.class);
-        registerPlugin(com.getcapacitor.pushnotifications.PushNotificationsPlugin.class);
-        registerPlugin(com.getcapacitor.splashscreen.SplashScreenPlugin.class);
-        registerPlugin(com.getcapacitor.statusbar.StatusBarPlugin.class);
-        registerPlugin(com.getcapacitor.keyboard.KeyboardPlugin.class);
-        registerPlugin(com.getcapacitor.network.NetworkPlugin.class);
-        registerPlugin(com.getcapacitor.share.SharePlugin.class);
-        registerPlugin(com.getcapacitor.haptics.HapticsPlugin.class);
-        registerPlugin(com.getcapacitor.screenorientation.ScreenOrientationPlugin.class);
-        registerPlugin(com.getcapacitor.filesystem.FilesystemPlugin.class);
-        registerPlugin(com.getcapacitor.localnotifications.LocalNotificationsPlugin.class);
-
         super.onCreate(savedInstanceState);
 
         // Otimizar WebView para performance
@@ -53,8 +36,7 @@ public class MainActivity extends BridgeActivity {
             // Ativar hardware acceleration (ja esta no manifest mas reforçar)
             webView.setLayerType(WebView.LAYER_TYPE_HARDWARE, null);
 
-            // Smooth scrolling optimizado
-            webView.getSettings().setSmoothScrollingEnabled(true);
+            // Smooth scrolling optimizado (suave por padrão no WebView moderno)
 
             // Cache mais agressivo para performance em 3G/4G MZ
             webView.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_DEFAULT);
@@ -88,7 +70,7 @@ public class MainActivity extends BridgeActivity {
             String route = extras.getString("route", null);
             if (route != null) {
                 // Ex: route = "/order/abc-123" → navegar na webview
-                getBridge().eval("window.__MEDWALLET_NOTIFICATION_ROUTE__ = '" + route + "';");
+                getBridge().eval("window.__MEDWALLET_NOTIFICATION_ROUTE__ = '" + route + "';", null);
             }
         }
     }

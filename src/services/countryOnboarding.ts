@@ -213,6 +213,13 @@ export const COUNTRY_TEMPLATES: Record<string, {
     emergency: { police: '112', ambulance: '112', fire: '112' },
     regulator: 'DGS (Direção-Geral da Saúde)',
   },
+  GB: {
+    code: 'GB', name: 'United Kingdom', capital: 'London', population: 67000000,
+    currency_code: 'GBP', currency_symbol: '£', currency_decimals: 2,
+    locale: 'en-GB', languages: ['en', 'cy', 'gd'],
+    emergency: { police: '999', ambulance: '999', fire: '999', nhs: '111' },
+    regulator: 'NHS England / CQC / MHRA',
+  },
   ZA: {
     code: 'ZA', name: 'África do Sul', capital: 'Pretória', population: 60000000,
     currency_code: 'ZAR', currency_symbol: 'R', currency_decimals: 2,

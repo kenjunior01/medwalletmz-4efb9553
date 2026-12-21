@@ -2,178 +2,152 @@
 @tailwind components;
 @tailwind utilities;
 
-/* MedWallet Design System — "Medical Clarity" (Ada Health Inspired) */
+/* ════════════════════════════════════════════════════════════════════
+   MedWallet — Clean Medical Design System
+   Foco em saúde: limpo, legível, confiável, sem artifícios de IA genérica
+   ════════════════════════════════════════════════════════════════════ */
 
 @layer base {
   :root {
-    /* Clean Medical Canvas — Light Mode */
-    --background: 228 33% 97%;          /* #F0F4FF soft periwinkle canvas */
-    --foreground: 228 25% 17%;           /* #1A1D2B deep navy text */
+    /* Light Mode — Medical Canvas */
+    --background: 0 0% 100%;
+    --foreground: 220 25% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 228 25% 17%;
+    --card-foreground: 220 25% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 228 25% 17%;
+    --popover-foreground: 220 25% 12%;
 
     /* Primary — Medical Trust Blue */
-    --primary: 205 65% 37%;              /* #1E6B9C */
+    --primary: 205 65% 37%;
     --primary-foreground: 0 0% 100%;
 
     /* Secondary — Calm Slate */
-    --secondary: 228 10% 74%;            /* #B8BBD0 */
-    --secondary-foreground: 228 25% 17%;
+    --secondary: 220 15% 92%;
+    --secondary-foreground: 220 25% 12%;
 
-    --muted: 228 20% 95%;                 /* #EDEEF5 */
-    --muted-foreground: 232 12% 42%;      /* #5A5E72 */
+    --muted: 220 15% 94%;
+    --muted-foreground: 220 10% 45%;
 
-    /* Accent — Soft Indigo */
-    --accent: 240 67% 71%;               /* #8B85FF */
-    --accent-foreground: 228 25% 17%;
+    /* Accent — Soft Green (health/wellness) */
+    --accent: 142 60% 45%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 228 15% 89%;               /* #E2E5EF */
-    --input: 228 15% 89%;
+    --border: 220 15% 88%;
+    --input: 220 15% 88%;
     --ring: 205 65% 37%;
 
-    --radius: 0.875rem;                  /* 14px — soft but not oversized */
+    --radius: 0.75rem;
 
     /* Service colors — medical palette */
     --pharmacy: 205 65% 37%;
     --pharmacy-foreground: 0 0% 100%;
-    --gold: 42 80% 55%;
-    --gold-foreground: 228 25% 17%;
-    --emerald: 160 60% 45%;
+    --emerald: 142 60% 45%;
     --emerald-foreground: 0 0% 100%;
     --terracotta: 15 75% 55%;
     --terracotta-foreground: 0 0% 100%;
 
-    /* Glassmorphism — cleaner */
-    --glass: 0 0% 100% / 0.90;
-    --glass-border: 228 25% 17% / 0.06;
-
-    /* Neumorphism — soft medical */
-    --neu-bg: 228 20% 95%;
-    --neu-light: 0 0% 100%;
-    --neu-dark: 228 15% 89%;
-
-    /* Shadows — Ada Health elevation system */
-    --shadow-sm: 0 1px 3px 0 hsl(228 25% 17% / 0.04), 0 1px 2px -1px hsl(228 25% 17% / 0.03);
-    --shadow-md: 0 2px 12px 0 hsl(228 25% 17% / 0.04), 0 4px 8px -2px hsl(228 25% 17% / 0.03);
-    --shadow-lg: 0 8px 30px -4px hsl(228 25% 17% / 0.08);
-    --shadow-glow: 0 0 24px hsl(205 65% 37% / 0.15);
+    /* Shadows — subtle, professional */
+    --shadow-sm: 0 1px 2px 0 hsl(220 25% 12% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(220 25% 12% / 0.08), 0 2px 4px -1px hsl(220 25% 12% / 0.04);
+    --shadow-lg: 0 10px 15px -3px hsl(220 25% 12% / 0.08), 0 4px 6px -2px hsl(220 25% 12% / 0.04);
   }
 
   .dark {
-    /* Deep Medical Night — Dark Mode */
-    --background: 228 50% 6%;             /* #0D1117 deep canvas */
-    --foreground: 228 25% 93%;             /* #E8EAF2 light text */
+    /* Dark Mode — Deep Medical Night */
+    --background: 220 35% 7%;
+    --foreground: 220 20% 92%;
 
-    --card: 228 30% 10%;                  /* #131A27 */
-    --card-foreground: 228 25% 93%;
+    --card: 220 35% 9%;
+    --card-foreground: 220 20% 92%;
 
-    --popover: 228 30% 10%;
-    --popover-foreground: 228 25% 93%;
+    --popover: 220 35% 9%;
+    --popover-foreground: 220 20% 92%;
 
-    --primary: 205 70% 55%;                /* #2991C4 lighter blue for dark */
+    --primary: 205 70% 55%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 228 15% 20%;              /* #252A3A */
-    --secondary-foreground: 228 25% 93%;
+    --secondary: 220 25% 15%;
+    --secondary-foreground: 220 20% 92%;
 
-    --muted: 228 20% 15%;                  /* #1C2130 */
-    --muted-foreground: 228 12% 62%;       /* #8E92A8 */
+    --muted: 220 25% 12%;
+    --muted-foreground: 220 10% 55%;
 
-    --accent: 240 60% 65%;                /* #7B75E0 */
+    --accent: 142 65% 55%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 70% 50%;
+    --destructive: 0 65% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 228 20% 18%;                 /* #252A38 */
-    --input: 228 20% 18%;
+    --border: 220 25% 18%;
+    --input: 220 25% 18%;
     --ring: 205 70% 55%;
 
-    --glass: 228 30% 10% / 0.90;
-    --glass-border: 228 50% 90% / 0.06;
-
-    /* Service colors — dark mode */
     --pharmacy: 205 70% 55%;
     --pharmacy-foreground: 0 0% 100%;
-    --gold: 42 85% 60%;
-    --gold-foreground: 228 25% 17%;
-    --emerald: 160 65% 50%;
-    --emerald-foreground: 228 25% 17%;
+    --emerald: 142 65% 55%;
+    --emerald-foreground: 0 0% 100%;
     --terracotta: 15 70% 50%;
     --terracotta-foreground: 0 0% 100%;
-
-    /* Neumorphism — dark theme */
-    --neu-bg: 228 30% 12%;
-    --neu-light: 228 30% 18%;
-    --neu-dark: 228 60% 4%;
   }
 }
 
 @layer base {
-  /* ═══════════════════════════════════════════════════════════════
-     NATIVE APP FEEL — Core mobile optimizations
-     ═══════════════════════════════════════════════════════════════ */
-  html {
-    -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none;
-    scroll-behavior: smooth;
-    overflow-x: hidden;
-    /* Prevent rubber-banding on non-scrollable areas */
-    overscroll-behavior: none;
+  * {
+    @apply border-border;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 15px;
-    line-height: 1.55;
-    /* Prevent pull-to-refresh from bouncing the whole page */
-    overscroll-behavior-y: contain;
-    /* Smooth momentum scrolling on iOS */
-    -webkit-overflow-scrolling: touch;
+    line-height: 1.6;
+    overscroll-behavior: none;
   }
 
-  /* Ensure scrollable containers feel native */
-  main, [role="main"], .overflow-y-auto, .overflow-auto {
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
   }
 
-  h1, h2, h3, h4, h5 {
-    @apply font-black tracking-tight text-foreground;
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold text-foreground tracking-tight;
   }
 
   /* Tap targets for mobile */
   @media (pointer: coarse) {
-    button:not(.no-tap-target):not([data-size="icon"]):not(.size-icon),
-    [role="button"]:not(.no-tap-target),
-    a:not(.no-tap-target),
-    select:not(.no-tap-target),
-    [role="option"]:not(.no-tap-target),
-    input[type="checkbox"]:not(.no-tap-target),
-    input[type="radio"]:not(.no-tap-target) {
+    button:not([data-size="icon"]):not(.size-icon),
+    [role="button"],
+    a,
+    select,
+    input[type="checkbox"],
+    input[type="radio"] {
       min-height: 44px;
       min-width: 44px;
     }
-    /* Faster touch response */
     * {
       touch-action: manipulation;
     }
+    input[type="text"], input[type="email"], input[type="tel"],
+    input[type="password"], input[type="search"], textarea, select {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Focus ring — accessibility */
+  *:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   /* Safe-area utilities (iOS notch / Android gesture nav) */
   .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom); }
   .safe-area-top    { padding-top: env(safe-area-inset-top); }
-  .safe-area-left   { padding-left: env(safe-area-inset-left); }
-  .safe-area-right  { padding-right: env(safe-area-inset-right); }
-
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
   .pt-safe { padding-top: env(safe-area-inset-top); }
   .mb-safe { margin-bottom: env(safe-area-inset-bottom); }
@@ -181,1981 +155,154 @@
   .fab-safe-bottom {
     bottom: calc(env(safe-area-inset-bottom) + 5rem);
   }
-  .fab-safe-bottom-lg {
-    bottom: calc(env(safe-area-inset-bottom) + 6rem);
+}
+
+@layer components {
+  /* Card médico limpo */
+  .med-card {
+    @apply rounded-xl border border-border bg-card p-6;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .med-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: hsl(var(--primary) / 0.2);
   }
 
-  .no-tap-target { min-height: auto !important; min-width: auto !important; }
+  /* Botão primário */
+  .med-btn {
+    @apply inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-primary-foreground font-medium shadow-sm transition-all;
+    box-shadow: var(--shadow-sm);
+  }
+  .med-btn:hover {
+    box-shadow: var(--shadow-md);
+    filter: brightness(0.95);
+  }
+  .med-btn:active {
+    transform: scale(0.985);
+  }
+
+  /* Botão secundário (outline) */
+  .med-btn-outline {
+    @apply inline-flex items-center justify-center rounded-xl border border-border bg-transparent px-5 py-3 text-foreground font-medium transition-all;
+  }
+  .med-btn-outline:hover {
+    background: hsl(var(--secondary));
+    border-color: hsl(var(--primary) / 0.3);
+  }
+
+  /* Botão fantasma (ghost) */
+  .med-btn-ghost {
+    @apply inline-flex items-center justify-center rounded-xl bg-transparent px-5 py-3 text-foreground font-medium transition-all;
+  }
+  .med-btn-ghost:hover {
+    background: hsl(var(--secondary));
+  }
+
+  /* Input médico */
+  .med-input {
+    @apply flex h-11 w-full rounded-xl border border-input bg-background px-4 py-2 text-sm shadow-sm transition-colors;
+    font-size: 16px;
+  }
+  .med-input:focus {
+    border-color: hsl(var(--ring));
+    outline: none;
+  }
+
+  /* Badge de status */
+  .med-badge {
+    @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors;
+    border: hsl(var(--border));
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+  .med-badge.active {
+    background: hsl(var(--accent) / 0.1);
+    color: hsl(var(--accent));
+    border-color: hsl(var(--accent) / 0.3);
+  }
+  .med-badge.alert {
+    background: hsl(var(--destructive) / 0.1);
+    color: hsl(var(--destructive));
+    border-color: hsl(var(--destructive) / 0.3);
+  }
+
+  /* Título de seção */
+  .med-section-title {
+    @apply text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4;
+    letter-spacing: 0.05em;
+  }
+
+  /* Divider sutil */
+  .med-divider {
+    @apply relative my-6 flex h-[1px] w-full shrink-0 bg-border;
+  }
 }
 
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-  .glass {
-    background: hsl(var(--glass));
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid hsl(var(--glass-border));
-  }
-
-  .gradient-premium {
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
-  }
-
-  .gradient-ocean {
-    background: linear-gradient(135deg, hsl(215 65% 15%) 0%, hsl(190 56% 40%) 60%, hsl(178 38% 55%) 100%);
-  }
-
-  .gradient-mesh {
-    background:
-      radial-gradient(at 0% 0%, hsl(var(--secondary) / 0.3) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, hsl(var(--accent) / 0.25) 0px, transparent 50%),
-      radial-gradient(at 50% 100%, hsl(var(--primary) / 0.4) 0px, transparent 50%),
-      hsl(var(--background));
-  }
-
-  .bento-card {
-    @apply rounded-[2rem] border bg-card relative overflow-hidden transition-all duration-300;
-    box-shadow: var(--shadow-md);
-  }
-  @media (hover: hover) {
-    .bento-card:hover {
-      box-shadow: var(--shadow-lg);
-      transform: translateY(-2px);
-      border-color: hsl(var(--primary) / 0.3);
-    }
-  }
-  @media (hover: none) {
-    .bento-card:hover {
-      box-shadow: var(--shadow-md);
-      transform: none;
-      border-color: hsl(var(--primary) / 0.15);
-    }
-  }
-
-  .text-gradient-premium {
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
+  .text-gradient-medical {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
-  .shadow-premium {
-    box-shadow: var(--shadow-lg), var(--shadow-glow);
-  }
-
-  /* Design system v2 refinements */
-  .panel-shell {
-    @apply relative bg-card rounded-[2.5rem] overflow-hidden border border-border/50;
+  .shadow-medical {
     box-shadow: var(--shadow-lg);
   }
-  .panel-shell::before {
-    content: "";
-    @apply absolute inset-0 rounded-[inherit] pointer-events-none;
-    padding: 1px;
-    background: linear-gradient(135deg, hsl(var(--primary)/0.4), hsl(var(--secondary)/0.3), hsl(var(--gold)/0.2));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+
+  .content-pb-safe {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 4rem);
   }
 
-  .neu-card {
-    background: hsl(var(--neu-bg));
-    border-radius: var(--radius);
-    box-shadow: 8px 8px 20px hsl(var(--neu-dark) / 0.5), -8px -8px 20px hsl(var(--neu-light) / 0.8);
-  }
-  .neu-inset {
-    background: hsl(var(--neu-bg));
-    border-radius: var(--radius);
-    box-shadow: inset 4px 4px 10px hsl(var(--neu-dark) / 0.5), inset -4px -4px 10px hsl(var(--neu-light) / 0.8);
-  }
-  .neu-btn {
-    @apply rounded-full transition-all duration-200 active:scale-95;
-    background: hsl(var(--neu-bg));
-    box-shadow: 4px 4px 10px hsl(var(--neu-dark) / 0.4), -4px -4px 10px hsl(var(--neu-light) / 0.7);
-  }
-  .neu-btn:active {
-    box-shadow: inset 2px 2px 5px hsl(var(--neu-dark) / 0.5), inset -2px -2px 5px hsl(var(--neu-light) / 0.8);
-  }
-
-  .float-orb {
-    @apply absolute rounded-full blur-[60px] opacity-60 pointer-events-none;
-    animation: orb-drift 14s ease-in-out infinite;
-  }
-  @keyframes orb-drift {
-    0%, 100% { transform: translate(0,0) scale(1); }
-    50%      { transform: translate(15px,-20px) scale(1.1); }
+  .content-pt-header {
+    padding-top: 0;
   }
 }
 
-/* Animations */
+/* ═════════════════════════════════════════════════════════════════════
+   REGIONAL IDENTITY — Simplified (country-level only)
+   ════════════════════════════════════════════════════════════════════ */
+
+[data-country="MZ"] { --region-primary: #009739; --region-secondary: #FFD100; --region-accent: #D40000; }
+[data-country="BR"] { --region-primary: #009C3B; --region-secondary: #FFDF00; --region-accent: #002776; }
+[data-country="PT"] { --region-primary: #006600; --region-secondary: #FF0000; --region-accent: #FFCC00; }
+[data-country="GB"] { --region-primary: #0F766E; --region-secondary: #1D4ED8; --region-accent: #dc2626; }
+[data-country="AO"] { --region-primary: #C62828; --region-secondary: #FFD600; --region-accent: #212121; }
+[data-country="ZA"] { --region-primary: #007749; --region-secondary: #FFB81C; --region-accent: #002395; }
+[data-country="IN"] { --region-primary: #FF9933; --region-secondary: #138808; --region-accent: #000080; }
+[data-country="KE"] { --region-primary: #BB0000; --region-secondary: #006600; --region-accent: #FFFFFF; }
+[data-country="NG"] { --region-primary: #008751; --region-secondary: #FFFFFF; --region-accent: #000000; }
+[data-country="GH"] { --region-primary: #006B3F; --region-secondary: #FFD100; --region-accent: #D40000; }
+
+[data-country] .med-btn { background: hsl(var(--region-primary)); }
+[data-country] .med-btn:hover { filter: brightness(0.92); }
 
-@keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.3); } 50% { box-shadow: 0 0 20px 8px hsl(var(--primary) / 0.1); } }
-.animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
-
-@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-.animate-fade-in { animation: fade-in 0.35s ease-out both; }
-
-
-@keyframes sos-pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--destructive) / 0.5); }
-  50% { box-shadow: 0 0 24px 10px hsl(var(--destructive) / 0.25); }
-}
-.animate-sos-pulse-glow { animation: sos-pulse-glow 1.2s ease-in-out infinite; }
-
-@keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
-.animate-shimmer {
-  background: linear-gradient(90deg, hsl(var(--muted)) 0%, hsl(var(--muted)/0.5) 50%, hsl(var(--muted)) 100%);
-  background-size: 1000px 100%;
-  animation: shimmer 2s infinite linear;
-}
-
-/* ============================================================
-   UI/UX Overhaul — Anti-overlap & Spacing Fixes
-   ============================================================ */
-
-/* Safe spacing for content under fixed BottomNav (mobile) */
-.content-pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 6rem); }
-
-/* Header height offset for sticky headers inside content */
-.content-pt-header { padding-top: 0; }
-
-/* Prevent flex children overflow on small screens */
-.flex-1-min-w-0 { flex: 1 1 0%; min-width: 0; }
-
-/* Truncate multi-line text reliably */
-.line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-
-/* Premium card hover with subtle lift (used in grids) */
-.lift-on-hover {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.25s ease;
-}
-.lift-on-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lg);
-  border-color: hsl(var(--primary) / 0.25);
-}
-
-/* Subtle press effect for tappable cards */
-.press-effect:active { transform: scale(0.985); }
-
-/* Premium gradient border (for highlighted CTAs) */
-
-/* Hero pattern: subtle dotted background */
-.bg-dot-pattern {
-  background-image: radial-gradient(hsl(var(--primary) / 0.08) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-/* Glass refinement for headers */
-
-/* Focus ring: cleaner accessibility */
-*:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* Prevent iOS zoom on input focus (font-size >= 16px) */
-@media (pointer: coarse) {
-  input[type="text"], input[type="email"], input[type="tel"],
-  input[type="password"], input[type="search"], textarea, select {
-    font-size: 16px !important;
-  }
-}
-
-/* Hide horizontal scrollbars on tab strips while keeping scroll */
-.no-h-scrollbar { overflow-x: auto; }
-.no-h-scrollbar::-webkit-scrollbar { display: none; }
-.no-h-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-/* Data Saver — hide heavy blur blobs, keep essential transitions */
-html.data-saver .blur-3xl,
-html.data-saver .blur-2xl,
-html.data-saver .float-orb,
-html.data-saver .animatedbackground,
-html.data-saver .aurorabackground { display: none !important; }
-html.data-saver .mw-shimmer-line,
-html.data-saver .mw-particle,
-html.data-saver .mw-header-mesh { display: none !important; }
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   REGIONAL IDENTITY SYSTEM
-   ═══════════════════════════════════════════════════════════════════════════
-   Each country gets unique CSS attributes via data-country on <html>
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Default fallback — Mozambique green theme */
-:root {
-  --region-primary: #009739;
-  --region-secondary: #FFD100;
-  --region-accent: #D40000;
-  --region-gradient-hero: linear-gradient(135deg, #009739 0%, #FFD100 50%, #D40000 100%);
-  --region-gradient-card: linear-gradient(145deg, #F1F8E9, #FFFFFF);
-  --region-gradient-accent: linear-gradient(135deg, #FFD100, #FFE44D);
-  --region-logo-glow: #00973940;
-}
-
-/* ── Angola: warm red/black with golden accents ────────────────────── */
-[data-country="AO"] {
-  --region-primary: #C62828;
-  --region-secondary: #FFD600;
-  --region-accent: #212121;
-  --region-gradient-hero: linear-gradient(135deg, #C62828 0%, #212121 50%, #FFD600 100%);
-  --region-gradient-card: linear-gradient(145deg, #FFEBEE, #FFFFFF);
-}
-
-/* ── Brazil: tropical green/yellow/blue ────────────────────────────── */
-[data-country="BR"] {
-  --region-primary: #009C3B;
-  --region-secondary: #FFDF00;
-  --region-accent: #002776;
-  --region-gradient-hero: linear-gradient(135deg, #009C3B 0%, #FFDF00 45%, #002776 100%);
-  --region-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-}
-
-/* ── South Africa: Rainbow Nation multi-color ──────────────────────── */
-[data-country="ZA"] {
-  --region-primary: #007749;
-  --region-secondary: #FFB81C;
-  --region-accent: #002395;
-  --region-gradient-hero: linear-gradient(135deg, #007749 0%, #FFB81C 30%, #002395 60%, #DE3831 100%);
-  --region-gradient-card: linear-gradient(145deg, #F0F7F0, #FFFFFF);
-}
-
-/* ── Portugal: classic green/red with golden ───────────────────────── */
-[data-country="PT"] {
-  --region-primary: #006600;
-  --region-secondary: #FF0000;
-  --region-accent: #FFCC00;
-  --region-gradient-hero: linear-gradient(135deg, #006600 0%, #FF0000 60%, #FFCC00 100%);
-  --region-gradient-card: linear-gradient(145deg, #F1F8E9, #FFFFFF);
-}
-
-/* ── India: saffron/white/green tricolor ───────────────────────────── */
-[data-country="IN"] {
-  --region-primary: #FF9933;
-  --region-secondary: #138808;
-  --region-accent: #000080;
-  --region-gradient-hero: linear-gradient(135deg, #FF9933 0%, #FFFFFF 45%, #138808 100%);
-  --region-gradient-card: linear-gradient(145deg, #FFF8E1, #FFFFFF);
-}
-
-/* ── Kenya: bold red/black/green with white ──────────────────────────── */
-[data-country="KE"] {
-  --region-primary: #BB0000;
-  --region-secondary: #006600;
-  --region-accent: #FFFFFF;
-  --region-gradient-hero: linear-gradient(135deg, #1A1A1A 0%, #BB0000 35%, #006600 70%, #FFFFFF 100%);
-  --region-gradient-card: linear-gradient(145deg, #FFF3F3, #FFFFFF);
-}
-
-/* ── Tanzania: green/blue/gold ──────────────────────────────────────── */
-[data-country="TZ"] {
-  --region-primary: #00A651;
-  --region-secondary: #1A3C8F;
-  --region-accent: #FFD700;
-  --region-gradient-hero: linear-gradient(135deg, #00A651 0%, #1A3C8F 50%, #FFD700 100%);
-  --region-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-}
-
-/* ── Ethiopia: green/yellow/red with blue star ──────────────────────── */
-[data-country="ET"] {
-  --region-primary: #078930;
-  --region-secondary: #FCDD09;
-  --region-accent: #DA121A;
-  --region-gradient-hero: linear-gradient(135deg, #078930 0%, #FCDD09 45%, #DA121A 100%);
-  --region-gradient-card: linear-gradient(145deg, #F1F8E9, #FFFFFF);
-}
-
-/* ── Nigeria: clean green/white ────────────────────────────────────── */
-[data-country="NG"] {
-  --region-primary: #008751;
-  --region-secondary: #FFFFFF;
-  --region-accent: #008751;
-  --region-gradient-hero: linear-gradient(135deg, #008751 0%, #FFFFFF 50%, #008751 100%);
-  --region-gradient-card: linear-gradient(145deg, #E8F5EE, #FFFFFF);
-}
-
-/* ── Ghana: red/gold/green ──────────────────────────────────────────── */
-[data-country="GH"] {
-  --region-primary: #006B3F;
-  --region-secondary: #FCD116;
-  --region-accent: #CE1126;
-  --region-gradient-hero: linear-gradient(135deg, #CE1126 0%, #FCD116 35%, #006B3F 100%);
-  --region-gradient-card: linear-gradient(145deg, #F1F8E9, #FFFFFF);
-}
-
-/* ── Egypt: red/white/gold ──────────────────────────────────────────── */
-[data-country="EG"] {
-  --region-primary: #C8102E;
-  --region-secondary: #FFFFFF;
-  --region-accent: #C09300;
-  --region-gradient-hero: linear-gradient(135deg, #C8102E 0%, #FFFFFF 40%, #C09300 100%);
-  --region-gradient-card: linear-gradient(145deg, #FFF8E1, #FFFFFF);
-}
-
-/* ── Morocco: bold red/green ────────────────────────────────────────── */
-[data-country="MA"] {
-  --region-primary: #C1272D;
-  --region-secondary: #006233;
-  --region-accent: #FFB74D;
-  --region-gradient-hero: linear-gradient(135deg, #C1272D 0%, #006233 100%);
-  --region-gradient-card: linear-gradient(145deg, #FFF3F0, #FFFFFF);
-}
-
-/* ── Rwanda: blue/gold/green ─────────────────────────────────────────── */
-[data-country="RW"] {
-  --region-primary: #0072C6;
-  --region-secondary: #FCD116;
-  --region-accent: #00A651;
-  --region-gradient-hero: linear-gradient(135deg, #0072C6 0%, #FCD116 50%, #00A651 100%);
-  --region-gradient-card: linear-gradient(145deg, #E3F2FD, #FFFFFF);
-}
-
-/* ── Uganda: black/yellow/red ───────────────────────────────────────── */
-[data-country="UG"] {
-  --region-primary: #212121;
-  --region-secondary: #FFD100;
-  --region-accent: #D40000;
-  --region-gradient-hero: linear-gradient(135deg, #1A1A1A 0%, #FFD100 50%, #D40000 100%);
-  --region-gradient-card: linear-gradient(145deg, #F5F5F0, #FFFFFF);
-}
-
-/* ── Cabo Verde: ocean blue/yellow/red ─────────────────────────────── */
-[data-country="CV"] {
-  --region-primary: #003893;
-  --region-secondary: #FEDF00;
-  --region-accent: #CF142B;
-  --region-gradient-hero: linear-gradient(135deg, #003893 0%, #FEDF00 60%, #CF142B 100%);
-  --region-gradient-card: linear-gradient(145deg, #E8EAF6, #FFFFFF);
-}
-
-/* ── Senegal: green/yellow/red ──────────────────────────────────────── */
-[data-country="SN"] {
-  --region-primary: #00853F;
-  --region-secondary: #FCD116;
-  --region-accent: #E31B23;
-  --region-gradient-hero: linear-gradient(135deg, #00853F 0%, #FCD116 50%, #E31B23 100%);
-  --region-gradient-card: linear-gradient(145deg, #F1F8E9, #FFFFFF);
-}
-
-/* ── Côte d'Ivoire: orange/white/green ─────────────────────────────── */
-[data-country="CI"] {
-  --region-primary: #F77F00;
-  --region-secondary: #FFFFFF;
-  --region-accent: #009E60;
-  --region-gradient-hero: linear-gradient(135deg, #F77F00 0%, #FFFFFF 50%, #009E60 100%);
-  --region-gradient-card: linear-gradient(145deg, #FFF8E1, #FFFFFF);
-}
-
-/* ── Cameroon: green/yellow/red ─────────────────────────────────────── */
-[data-country="CM"] {
-  --region-primary: #007A5E;
-  --region-secondary: #FFD100;
-  --region-accent: #D40000;
-  --region-gradient-hero: linear-gradient(135deg, #007A5E 0%, #FFD100 40%, #D40000 100%);
-  --region-gradient-card: linear-gradient(145deg, #F1F8E9, #FFFFFF);
-}
-
-/* ── DR Congo: blue/gold/red ────────────────────────────────────────── */
-[data-country="CD"] {
-  --region-primary: #007FFF;
-  --region-secondary: #F7D618;
-  --region-accent: #CE1027;
-  --region-gradient-hero: linear-gradient(135deg, #007FFF 0%, #CE1027 40%, #F7D618 100%);
-  --region-gradient-card: linear-gradient(145deg, #E8EAF6, #FFFFFF);
-}
-
-/* ── São Tomé: green/yellow/red ─────────────────────────────────────── */
-[data-country="ST"] {
-  --region-primary: #009739;
-  --region-secondary: #FFD100;
-  --region-accent: #D40000;
-  --region-gradient-hero: linear-gradient(135deg, #009739 0%, #FFD100 50%, #D40000 100%);
-  --region-gradient-card: linear-gradient(145deg, #F1F8E9, #FFFFFF);
-}
-
-/* ── Guiné-Bissau: dark green/yellow/red ───────────────────────────── */
-[data-country="GW"] {
-  --region-primary: #006233;
-  --region-secondary: #FCD116;
-  --region-accent: #D40000;
-  --region-gradient-hero: linear-gradient(135deg, #006233 0%, #FCD116 50%, #D40000 100%);
-  --region-gradient-card: linear-gradient(145deg, #F1F8E9, #FFFFFF);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   PROVINCIAL IDENTITY SYSTEM — Mozambique Province-Level Theming
-   Each province gets unique CSS attributes via data-province on <html>
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Default province fallback (Maputo Cidade) */
-:root {
-  --province-primary: #00838F;
-  --province-primary-light: #4FB3BF;
-  --province-primary-dark: #005662;
-  --province-secondary: #1A237E;
-  --province-secondary-light: #534BAE;
-  --province-accent: #FF6D00;
-  --province-bg: #F0F7FA;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #00838F 0%, #1A237E 50%, #FF6D00 100%);
-  --province-gradient-card: linear-gradient(145deg, #E0F2F1, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FF6D00, #FF9E40);
-  --province-gradient-dark: linear-gradient(135deg, #004D56, #0D1347);
-}
-
-/* ── Maputo Cidade: urban teal/navy with orange accent ───────────────── */
-[data-province="maputo-cidade"] {
-  --province-primary: #00838F;
-  --province-primary-light: #4FB3BF;
-  --province-primary-dark: #005662;
-  --province-secondary: #1A237E;
-  --province-secondary-light: #534BAE;
-  --province-accent: #FF6D00;
-  --province-bg: #F0F7FA;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #00838F 0%, #1A237E 50%, #FF6D00 100%);
-  --province-gradient-card: linear-gradient(145deg, #E0F2F1, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FF6D00, #FF9E40);
-  --province-gradient-dark: linear-gradient(135deg, #004D56, #0D1347);
-}
-
-/* ── Maputo Província: coastal turquoise/sand ─────────────────────────── */
-[data-province="maputo-provincia"] {
-  --province-primary: #0097A7;
-  --province-primary-light: #4DB6AC;
-  --province-primary-dark: #006978;
-  --province-secondary: #F9A825;
-  --province-secondary-light: #FDD835;
-  --province-accent: #00BFA5;
-  --province-bg: #F0FAFA;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #0097A7 0%, #00BFA5 50%, #F9A825 100%);
-  --province-gradient-card: linear-gradient(145deg, #E0F7FA, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #00BFA5, #64FFDA);
-  --province-gradient-dark: linear-gradient(135deg, #005662, #00363D);
-}
-
-/* ── Gaza: savanna gold/brown ─────────────────────────────────────────── */
-[data-province="gaza"] {
-  --province-primary: #E65100;
-  --province-primary-light: #FF9E40;
-  --province-primary-dark: #AC1900;
-  --province-secondary: #795548;
-  --province-secondary-light: #A1887F;
-  --province-accent: #FFD54F;
-  --province-bg: #FFF8E1;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #E65100 0%, #FFD54F 50%, #795548 100%);
-  --province-gradient-card: linear-gradient(145deg, #FFF8E1, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD54F, #FFE082);
-  --province-gradient-dark: linear-gradient(135deg, #4E342E, #3E2723);
-}
-
-/* ── Inhambane: turquoise/coral ───────────────────────────────────────── */
-[data-province="inhambane"] {
-  --province-primary: #00ACC1;
-  --province-primary-light: #4DD0E1;
-  --province-primary-dark: #00838F;
-  --province-secondary: #FF7043;
-  --province-secondary-light: #FF8A65;
-  --province-accent: #00E5FF;
-  --province-bg: #E8F5F9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #00ACC1 0%, #00E5FF 40%, #FF7043 100%);
-  --province-gradient-card: linear-gradient(145deg, #E0F7FA, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #00E5FF, #84FFFF);
-  --province-gradient-dark: linear-gradient(135deg, #005662, #00363D);
-}
-
-/* ── Sofala: terracotta/deep red ──────────────────────────────────────── */
-[data-province="sofala"] {
-  --province-primary: #C62828;
-  --province-primary-light: #EF5350;
-  --province-primary-dark: #8E0000;
-  --province-secondary: #D84315;
-  --province-secondary-light: #FF7043;
-  --province-accent: #FFAB91;
-  --province-bg: #FFF5F2;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #C62828 0%, #D84315 50%, #FFAB91 100%);
-  --province-gradient-card: linear-gradient(145deg, #FBE9E7, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFAB91, #FFCCBC);
-  --province-gradient-dark: linear-gradient(135deg, #4E0000, #3B0000);
-}
-
-/* ── Manica: emerald/slate mountains ──────────────────────────────────── */
-[data-province="manica"] {
-  --province-primary: #2E7D32;
-  --province-primary-light: #60AD5E;
-  --province-primary-dark: #005005;
-  --province-secondary: #455A64;
-  --province-secondary-light: #718792;
-  --province-accent: #A5D6A7;
-  --province-bg: #F1F8E9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #2E7D32 0%, #455A64 50%, #A5D6A7 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #A5D6A7, #C8E6C9);
-  --province-gradient-dark: linear-gradient(135deg, #1B3A1D, #0D2610);
-}
-
-/* ── Tete: amber/deep blue Zambezi ───────────────────────────────────── */
-[data-province="tete"] {
-  --province-primary: #FF8F00;
-  --province-primary-light: #FFC046;
-  --province-primary-dark: #C56000;
-  --province-secondary: #0D47A1;
-  --province-secondary-light: #5393E5;
-  --province-accent: #FFB74D;
-  --province-bg: #FFF8E1;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #FF8F00 0%, #0D47A1 50%, #FFB74D 100%);
-  --province-gradient-card: linear-gradient(145deg, #FFF8E1, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFB74D, #FFE0B2);
-  --province-gradient-dark: linear-gradient(135deg, #4E3600, #002952);
-}
-
-/* ── Zambézia: lime green/sand ───────────────────────────────────────── */
-[data-province="zambezia"] {
-  --province-primary: #7CB342;
-  --province-primary-light: #AEE571;
-  --province-primary-dark: #4B830D;
-  --province-secondary: #D4A056;
-  --province-secondary-light: #E8C88A;
-  --province-accent: #8BC34A;
-  --province-bg: #F4F9F0;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #7CB342 0%, #D4A056 50%, #8BC34A 100%);
-  --province-gradient-card: linear-gradient(145deg, #F1F8E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #8BC34A, #C5E1A5);
-  --province-gradient-dark: linear-gradient(135deg, #33691E, #1B3A0D);
-}
-
-/* ── Nampula: purple/gold ─────────────────────────────────────────────── */
-[data-province="nampula"] {
-  --province-primary: #6A1B9A;
-  --province-primary-light: #9C4DCC;
-  --province-primary-dark: #38006B;
-  --province-secondary: #F9A825;
-  --province-secondary-light: #FDD835;
-  --province-accent: #CE93D8;
-  --province-bg: #F9F0FC;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #6A1B9A 0%, #F9A825 50%, #CE93D8 100%);
-  --province-gradient-card: linear-gradient(145deg, #F3E5F5, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #CE93D8, #E1BEE7);
-  --province-gradient-dark: linear-gradient(135deg, #2A004D, #1A0033);
-}
-
-/* ── Cabo Delgado: ruby/turquoise ─────────────────────────────────────── */
-[data-province="cabo-delgado"] {
-  --province-primary: #C62828;
-  --province-primary-light: #F44336;
-  --province-primary-dark: #8E0000;
-  --province-secondary: #0097A7;
-  --province-secondary-light: #4DB6AC;
-  --province-accent: #EF5350;
-  --province-bg: #FFF5F5;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #C62828 0%, #0097A7 50%, #EF5350 100%);
-  --province-gradient-card: linear-gradient(145deg, #FCE4EC, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #EF5350, #FFCDD2);
-  --province-gradient-dark: linear-gradient(135deg, #4E0000, #004D56);
-}
-
-/* ── Niassa: forest green/amber ──────────────────────────────────────── */
-[data-province="niassa"] {
-  --province-primary: #1B5E20;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #003300;
-  --province-secondary: #FF8F00;
-  --province-secondary-light: #FFC046;
-  --province-accent: #81C784;
-  --province-bg: #F0F7F0;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #1B5E20 0%, #FF8F00 50%, #81C784 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #81C784, #A5D6A7);
-  --province-gradient-dark: linear-gradient(135deg, #0D3300, #4E3600);
-}
-
-/* ── Province-specific decorative background patterns ─────────────────── */
-[data-province="maputo-cidade"] .bg-dot-pattern,
-[data-province="maputo-cidade"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 8px, rgba(0,131,143,0.04) 8px, rgba(0,131,143,0.04) 9px
-  );
-}
-
-[data-province="maputo-provincia"] .gradient-ocean::before,
-[data-province="inhambane"] .gradient-ocean::before,
-[data-province="cabo-delgado"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 20px, rgba(0,151,167,0.03) 20px, rgba(0,151,167,0.03) 22px
-  ),
-  radial-gradient(circle at 30% 70%, rgba(0,191,165,0.04) 0%, transparent 50%);
-}
-
-[data-province="gaza"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    135deg, transparent, transparent 12px, rgba(230,81,0,0.04) 12px, rgba(230,81,0,0.04) 14px
-  );
-}
-
-[data-province="sofala"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    90deg, transparent, transparent 15px, rgba(198,40,40,0.04) 15px, rgba(198,40,40,0.04) 17px
-  );
-}
-
-[data-province="manica"] .gradient-ocean::before {
-  background-image: radial-gradient(circle at 50% 50%, rgba(46,125,50,0.05) 0%, transparent 60%),
-    repeating-conic-gradient(transparent 0deg, rgba(69,90,100,0.03) 30deg, transparent 60deg);
-}
-
-[data-province="tete"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    60deg, transparent, transparent 18px, rgba(255,143,0,0.04) 18px, rgba(255,143,0,0.04) 20px
-  );
-}
-
-[data-province="zambezia"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    45deg, transparent, transparent 10px, rgba(124,179,66,0.04) 10px, rgba(124,179,66,0.04) 12px
-  ),
-  repeating-linear-gradient(
-    -45deg, transparent, transparent 10px, rgba(212,160,86,0.03) 10px, rgba(212,160,86,0.03) 12px
-  );
-}
-
-[data-province="nampula"] .gradient-ocean::before {
-  background-image: radial-gradient(circle at 25% 25%, rgba(106,27,154,0.05) 0%, transparent 40%),
-    radial-gradient(circle at 75% 75%, rgba(249,168,37,0.05) 0%, transparent 40%),
-    radial-gradient(circle, rgba(206,147,216,0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 12px 12px;
-}
-
-[data-province="niassa"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    120deg, transparent, transparent 14px, rgba(27,94,32,0.04) 14px, rgba(27,94,32,0.04) 16px
-  );
-}
-
-/* Smooth transitions for province/country — targeted, NOT wildcard */
-[data-province] .province-transition,
-[data-country] .country-transition {
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.2s ease;
-}
-
-/* ── Region-specific decorative background patterns ───────────────────── */
-[data-country="ZA"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    45deg, transparent, transparent 10px, rgba(255,184,28,0.05) 10px, rgba(255,184,28,0.05) 20px
-  );
-}
-
-[data-country="MA"] .gradient-ocean::before,
-[data-country="EG"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 15px, rgba(255,183,77,0.04) 15px, rgba(255,183,77,0.04) 16px
-  );
-}
-
-[data-country="TZ"] .gradient-ocean::before,
-[data-country="CV"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 20px, rgba(0,58,143,0.03) 20px, rgba(0,58,143,0.03) 22px
-  );
-}
-
-[data-country="KE"] .gradient-ocean::before,
-[data-country="ET"] .gradient-ocean::before,
-[data-country="UG"] .gradient-ocean::before {
-  background-image: radial-gradient(circle at 20% 80%, rgba(0,102,0,0.04) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(187,0,0,0.04) 0%, transparent 50%);
-}
-
-[data-country="NG"] .gradient-ocean::before,
-[data-country="GH"] .gradient-ocean::before,
-[data-country="SN"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    90deg, transparent, transparent 12px, rgba(0,135,81,0.04) 12px, rgba(0,135,81,0.04) 14px
-  );
-}
-
-/* Smooth transitions for country — targeted, NOT wildcard */
-/* (handled by .country-transition class) */
-
-/* On mobile/touch: kill all decorative animations for 60fps */
-@media (hover: none) and (pointer: coarse) {
-  .mw-shimmer-line,
-  .mw-particle,
-  .mw-center-pulse,
-  .mw-province-orb,
-  .mw-header-mesh,
-  .mw-logo-breathe,
-  .mw-breathe,
-  .mw-ecg-line,
-  .animate-pulse-glow,
-  .float-orb,
-  .glow-teal,
-  .glow-indigo,
-  .text-shimmer,
-  .nav-indicator,
-  .animate-shimmer,
-  .animate-mw-orb-float,
-  .animate-mw-wave-shift,
-  .animate-mw-wave-shift-reverse,
-  .animate-mw-beam-drift,
-  .animate-mw-beam-drift-slow,
-  .animate-mw-dot-pulse {
-    animation: none !important;
-    transform: none !important;
-    box-shadow: none !important;
-  }
-  .mw-shimmer-line {
-    background: hsl(var(--primary) / 0.2) !important;
-    height: 1px !important;
-  }
-  .mw-nav-glow {
-    filter: none !important;
-  }
-}
-
-/* Glassmorphism premium */
-
-/* Glow effects — desktop only */
-@media (hover: hover) {
-  .glow-teal {
-    box-shadow: 0 0 15px rgba(20, 184, 166, 0.3), 0 0 30px rgba(20, 184, 166, 0.1);
-  }
-  .glow-indigo {
-    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3), 0 0 30px rgba(99, 102, 241, 0.1);
-  }
-}
-
-@media (hover: hover) {
-  .animate-pulse-glow {
-    animation: pulse-glow 3s ease-in-out infinite;
-  }
-}
-
-/* Shimmer text effect */
-@keyframes text-shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
-}
-.text-shimmer {
-  background: linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(var(--region-logo-secondary, 243 76% 59%)) 50%, hsl(var(--primary)) 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: text-shimmer 3s linear infinite;
-}
-
-/* Branded text selection */
 ::selection {
   background: hsl(var(--primary) / 0.25);
   color: hsl(var(--foreground));
 }
 
-/* Touch feedback for bento cards */
-@media (hover: none) {
-  .bento-card:active {
-    transform: scale(0.98);
-    transition: transform 0.1s ease;
-  }
-}
-
-/* Nav indicator glow */
-@keyframes nav-glow {
-  0%, 100% { opacity: 0.7; }
-  50% { opacity: 1; }
-}
-.nav-indicator {
-  animation: nav-glow 2s ease-in-out infinite;
-}
-
-/* Brand shimmer for loading states */
-@keyframes brand-shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
-}
-
-/* Header gradient shift */
-@keyframes header-gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* ===== MEDWALLET CREATIVE ANIMATIONS v2 ===== */
-
-/* Enhanced shimmer gradient line — upgraded with explicit height */
-@keyframes mw-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-/* Enhanced breathing glow pulse — upgraded scale range */
-@keyframes mw-breathe {
-  0%, 100% { opacity: 0.6; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.08); }
-}
-
-/* Floating particles — vertical full-viewport drift */
-@keyframes mw-float-up {
-  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-  10% { opacity: 0.4; }
-  90% { opacity: 0.2; }
-  100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
-}
-
-/* ECG Heartbeat line draw */
-@keyframes mw-ecg-draw {
-  0% { stroke-dashoffset: 300; }
-  100% { stroke-dashoffset: 0; }
-}
-
-/* Gradient orb drift */
-@keyframes mw-orb-drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(15px, -10px) scale(1.05); }
-  50% { transform: translate(-10px, 5px) scale(0.97); }
-  75% { transform: translate(8px, -15px) scale(1.03); }
-}
-
-/* Pulse ring — scale + opacity */
-@keyframes mw-pulse-ring {
-  0% { transform: scale(1); opacity: 0.6; }
-  100% { transform: scale(1.8); opacity: 0; }
-}
-
-/* Enhanced glass morphism */
-.mw-glass {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.dark .mw-glass {
-  background: rgba(0, 0, 0, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-}
-
-/* Enhanced shimmer line with explicit height */
-.mw-shimmer-line {
-  height: 2px;
-  background: linear-gradient(90deg,
-    transparent 0%,
-    var(--region-logo-primary, #0D9488) 20%,
-    var(--region-logo-accent, #F59E0B) 50%,
-    var(--region-logo-primary, #0D9488) 80%,
-    transparent 100%
-  );
-  background-size: 200% 100%;
-  animation: mw-shimmer 3s ease-in-out infinite;
-}
-
-/* Enhanced bottom nav */
-.mw-bottomnav {
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-}
-
-/* Enhanced active nav glow — drop-shadow for icon-level glow */
-.mw-nav-glow {
-  filter: drop-shadow(0 0 8px var(--region-logo-primary, #0D9488));
-}
-
-/* Breathing animation helper class */
-.mw-breathe {
-  animation: mw-breathe 2.5s ease-in-out infinite;
-}
-
-/* Enhanced tap bounce — tighter 0.88 scale */
-.mw-tap-bounce {
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.mw-tap-bounce:active {
-  transform: scale(0.88);
-}
-
-/* Active nav indicator pill with top bar */
-.mw-nav-active {
-  position: relative;
-}
-.mw-nav-active::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 24px;
-  height: 3px;
-  border-radius: 0 0 4px 4px;
-  background: var(--region-logo-primary, #0D9488);
-  box-shadow: 0 0 12px var(--region-logo-primary, #0D9488);
-}
-
-/* ECG Line for loading screen */
-.mw-ecg-line {
-  stroke-dasharray: 300;
-  stroke-dashoffset: 300;
-  animation: mw-ecg-draw 2s ease-in-out infinite;
-}
-
-/* Enhanced floating particles — fixed position for full-screen drift */
-.mw-particle {
-  position: fixed;
-  pointer-events: none;
-  z-index: -1;
-  animation: mw-float-up linear infinite;
-  opacity: 0;
-}
-
-/* Province gradient background — subtle color-mix overlay */
-.mw-province-gradient {
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--region-logo-primary, #0D9488) 15%, transparent) 0%,
-    color-mix(in srgb, var(--region-logo-secondary, #6366F1) 10%, transparent) 50%,
-    color-mix(in srgb, var(--region-logo-accent, #F59E0B) 8%, transparent) 100%
-  );
-}
-
-/* ===== ANIMATED BACKGROUND (Mobile-first, GPU-optimized) ===== */
-
-/* Orb float — usa CSS custom properties para personalizar por orb */
-@keyframes mw-orb-float {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  25% { transform: translate3d(calc(var(--mw-orb-dx) * 0.5), calc(var(--mw-orb-dy) * -0.6), 0) scale(1.04); }
-  50% { transform: translate3d(var(--mw-orb-dx), var(--mw-orb-dy), 0) scale(1.08); }
-  75% { transform: translate3d(calc(var(--mw-orb-dx) * -0.4), calc(var(--mw-orb-dy) * 0.8), 0) scale(1.02); }
-}
-.animate-mw-orb-float {
-  animation: mw-orb-float var(--mw-orb-dur, 22s) ease-in-out infinite;
-}
-
-/* Wave shift — rotacao lenta para gradiente conico */
-@keyframes mw-wave-shift {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(15deg) scale(1.1); }
-}
-.animate-mw-wave-shift {
-  animation: mw-wave-shift 30s ease-in-out infinite;
-}
-@keyframes mw-wave-shift-reverse {
-  0%, 100% { transform: rotate(0deg) scale(1.05); }
-  50% { transform: rotate(-12deg) scale(1); }
-}
-.animate-mw-wave-shift-reverse {
-  animation: mw-wave-shift-reverse 24s ease-in-out infinite;
-}
-
-/* Beam drift — linhas de luz cinematicas */
-@keyframes mw-beam-drift {
-  0% { transform: translateX(-30%) rotate(12deg); }
-  100% { transform: translateX(30%) rotate(12deg); }
-}
-.animate-mw-beam-drift {
-  animation: mw-beam-drift 22s linear infinite;
-}
-@keyframes mw-beam-drift-slow {
-  0% { transform: translateX(30%) rotate(-6deg); }
-  100% { transform: translateX(-30%) rotate(-6deg); }
-}
-.animate-mw-beam-drift-slow {
-  animation: mw-beam-drift-slow 38s linear infinite;
-}
-
-/* Dot pulse — pontos de textura que piscam */
-@keyframes mw-dot-pulse {
-  0%, 100% { opacity: 0.04; transform: scale(1); }
-  50% { opacity: 0.15; transform: scale(1.5); }
-}
-.animate-mw-dot-pulse {
-  animation: mw-dot-pulse var(--mw-dot-dur, 5s) ease-in-out infinite;
-}
-
-/* Disable animated background on reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .animate-mw-orb-float,
-  .animate-mw-wave-shift,
-  .animate-mw-wave-shift-reverse,
-  .animate-mw-beam-drift,
-  .animate-mw-beam-drift-slow,
-  .animate-mw-dot-pulse {
-    animation: none !important;
-  }
-}
-
-/* Enhanced accessibility: disable v2 animations */
-@media (prefers-reduced-motion: reduce) {
-  .mw-shimmer-line,
-  .mw-breathe,
-  .mw-ecg-line,
-  .mw-particle,
-  .mw-nav-glow {
-    animation: none !important;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   NATIVE PAGE TRANSITIONS — CSS only, zero JS
-   ═══════════════════════════════════════════════════════════════════════════ */
-@keyframes page-fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.page-enter-active {
-  animation: page-fade-in 0.15s ease-out both;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   MOBILE PERFORMANCE — Kill expensive effects on touch devices
-   Strava-like: flat, fast, no blur compositing
-   ═══════════════════════════════════════════════════════════════════════════ */
-@media (pointer: coarse) {
-  .glass,
-  .neu-card, .neu-btn, .neu-inset {
-    box-shadow: 0 1px 3px hsl(var(--foreground) / 0.08);
-  }
-  .panel-shell::before {
-    display: none;
-  }
-  .shadow-premium {
-    box-shadow: var(--shadow-md);
-  }
-  .bento-card {
-    box-shadow: var(--shadow-sm);
-    border-radius: 1.25rem;
-  }
-  .lift-on-hover:hover {
-    transform: none;
-    box-shadow: var(--shadow-md);
-  }
-  .blur-3xl, .blur-2xl {
-    filter: blur(0px) !important;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   NATIVE SCROLL FEEL — Momentum, no bounce, smooth rail
-   ═══════════════════════════════════════════════════════════════════════════ */
-* {
-  scroll-padding-top: env(safe-area-inset-top);
-}
-
-/* Native-feeling horizontal scroll for tab strips and carousels */
-.no-h-scrollbar,
-[role="tablist"] {
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-}
-[role="tablist"] > * {
-  scroll-snap-align: center;
-}
-
-/* Remove all decorative blur from buttons on mobile */
-@media (pointer: coarse) {
-  button, [role="button"] {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   DYNAMIC VIEWPORT HEIGHT — Fix 100dvh for older browsers
-   ═══════════════════════════════════════════════════════════════════════════ */
-@supports not (height: 100dvh) {
-  .dvh-fallback { height: 100vh; height: -webkit-fill-available; }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   MOBILE APP SHELL — Native bottom tab bar
-   ═══════════════════════════════════════════════════════════════════════════ */
-/* The bottom nav is now part of the flex column in AppLayout (mobile),
-   so it needs to be a flex child, not position:fixed */
-@media (max-width: 767px) {
-  /* Ensure html/body don't add extra scrollbars inside the app shell */
-  html, body {
-    overflow: hidden;
-    height: 100%;
-    height: -webkit-fill-available;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   BOTTOM SHEET — Native drag handle
-   ═══════════════════════════════════════════════════════════════════════════ */
-[data-side="bottom"] {
-  padding-top: 0 !important;
-}
-[data-side="bottom"]::before {
-  content: "";
-  display: block;
-  width: 36px;
-  height: 4px;
-  border-radius: 999px;
-  background: hsl(var(--muted-foreground) / 0.3);
-  margin: 8px auto 4px;
-  pointer-events: none;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   NOTIFICATION POPUP — CSS-only enter animations (zero framer-motion)
-   ═══════════════════════════════════════════════════════════════════════════ */
-@keyframes notif-sheet-slide-up {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-.notif-sheet-enter {
-  animation: notif-sheet-slide-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes notif-toast-fade-in {
-  from { transform: translateY(24px) scale(0.96); opacity: 0; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
-}
-.notif-toast-enter {
-  animation: notif-toast-fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   MOBILE PERFORMANCE v2 — Disable all remaining heavy effects on touch
-   ═══════════════════════════════════════════════════════════════════════════ */
-@media (pointer: coarse) {
-  /* Kill all infinite animations on mobile — they drain GPU/battery */
-  /* Stagger: skip opacity:0 flash on touch devices */
-  .stagger-children > * {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-
-  .animate-pulse-glow,
-  .animate-sos-pulse-glow,
-  .animate-shimmer,
-  .text-shimmer,
-  .nav-indicator,
-  .glow-teal, .glow-indigo,
-  .mw-shimmer-line,
-  .mw-breathe,
-  .mw-center-pulse,
-  .mw-particle,
-  .mw-logo-breathe,
-  .mw-testimonial,
-  .mw-nav-glow,
-  .mw-pulse-ring {
-    animation: none !important;
-    transform: none !important;
-    box-shadow: none !important;
-    filter: none !important;
-  }
-
-  /* Flatten glass to solid backgrounds on touch devices */
-
-  /* Reduce bottom nav blur to minimal on mobile */
-  .mw-bottomnav {
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-  }
-
-  /* Kill province orbs — blur(80px) is extremely expensive */
-  .mw-province-orb,
-  .float-orb {
-    display: none !important;
-  }
-
-  /* Kill animated background orbs/waves/beams/dots on touch */
-  .animate-mw-orb-float,
-  .animate-mw-wave-shift,
-  .animate-mw-wave-shift-reverse,
-  .animate-mw-beam-drift,
-  .animate-mw-beam-drift-slow,
-  .animate-mw-dot-pulse {
-    animation: none !important;
-    opacity: 0 !important;
-  }
-
-  /* Content-visibility for off-screen sections */
-  .space-y-6 > section,
-  .space-y-6 > div {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 200px;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   SMOOTH SCROLL — Native momentum on all scrollable containers
-   ═══════════════════════════════════════════════════════════════════════════ */
-.overflow-y-auto, .overflow-auto, .overflow-x-auto {
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-}
-
-/* TOUCH OPTIMIZATION - Remove 300ms double-tap zoom delay */
-a, button, [role="button"], input, select, textarea, label, .no-tap-target {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* SAFE AREA BOTTOM - Bottom nav + home indicator (iPhone X+) */
-.safe-area-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   STAGGERED CONTENT REVEAL — Strava-like sequential fade-in
-   ═══════════════════════════════════════════════════════════════════════════ */
-.stagger-children > * {
-  opacity: 0;
-  transform: translateY(8px);
-  animation: fade-in 0.3s ease-out both;
-}
-.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
-.stagger-children > *:nth-child(2) { animation-delay: 40ms; }
-.stagger-children > *:nth-child(3) { animation-delay: 80ms; }
-.stagger-children > *:nth-child(4) { animation-delay: 120ms; }
-.stagger-children > *:nth-child(5) { animation-delay: 160ms; }
-.stagger-children > *:nth-child(6) { animation-delay: 200ms; }
-.stagger-children > *:nth-child(n+7) { animation-delay: 240ms; }
-
-@media (prefers-reduced-motion: reduce) {
-  .stagger-children > * {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   REPORT PRINT ISOLATION — só a folha A4 vai para o papel/PDF
-   (activado pela classe .print-report-open no <body> enquanto um relatório
-   ReportShell está aberto — MedsReport, PrescriptionsReport, etc.; fora dele
-   a impressão da app fica intacta)
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Print isolation for reports */
 @media print {
-  body.print-report-open #root {
-    display: none !important;
+  body.print-report-open #root { display: none !important; }
+  #report-print-root * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+
+/* Touch feedback */
+@media (hover: none) {
+  .med-btn:active, .med-btn-outline:active, .med-btn-ghost:active {
+    transform: scale(0.98);
   }
-  #report-print-root .report-backdrop {
-    position: static !important;
-    overflow: visible !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-  }
-  #report-print-root .report-toolbar {
-    display: none !important;
-  }
-  #report-print-root .report-paper {
-    max-width: 100% !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-  }
-  #report-print-root * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+  .med-card:active {
+    transform: scale(0.99);
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   PROVINCIAL/STATE IDENTITY SYSTEM — All Regions
-   Each province/state gets unique CSS attributes via data-province on <html>
-   Structure mirrors Mozambique's system but for ALL regions
-   ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
-
-/* ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   AFRICA SOUTH — Provinces/States
-   ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
-
-[data-province="maputo-cidade"],
-[data-province="maputo-provincia"],
-[data-province="gaza"],
-[data-province="inhambane"],
-[data-province="sofala"],
-[data-province="manica"],
-[data-province="tete"],
-[data-province="zambezia"],
-[data-province="nampula"],
-[data-province="cabo-delgado"],
-[data-province="niassa"] {
-  /* Already defined above - Mozambique provinces */
-}
-
-/* Angola Provinces */
-[data-province="luanda"] {
-  --province-primary: #C62828;
-  --province-primary-light: #EF5350;
-  --province-primary-dark: #8E0000;
-  --province-secondary: #FFD600;
-  --province-secondary-light: #FFEB3B;
-  --province-accent: #212121;
-  --province-bg: #FFF3F0;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #C62828 0%, #212121 50%, #FFD600 100%);
-  --province-gradient-card: linear-gradient(145deg, #FFEBEE, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD600, #FFF176);
-  --province-gradient-dark: linear-gradient(135deg, #4A0000, #1A1A1A);
-}
-
-[data-province="benguela"] {
-  --province-primary: #009739;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #005623;
-  --province-secondary: #FFD100;
-  --province-secondary-light: #FFE082;
-  --province-accent: #D40000;
-  --province-bg: #F1F8E9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #009739 0%, #D40000 50%, #FFD100 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD100, #FFF59D);
-  --province-gradient-dark: linear-gradient(135deg, #003312, #4E342E);
-}
-
-[data-province="huambo"] {
-  --province-primary: #6A1B9A;
-  --province-primary-light: #9C4DCC;
-  --province-primary-dark: #38006B;
-  --province-secondary: #F9A825;
-  --province-secondary-light: #FDD835;
-  --province-accent: #CE93D8;
-  --province-bg: #F9F0FC;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #6A1B9A 0%, #F9A825 50%, #CE93D8 100%);
-  --province-gradient-card: linear-gradient(145deg, #F3E5F5, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #CE93D8, #E1BEE7);
-  --province-gradient-dark: linear-gradient(135deg, #2A004D, #1A0033);
-}
-
-/* South Africa Provinces */
-[data-province="gauteng"] {
-  --province-primary: #007749;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #004D2E;
-  --province-secondary: #FFB81C;
-  --province-secondary-light: #FFD54F;
-  --province-accent: #002395;
-  --province-bg: #E8F5E9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #007749 0%, #002395 50%, #FFB81C 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFB81C, #FFD54F);
-  --province-gradient-dark: linear-gradient(135deg, #004D2E, #00145A);
-}
-
-[data-province="western-cape"] {
-  --province-primary: #002395;
-  --province-primary-light: #2196F3;
-  --province-primary-dark: #00145A;
-  --province-secondary: #FFB81C;
-  --province-secondary-light: #FFD54F;
-  --province-accent: #007749;
-  --province-bg: #E3F2FD;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #002395 0%, #007749 50%, #FFB81C 100%);
-  --province-gradient-card: linear-gradient(145deg, #E3F2FD, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFB81C, #FFD54F);
-  --province-gradient-dark: linear-gradient(135deg, #00145A, #004D2E);
-}
-
-[data-province="kwa-zulu-natal"] {
-  --province-primary: #D40000;
-  --province-primary-light: #EF5350;
-  --province-primary-dark: #8E0000;
-  --province-secondary: #FFD100;
-  --province-secondary-light: #FFE082;
-  --province-accent: #009739;
-  --province-bg: #FFF5F0;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #D40000 0%, #009739 50%, #FFD100 100%);
-  --province-gradient-card: linear-gradient(145deg, #FFEBEE, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD100, #FFEB3B);
-  --province-gradient-dark: linear-gradient(135deg, #4E0000, #003312);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   AFRICA EAST — Provinces/States
-   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
-
-[data-province="nairobi"] {
-  --province-primary: #BB0000;
-  --province-primary-light: #EF5350;
-  --province-primary-dark: #8E0000;
-  --province-secondary: #006600;
-  --province-secondary-light: #4CAF50;
-  --province-accent: #000000;
-  --province-bg: #FFF3F0;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #BB0000 0%, #000000 50%, #006600 100%);
-  --province-gradient-card: linear-gradient(145deg, #FFEBEE, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #000000, #424242);
-  --province-gradient-dark: linear-gradient(135deg, #4E0000, #000000);
-}
-
-[data-province="mombasa"] {
-  --province-primary: #006600;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #004D2E;
-  --province-secondary: #FFB81C;
-  --province-secondary-light: #FFD54F;
-  --province-accent: #00A651;
-  --province-bg: #E8F5E9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #006600 0%, #00A651 50%, #FFB81C 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFB81C, #FFD54F);
-  --province-gradient-dark: linear-gradient(135deg, #004D2E, #003312);
-}
-
-[data-province="dar-es-salaam"] {
-  --province-primary: #00A651;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #007236;
-  --province-secondary: #1A3C8F;
-  --province-secondary-light: #5393E5;
-  --province-accent: #FFD700;
-  --province-bg: #E8F5E9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #00A651 0%, #1A3C8F 50%, #FFD700 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD700, #FFEE58);
-  --province-gradient-dark: linear-gradient(135deg, #007236, #0D254A);
-}
-
-[data-province="kilimanjaro"] {
-  --province-primary: #1A3C8F;
-  --province-primary-light: #5393E5;
-  --province-primary-dark: #0D254A;
-  --province-secondary: #FFD700;
-  --province-secondary-light: #FFEE58;
-  --province-accent: #00A651;
-  --province-bg: #E3F2FD;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #1A3C8F 0%, #00A651 50%, #FFD700 100%);
-  --province-gradient-card: linear-gradient(145deg, #E3F2FD, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD700, #FFEE58);
-  --province-gradient-dark: linear-gradient(135deg, #0D254A, #005032);
-}
-
-/* Uganda Regions */
-[data-province="central-region"] {
-  --province-primary: #000000;
-  --province-primary-light: #424242;
-  --province-primary-dark: #000000;
-  --province-secondary: #FFD100;
-  --province-secondary-light: #FFE082;
-  --province-accent: #D40000;
-  --province-bg: #F5F5F0;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #1A1A1A 0%, #D40000 50%, #FFD100 100%);
-  --province-gradient-card: linear-gradient(145deg, #F5F5F0, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD100, #FFE082);
-  --province-gradient-dark: linear-gradient(135deg, #000000, #4E0000);
-}
-
-[data-province="eastern-region"] {
-  --province-primary: #D40000;
-  --province-primary-light: #EF5350;
-  --province-primary-dark: #8E0000;
-  --province-secondary: #FFD100;
-  --province-secondary-light: #FFE082;
-  --province-accent: #006600;
-  --province-bg: #FFF5F0;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #D40000 0%, #006600 50%, #FFD100 100%);
-  --province-gradient-card: linear-gradient(145deg, #FFEBEE, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD100, #FFE082);
-  --province-gradient-dark: linear-gradient(135deg, #4E0000, #003312);
-}
-
-/* Ethiopia Regions */
-[data-province="addis-ababa"] {
-  --province-primary: #078930;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #055C21;
-  --province-secondary: #FCDD09;
-  --province-secondary-light: #FFEE58;
-  --province-accent: #DA121A;
-  --province-bg: #F1F8E9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #078930 0%, #DA121A 50%, #FCDD09 100%);
-  --province-gradient-card: linear-gradient(145deg, #F1F8E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FCDD09, #FFEE58);
-  --province-gradient-dark: linear-gradient(135deg, #055C21, #8B0A11);
-}
-
-/* ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   AFRICA WEST — Provinces/States
-   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
-
-[data-province="lagos"] {
-  --province-primary: #008751;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #005B35;
-  --province-secondary: #FFFFFF;
-  --province-secondary-light: #F5F5F5;
-  --province-accent: #000000;
-  --province-bg: #E8F5EE;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #008751 0%, #000000 50%, #FFFFFF 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5EE, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #000000, #424242);
-  --province-gradient-dark: linear-gradient(135deg, #005B35, #000000);
-}
-
-[data-province="kano"] {
-  --province-primary: #FFFFFF;
-  --province-primary-light: #F5F5F5;
-  --province-primary-dark: #E0E0E0;
-  --province-secondary: #008751;
-  --province-secondary-light: #4CAF50;
-  --province-accent: #000000;
-  --province-bg: #FAFAFA;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #FFFFFF 0%, #008751 50%, #000000 100%);
-  --province-gradient-card: linear-gradient(145deg, #FAFAFA, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #008751, #2E7D32);
-  --province-gradient-dark: linear-gradient(135deg, #E0E0E0, #005B35);
-}
-
-/* Ghana Regions */
-[data-province="greater-accra"] {
-  --province-primary: #006B3F;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #004D2E;
-  --province-secondary: #FFD100;
-  --province-secondary-light: #FFE082;
-  --province-accent: #D40000;
-  --province-bg: #E8F5E9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #006B3F 0%, #D40000 50%, #FFD100 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD100, #FFE082);
-  --province-gradient-dark: linear-gradient(135deg, #004D2E, #8B0000);
-}
-
-[data-province="ashanti"] {
-  --province-primary: #D40000;
-  --province-primary-light: #EF5350;
-  --province-primary-dark: #8E0000;
-  --province-secondary: #FFD100;
-  --province-secondary-light: #FFE082;
-  --province-accent: #006B3F;
-  --province-bg: #FFF5F0;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #D40000 0%, #006B3F 50%, #FFD100 100%);
-  --province-gradient-card: linear-gradient(145deg, #FFEBEE, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD100, #FFE082);
-  --province-gradient-dark: linear-gradient(135deg, #8E0000, #004D2E);
-}
-
-/* Senegal Regions */
-[data-province="dakar"] {
-  --province-primary: #00853F;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #005B35;
-  --province-secondary: #FCD116;
-  --province-secondary-light: #FFE082;
-  --province-accent: #E31B23;
-  --province-bg: #E8F5E9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #00853F 0%, #E31B23 50%, #FCD116 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FCD116, #FFE082);
-  --province-gradient-dark: linear-gradient(135deg, #005B35, #8E0000);
-}
-
-/* Côte d'Ivoire Districts */
-[data-province="abidjan"] {
-  --province-primary: #F77F00;
-  --province-primary-light: #FF9800;
-  --province-primary-dark: #C56000;
-  --province-secondary: #FFFFFF;
-  --province-secondary-light: #F5F5F5;
-  --province-accent: #009E60;
-  --province-bg: #FFF8E1;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #F77F00 0%, #009E60 50%, #FFFFFF 100%);
-  --province-gradient-card: linear-gradient(145deg, #FFF8E1, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FF9800, #FFB74D);
-  --province-gradient-dark: linear-gradient(135deg, #C56000, #006E43);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   AFRICA NORTH — Provinces/States
-   ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-
-[data-province="casablanca-settat"] {
-  --province-primary: #C1272D;
-  --province-primary-light: #EF5350;
-  --province-primary-dark: #8E0000;
-  --province-secondary: #006233;
-  --province-secondary-light: #4CAF50;
-  --province-accent: #000000;
-  --province-bg: #FFF3F0;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #C1272D 0%, #006233 100%);
-  --province-gradient-card: linear-gradient(145deg, #FFF3F0, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #000000, #424242);
-  --province-gradient-dark: linear-gradient(135deg, #8E0000, #004D2E);
-}
-
-[data-province="cairo"] {
-  --province-primary: #CE1126;
-  --province-primary-light: #EF5350;
-  --province-primary-dark: #8E0000;
-  --province-secondary: #FFFFFF;
-  --province-secondary-light: #F5F5F5;
-  --province-accent: #000000;
-  --province-bg: #FFF3F0;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #CE1126 0%, #FFFFFF 50%, #000000 100%);
-  --province-gradient-card: linear-gradient(145deg, #FFF3F0, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #000000, #424242);
-  --province-gradient-dark: linear-gradient(135deg, #8E0000, #000000);
-}
-
-/* ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   AFRICA CENTRAL — Provinces/States
-   ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-
-[data-province="douala"] {
-  --province-primary: #007A5E;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #004E3D;
-  --province-secondary: #FFD100;
-  --province-secondary-light: #FFE082;
-  --province-accent: #D40000;
-  --province-bg: #E8F5E9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #007A5E 0%, #D40000 50%, #FFD100 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFD100, #FFE082);
-  --province-gradient-dark: linear-gradient(135deg, #004E3D, #8B0000);
-}
-
-[data-province="kinshasa"] {
-  --province-primary: #007FFF;
-  --province-primary-light: #4FC3F7;
-  --province-primary-dark: #0054AA;
-  --province-secondary: #F7D618;
-  --province-secondary-light: #FFE082;
-  --province-accent: #CE1021;
-  --province-bg: #E3F2FD;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #007FFF 0%, #CE1021 40%, #F7D618 100%);
-  --province-gradient-card: linear-gradient(145deg, #E3F2FD, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #F7D618, #FFE082);
-  --province-gradient-dark: linear-gradient(135deg, #0054AA, #8E0000);
-}
-
-/* ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   LATAM — Brazil States
-   ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-
-[data-province="sao-paulo"] {
-  --province-primary: #009C3B;
-  --province-primary-light: #4CAF50;
-  --province-primary-dark: #006B2E;
-  --province-secondary: #FFDF00;
-  --province-secondary-light: #FFEB3B;
-  --province-accent: #002776;
-  --province-bg: #E8F5E9;
-  --province-surface: #FFFFFF;
-  --province-gradient-hero: linear-gradient(135deg, #009C3B 0%, #002776 50%, #FFDF00 100%);
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF);
-  --province-gradient-accent: linear-gradient(135deg, #FFDF00, #FFEB3B);
-  --province-gradient-dark: linear-gradient(135deg, #006B2E, #001A4F);
-}
-
-[data-province="rio-de-janeiro"] {
-  --province-primary: #002776;
-  --province-primary-light: #2196F3;
-  --province-primary-dark: #001A4F;
-  --province-secondary: #FFDF00;
-  --province-secondary-light: #FFEB3B.
-  --province-accent: #009C3B.
-  --province-bg: #E3F2FD.
-  --province-surface: #FFFFFF.
-  --province-gradient-hero: linear-gradient(135deg, #002776 0%, #009C3B 50%, #FFDF00 100%).
-  --province-gradient-card: linear-gradient(145deg, #E3F2FD, #FFFFFF).
-  --province-gradient-accent: linear-gradient(135deg, #FFDF00, #FFEB3B).
-  --province-gradient-dark: linear-gradient(135deg, #001A4F, #006B2E).
-}
-
-[data-province="minas-gerais"] {
-  --province-primary: #FFDF00.
-  --province-primary-light: #FFEB3B.
-  --province-primary-dark: #C9B000.
-  --province-secondary: #009C3B.
-  --province-secondary-light: #4CAF50.
-  --province-accent: #002776.
-  --province-bg: #FFFDE7.
-  --province-surface: #FFFFFF.
-  --province-gradient-hero: linear-gradient(135deg, #FFDF00 0%, #002776 50%, #009C3B 100%).
-  --province-gradient-card: linear-gradient(145deg, #FFFDE7, #FFFFFF).
-  --province-gradient-accent: linear-gradient(135deg, #FFDF00, #FFEB3B).
-  --province-gradient-dark: linear-gradient(135deg, #C9B000, #001A4F).
-}
-
-/* ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   EUROPE — Portugal Districts
-   ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-
-[data-province="lisboa"] {
-  --province-primary: #006600.
-  --province-primary-light: #4CAF50.
-  --province-primary-dark: #004D2E.
-  --province-secondary: #FF0000.
-  --province-secondary-light: #EF5350.
-  --province-accent: #FFCC00.
-  --province-bg: #E8F5E9.
-  --province-surface: #FFFFFF.
-  --province-gradient-hero: linear-gradient(135deg, #006600 0%, #FF0000 50%, #FFCC00 100%).
-  --province-gradient-card: linear-gradient(145deg, #E8F5E9, #FFFFFF).
-  --province-gradient-accent: linear-gradient(135deg, #FFCC00, #FFEB3B).
-  --province-gradient-dark: linear-gradient(135deg, #004D2E, #8E0000).
-}
-
-[data-province="porto"] {
-  --province-primary: #FF0000.
-  --province-primary-light: #EF5350.
-  --province-primary-dark: #8E0000.
-  --province-secondary: #006600.
-  --province-secondary-light: #4CAF50.
-  --province-accent: #FFCC00.
-  --province-bg: #FFF5F0.
-  --province-surface: #FFFFFF.
-  --province-gradient-hero: linear-gradient(135deg, #FF0000 0%, #006600 50%, #FFCC00 100%).
-  --province-gradient-card: linear-gradient(145deg, #FFEBEE, #FFFFFF).
-  --province-gradient-accent: linear-gradient(135deg, #FFCC00, #FFEB3B).
-  --province-gradient-dark: linear-gradient(135deg, #8E0000, #004D2E).
-}
-
-/* ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   ASIA — India States
-   ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-
-[data-province="maharashtra"] {
-  --province-primary: #FF9933.
-  --province-primary-light: #FFB74D.
-  --province-primary-dark: #E67E22.
-  --province-secondary: #138808.
-  --province-secondary-light: #4CAF50.
-  --province-accent: #000080.
-  --province-bg: #FFF8E1.
-  --province-surface: #FFFFFF.
-  --province-gradient-hero: linear-gradient(135deg, #FF9933 0%, #FFFFFF 50%, #138808 100%).
-  --province-gradient-card: linear-gradient(145deg, #FFF8E1, #FFFFFF).
-  --province-gradient-accent: linear-gradient(135deg, #000080, #3F51B5).
-  --province-gradient-dark: linear-gradient(135deg, #E67E22, #00005C).
-}
-
-[data-province="delhi"] {
-  --province-primary: #000080.
-  --province-primary-light: #3F51B5.
-  --province-primary-dark: #00005C.
-  --province-secondary: #FF9933.
-  --province-secondary-light: #FFB74D.
-  --province-accent: #138808.
-  --province-bg: #E8EAF6.
-  --province-surface: #FFFFFF.
-  --province-gradient-hero: linear-gradient(135deg, #000080 0%, #FF9933 50%, #138808 100%).
-  --province-gradient-card: linear-gradient(145deg, #E8EAF6, #FFFFFF).
-  --province-gradient-accent: linear-gradient(135deg, #FF9933, #FFB74D).
-  --province-gradient-dark: linear-gradient(135deg, #00005C, #E67E22).
-}
-
-/* ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   PROVINCE-SPECIFIC DECORATIVE BACKGROUND PATTERNS
-   ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-
-/* Angola */
-[data-province="luanda"] .gradient-ocean::before,
-[data-province="benguela"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 20px, rgba(198,40,40,0.03) 20px, rgba(198,40,40,0.03) 22px
-  );
-}
-
-/* South Africa */
-[data-province="gauteng"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    45deg, transparent, transparent 10px, rgba(255,184,28,0.05) 10px, rgba(255,184,28,0.05) 20px
-  );
-}
-
-[data-province="western-cape"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 15px, rgba(0,35,149,0.04) 15px, rgba(0,35,149,0.04) 16px
-  );
-}
-
-[data-province="kwa-zulu-natal"] .gradient-ocean::before {
-  background-image: radial-gradient(circle at 20% 80%, rgba(0,102,0,0.04) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(187,0,0,0.04) 0%, transparent 50%);
-}
-
-/* Kenya */
-[data-province="nairobi"] .gradient-ocean::before {
-  background-image: radial-gradient(circle at 20% 80%, rgba(0,102,0,0.04) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(187,0,0,0.04) 0%, transparent 50%);
-}
-
-[data-province="mombasa"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 20px, rgba(0,102,0,0.03) 20px, rgba(0,102,0,0.03) 22px
-  );
-}
-
-/* Tanzania */
-[data-province="dar-es-salaam"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 20px, rgba(0,102,0,0.03) 20px, rgba(0,102,0,0.03) 22px
-  );
-}
-
-/* Uganda */
-[data-province="central-region"] .gradient-ocean::before {
-  background-image: radial-gradient(circle at 20% 80%, rgba(0,0,0,0.04) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(212,0,0,0.04) 0%, transparent 50%);
-}
-
-/* Ethiopia */
-[data-province="addis-ababa"] .gradient-ocean::before {
-  background-image: radial-gradient(circle at 20% 80%, rgba(7,137,48,0.04) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(218,18,26,0.04) 0%, transparent 50%);
-}
-
-/* Nigeria */
-[data-province="lagos"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    90deg, transparent, transparent 12px, rgba(0,135,81,0.04) 12px, rgba(0,135,81,0.04) 14px
-  );
-}
-
-[data-province="kano"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 15px, rgba(255,255,255,0.04) 15px, rgba(255,255,255,0.04) 16px
-  );
-}
-
-/* Ghana */
-[data-province="greater-accra"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    90deg, transparent, transparent 12px, rgba(0,107,63,0.04) 12px, rgba(0,107,63,0.04) 14px
-  );
-}
-
-[data-province="ashanti"] .gradient-ocean::before {
-  background-image: radial-gradient(circle at 20% 80%, rgba(212,0,0,0.04) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(0,107,63,0.04) 0%, transparent 50%);
-}
-
-/* Senegal */
-[data-province="dakar"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 15px, rgba(255,183,77,0.04) 15px, rgba(255,183,77,0.04) 16px
-  );
-}
-
-/* Côte d'Ivoire */
-[data-province="abidjan"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    45deg, transparent, transparent 10px, rgba(247,127,0,0.04) 10px, rgba(247,127,0,0.04) 20px
-  );
-}
-
-/* Morocco */
-[data-province="casablanca-settat"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 15px, rgba(255,183,77,0.04) 15px, rgba(255,183,77,0.04) 16px
-  );
-}
-
-/* Egypt */
-[data-province="cairo"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 15px, rgba(255,255,255,0.04) 15px, rgba(255,255,255,0.04) 16px
-  );
-}
-
-/* Cameroon */
-[data-province="douala"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    90deg, transparent, transparent 12px, rgba(0,122,94,0.04) 12px, rgba(0,122,94,0.04) 14px
-  );
-}
-
-/* DR Congo */
-[data-province="kinshasa"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 20px, rgba(0,127,255,0.03) 20px, rgba(0,127,255,0.03) 22px
-  );
-}
-
-/* Brazil */
-[data-province="sao-paulo"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    45deg, transparent, transparent 10px, rgba(255,223,0,0.05) 10px, rgba(255,223,0,0.05) 20px
-  );
-}
-
-[data-province="rio-de-janeiro"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 20px, rgba(0,39,118,0.03) 20px, rgba(0,39,118,0.03) 22px
-  );
-}
-
-/* Portugal */
-[data-province="lisboa"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    45deg, transparent, transparent 10px, rgba(255,204,0,0.05) 10px, rgba(255,204,0,0.05) 20px
-  );
-}
-
-[data-province="porto"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 15px, rgba(255,0,0,0.04) 15px, rgba(255,0,0,0.04) 16px
-  );
-}
-
-/* India */
-[data-province="maharashtra"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 20px, rgba(255,153,51,0.03) 20px, rgba(255,153,51,0.03) 22px
-  );
-}
-
-[data-province="delhi"] .gradient-ocean::before {
-  background-image: repeating-linear-gradient(
-    0deg, transparent, transparent 15px, rgba(0,0,128,0.04) 15px, rgba(0,0,128,0.04) 16px
-  );
-}
-
-/* Smooth transitions for province/country — targeted, NOT wildcard */
-[data-province] .province-transition,
-[data-country] .country-transition {
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.2s ease;
-}
-
-/* On mobile/touch: kill all decorative animations for 60fps */
-@media (hover: none) and (pointer: coarse) {
-  [data-province] .bg-dot-pattern,
-  [data-province] .gradient-ocean::before {
-    display: none !important;
-  }
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

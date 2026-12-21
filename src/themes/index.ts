@@ -158,10 +158,10 @@ export const REGION_META: Record<string, RegionMetaInfo> = {
   europe: {
     label: 'Europa',
     flag: '🏰',
-    description: 'Portugal',
+    description: 'Reino Unido e Portugal',
     symbol: '⚓',
     pattern: 'waves',
-    landmarks: ['Lisboa', 'Porto', 'Faro'],
+    landmarks: ['London', 'Manchester', 'Lisboa', 'Porto', 'Faro'],
     culturalElement: 'Heranca maritima e Fado - Saudade universal',
   },
   asia: {
