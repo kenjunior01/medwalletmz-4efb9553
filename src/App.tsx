@@ -207,6 +207,7 @@ const MyAds = lazy(() => import("./pages/ads/MyAds"));
 const Facilities = lazy(() => import("./pages/health/Facilities"));
 const FacilityExplorer = lazy(() => import("./pages/health/FacilityExplorer"));
 const FacilityDetail = lazy(() => import("./pages/health/FacilityDetail"));
+const RegionalDirectory = lazy(() => import("./pages/health/RegionalDirectory"));
 const NearbyHealth = lazy(() => import("./pages/health/NearbyHealth"));
 const LegalDocs = lazy(() => import("./pages/LegalDocs"));
 const LabDetail = lazy(() => import("./pages/health/LabDetail"));
@@ -425,6 +426,7 @@ const App = () => {
                     <Route path="/ads/new" element={<AdForm />} />
                     <Route path="/ads/mine" element={<MyAds />} />
                     <Route path="/health/facilities" element={<Facilities />} />
+                    <Route path="/health/regional-directory" element={<RegionalDirectory />} />
                     <Route path="/health/explorer" element={<FacilityExplorer />} />
                     <Route path="/health/facilities/:id" element={<FacilityDetail />} />
                     <Route path="/health/nearby" element={<NearbyHealth />} />
