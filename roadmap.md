@@ -63,7 +63,7 @@
 - [ ] Confirmar consentimento Google, chegada do email e entrada por palavra-passe com a conta pessoal do utilizador (exige interação do titular; alteração da senha temporária recusada pela proteção de autenticação).
 
 # Entrada Google, hospitais e informação Google
-- [ ] Corrigir a leitura de hospitais/laboratórios nas listas e nos detalhes, sem esconder os registos antigos.
-- [ ] Diagnosticar o erro após escolher a conta Google e distinguir motivos do retorno de autenticação.
-- [ ] Disponibilizar contactos, horários, fotos, avaliações, pesquisa por proximidade e percursos Google sob pedido autenticado.
-- [ ] Verificar os testes e a navegação; Google ao vivo exige verificação na pré-visualização do utilizador.
+- [x] Corrigir a leitura de hospitais/laboratórios nas listas e nos detalhes, sem esconder os registos antigos, e corrigir leitura pública sem erro de permissão.
+- [x] Diagnosticar o erro após escolher a conta Google e distinguir motivos do retorno de autenticação com código visível.
+- [x] Disponibilizar contactos, horários, fotos, avaliações, pesquisa por proximidade e percursos Google sob pedido autenticado (`healthcare-places`).
+- [ ] Confirmar na pré-visualização do utilizador a pesquisa Google ao vivo e o código exato caso o login Google volte a falhar.

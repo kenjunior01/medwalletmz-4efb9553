@@ -1,7 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { currentUser } from '../_shared/requestAuth.ts';
-import { signDetailToken, verifyDetailToken } from '../uk-institutions/policy.ts';
+import { signDetailToken, verifyDetailToken } from '../_shared/placeToken.ts';
 const point=z.object({lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180)}).strict();
 const schema=z.discriminatedUnion('action',[
  z.object({action:z.literal('search'),query:z.string().trim().min(2).max(150),location:point.optional()}).strict(),

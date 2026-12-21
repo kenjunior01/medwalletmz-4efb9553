@@ -99,6 +99,13 @@
       "when": 1797564053761,
       "tag": "0013_close_selected_self_reward_and_status_gaps",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797811440355,
+      "tag": "0014_fix_public_read_on_health_institution_catalogs",
+      "breakpoints": true
     }
   ]
 }
