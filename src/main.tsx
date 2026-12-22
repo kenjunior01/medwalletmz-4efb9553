@@ -6,6 +6,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { logError, SESSION_ID } from "./lib/logger";
 import { initGoogleAnalytics } from "./lib/analytics";
+import { reloadForChunkError } from "./lib/chunkReload";
 
 initGoogleAnalytics();
 
@@ -13,6 +14,10 @@ initGoogleAnalytics();
 if (typeof window !== 'undefined') {
   (window as any).React = React;
   console.info(`[MedWallet] sessão de diagnóstico: ${SESSION_ID} — use window.__medwalletLogs para ver os logs`);
+  // Separador aberto com uma versão antiga: recarrega uma vez para obter a atual.
+  window.addEventListener('vite:preloadError', (event) => {
+    if (reloadForChunkError((event as any).payload)) event.preventDefault();
+  });
   window.addEventListener('unhandledrejection', (event) => {
     logError('global', 'Promessa rejeitada sem tratamento', event.reason);
   });

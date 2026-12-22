@@ -147,7 +147,7 @@ export default function RegionalDirectory() {
   useEffect(() => {
     const loadCities = async () => {
       try {
-        const { data, error } = await supabase
+        const { data, error } = await (supabase as any)
           .from('facilities')
           .select('city')
           .eq('country_id', selectedCountryId)
@@ -157,7 +157,7 @@ export default function RegionalDirectory() {
         if (error) throw error;
 
         const uniqueCities = Array.from(
-          new Set((data || []).map((f) => f.city).filter(Boolean))
+          new Set<string>((data || []).map((f: any) => f.city as string).filter(Boolean))
         ).sort();
         setCities(uniqueCities);
       } catch (err) {
@@ -172,7 +172,7 @@ export default function RegionalDirectory() {
     setLoading(true);
     setError(null);
     try {
-      let query = supabase
+      let query = (supabase as any)
         .from('facilities')
         .select('*')
         .eq('country_id', selectedCountryId)
@@ -697,7 +697,7 @@ export default function RegionalDirectory() {
                     title={`${facilityType} in ${selectedCity || country?.name || ''}`}
                     address={selectedCity || country?.name}
                     zoom={10}
-                    height="100%"
+                    height={500}
                     language="en"
                     region="GB"
                   />
@@ -744,12 +744,12 @@ export default function RegionalDirectory() {
                       <div className="flex items-start gap-2">
                         <h3 className="font-bold truncate">{place.name}</h3>
                         {place.is_verified && (
-                          <Badge variant="outline" size="sm" className="text-xs border-green-200 text-green-600">
+                          <Badge variant="outline" className="text-xs border-green-200 text-green-600">
                             Verified
                           </Badge>
                         )}
                         {place.source === 'osm' && (
-                          <Badge variant="secondary" size="sm" className="text-xs">
+                          <Badge variant="secondary" className="text-xs">
                             OpenStreetMap
                           </Badge>
                         )}

@@ -2,6 +2,7 @@ import React, { Component, ErrorInfo, ReactNode } from "react";
 import { Button } from "./ui/button";
 import { AlertTriangle, RefreshCw, Home } from "@/components/icons/lucide-compat";
 import { logError, newRequestId } from "@/lib/logger";
+import { reloadForChunkError } from "@/lib/chunkReload";
 
 interface Props {
   children: ReactNode;
@@ -25,6 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    if (reloadForChunkError(error)) return;
     logError(
       "render",
       "Falha de renderização capturada pelo ErrorBoundary",

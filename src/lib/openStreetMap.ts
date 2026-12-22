@@ -156,7 +156,7 @@ export async function searchHealthNearbyOsm(
   lng: number,
   options: {
     radiusMeters?: number;
-    types?: typeof HEALTH_AMENITIES[];
+    types?: (typeof HEALTH_AMENITIES)[number][];
     limit?: number;
     countryCodes?: string[];
   } = {},

@@ -142,7 +142,7 @@ export function OpenStreetMap({
         popupAnchor: [0, -12],
       });
 
-      const marker = L.marker([mk.lat, mk.lng], { icon }).addTo(layerGroup);
+      const marker = L.marker([mk.lat, mk.lng], { icon }).addTo(markerLayerRef.current!);
 
       if (mk.title || mk.description) {
         marker.bindPopup(
