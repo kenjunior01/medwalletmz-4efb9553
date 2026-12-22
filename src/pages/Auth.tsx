@@ -12,6 +12,7 @@ import { useCountry } from '@/contexts/CountryContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UserTypeSelector } from '@/components/auth/UserTypeSelector';
+import { RegionalBackground } from '@/components/auth/RegionalBackground';
 import { logger } from '@/lib/logger';
 import { authErrorMessage, safeAuthNext } from '@/lib/authPolicy';
 // Factory para schemas de validação com mensagens traduzidas
@@ -49,22 +50,6 @@ const normalizePhone = (v: string) => {
     return `+${digits}`;
   }
   return v.trim();
-};
-
-// Dynamic background uses CSS .float-orb animation from index.css
-
-// Fundo Dinâmico com Orbs e Mesh
-const DynamicBackground = () => {
-  return (
-    <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-primary/5" />
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="float-orb w-[600px] h-[600px] -top-40 -left-40 bg-primary/10" style={{ animationDelay: '0s' }} />
-        <div className="float-orb w-[500px] h-[500px] -bottom-20 -right-20 bg-secondary/10" style={{ animationDelay: '-4s' }} />
-        <div className="float-orb w-[300px] h-[300px] top-1/2 left-1/4 bg-accent/10" style={{ animationDelay: '-8s' }} />
-      </div>
-    </div>
-  );
 };
 
 export default function Auth() {
@@ -339,7 +324,7 @@ export default function Auth() {
 
   return (
     <div className="min-h-[100dvh] relative overflow-hidden bg-background flex flex-col font-sans selection:bg-primary/20">
-      <DynamicBackground />
+      <RegionalBackground />
 
       <div className="relative z-10 p-4 sm:p-6 flex justify-between items-center animate-fade-in">
         <Button

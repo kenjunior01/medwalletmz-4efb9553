@@ -234,6 +234,7 @@ const AssignCountryManager = lazy(() => import("./pages/admin/AssignCountryManag
 const ManageCountryPermissions = lazy(() => import("./pages/admin/ManageCountryPermissions"));
 const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
 const ChangePassword = lazy(() => import("./pages/auth/ChangePassword"));
+const VerifyEmail = lazy(() => import("./pages/auth/VerifyEmail"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 
 // ---- Loja Global (Shopify Storefront — dropshipping EUA/Canadá) ----
@@ -455,7 +456,8 @@ const App = () => {
 
                   {/* Auth */}
                   <Route path="/auth" element={<Auth />} />
-                  <Route path="/auth/callback" element={<Auth />} />
+                  <Route path="/auth/callback" element={<AuthCallback />} />
+                  <Route path="/auth/verify-email" element={<VerifyEmail />} />
                   <Route path="/auth/forgot-password" element={<ForgotPassword />} />
                   <Route path="/auth/change-password" element={<ChangePassword />} />
                   <Route path="/manager/login" element={<Suspense fallback={<LoadingScreen />}><ManagerLogin /></Suspense>} />
