@@ -33,6 +33,7 @@ import { Search, MapPin, Phone, ExternalLink, Hospital, Building2, FlaskConical,
 import { OpenStreetMap } from '@/components/maps/OpenStreetMap';
 import { GoogleMapEmbed } from '@/components/maps/GoogleMapEmbed';
 import { haversineKm } from '@/lib/googleRoutes';
+import { listRegionalCities, listRegionalFacilities, withinRadius, type RegionalFacility } from '@/lib/regionalDirectory';
 import { formatCurrency } from '@/lib/currency';
 
 type FacilityType = 'hospital' | 'clinic' | 'laboratory' | 'pharmacy' | 'veterinary';
@@ -55,25 +56,7 @@ interface OSMPlace {
   address?: any;
 }
 
-interface Facility {
-  id: string;
-  name: string;
-  type: FacilityType;
-  address?: string;
-  city?: string;
-  country_id?: string;
-  phone?: string;
-  website?: string;
-  latitude?: number;
-  longitude?: number;
-  rating?: number;
-  is_verified?: boolean;
-  is_active?: boolean;
-  description?: string;
-  image_url?: string;
-  google_place_id?: string;
-  distance_km?: number;
-}
+type Facility = RegionalFacility & { distance_km?: number | null };
 
 export default function RegionalDirectory() {
   const { country, setCountryById, allCountries, t } = useCountry();
@@ -143,88 +126,37 @@ export default function RegionalDirectory() {
     loadCountries();
   }, []);
 
-  // Carregar cidades do país selecionado
+  // Carregar cidades das instituições registadas do país e tipo selecionados
   useEffect(() => {
-    const loadCities = async () => {
-      try {
-        const { data, error } = await (supabase as any)
-          .from('facilities')
-          .select('city')
-          .eq('country_id', selectedCountryId)
-          .eq('is_active', true)
-          .not('city', 'is', null);
-
-        if (error) throw error;
-
-        const uniqueCities = Array.from(
-          new Set<string>((data || []).map((f: any) => f.city as string).filter(Boolean))
-        ).sort();
-        setCities(uniqueCities);
-      } catch (err) {
+    let cancelled = false;
+    listRegionalCities(facilityType, selectedCountryId)
+      .then((list) => { if (!cancelled) setCities(list); })
+      .catch((err) => {
         console.error('Erro ao carregar cidades:', err);
-      }
-    };
-    loadCities();
-  }, [selectedCountryId]);
+        if (!cancelled) setCities([]);
+      });
+    return () => { cancelled = true; };
+  }, [selectedCountryId, facilityType]);
 
-  // Carregar instalações do banco de dados
+  // Carregar instituições registadas (hospitais, clínicas, farmácias, laboratórios, veterinárias)
   const loadFacilities = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      let query = (supabase as any)
-        .from('facilities')
-        .select('*')
-        .eq('country_id', selectedCountryId)
-        .eq('is_active', true)
-        .eq('type', facilityType);
-
-      if (searchQuery) {
-        query = query.ilike('name', `%${searchQuery}%`);
-      }
-      if (selectedCity) {
-        query = query.eq('city', selectedCity);
-      }
-
-      const { data, error: dbError } = await query.order('name').limit(200);
-      if (dbError) throw dbError;
-
-      const mapped: Facility[] = (data || []).map((f: any) => ({
-        id: f.id,
-        name: f.name,
-        type: f.type,
-        address: f.address,
-        city: f.city,
-        country_id: f.country_id,
-        phone: f.phone,
-        website: f.website,
-        latitude: f.latitude,
-        longitude: f.longitude,
-        rating: f.rating,
-        is_verified: f.is_verified,
-        is_active: f.is_active,
-        description: f.description,
-        image_url: f.image_url,
-        google_place_id: f.google_place_id,
-      }));
-
-      // Calcular distância se houver coordenadas do usuário
-      const withDistance = mapped.map((f) => ({
+      const rows = await listRegionalFacilities({
+        type: facilityType,
+        countryId: selectedCountryId,
+        search: searchQuery,
+        city: selectedCity,
+      });
+      const withDistance: Facility[] = rows.map((f) => ({
         ...f,
         distance_km:
-          userCoords && f.latitude && f.longitude
+          userCoords && f.latitude != null && f.longitude != null
             ? haversineKm(userCoords, { lat: f.latitude, lng: f.longitude })
             : null,
       }));
-
-      // Filtrar por raio se houver coordenadas
-      const filtered = userCoords
-        ? withDistance.filter(
-            (f) => f.distance_km === null || f.distance_km <= radiusKm
-          )
-        : withDistance;
-
-      setFacilities(filtered);
+      setFacilities(userCoords ? withinRadius(withDistance, radiusKm) : withDistance);
     } catch (err: any) {
       setError(err?.message || 'Erro ao carregar instituições');
       setFacilities([]);
@@ -331,6 +263,7 @@ export default function RegionalDirectory() {
       description: f.description,
       image_url: f.image_url,
       source: 'database' as const,
+      detailPath: f.detailPath as string | undefined,
       distance_km: f.distance_km,
     }));
 
@@ -351,6 +284,7 @@ export default function RegionalDirectory() {
       description: 'Encontrado via OpenStreetMap',
       image_url: undefined,
       source: 'osm' as const,
+      detailPath: undefined as string | undefined,
       distance_km: userCoords
         ? haversineKm(userCoords, { lat: p.lat, lng: p.lng })
         : null,
@@ -730,9 +664,11 @@ export default function RegionalDirectory() {
                 return (
                   <button
                     key={place.id}
-                    onClick={() =>
-                      nav(`/health/facility/${place.id.replace(/^(db|osm)-/, '')}`)
-                    }
+                    onClick={() => {
+                      if (place.detailPath) nav(place.detailPath);
+                      else if (place.latitude && place.longitude)
+                        window.open(`https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=17/${place.latitude}/${place.longitude}`, '_blank', 'noopener,noreferrer');
+                    }}
                     className="w-full bento-card p-4 flex flex-col md:flex-row md:items-center gap-4 hover:shadow-medium transition-all focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <div className="flex-shrink-0">
