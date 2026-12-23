@@ -390,8 +390,9 @@ export default function RegionalDirectory() {
       import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY
   );
 
-  // Carregar OSM quando o país ou tipo muda (complementar dados)
+  // Não mostrar resultados de outra região enquanto a nova pesquisa está a decorrer.
   useEffect(() => {
+    setOSMPlaces([]);
     loadOSMPlaces();
   }, [loadOSMPlaces]);
 
@@ -426,6 +427,7 @@ export default function RegionalDirectory() {
               {t('regional_directory.country', { defaultValue: 'Country' })}
             </Label>
             <select
+              aria-label="País"
               value={selectedCountryId}
               onChange={(e) => {
                 setSelectedCountryId(e.target.value);
@@ -453,12 +455,15 @@ export default function RegionalDirectory() {
               {t('regional_directory.type', { defaultValue: 'Type' })}
             </Label>
             <select
+              aria-label="Tipo de instituição"
               value={facilityType}
               onChange={(e) => {
                 setFacilityType(e.target.value as FacilityType);
+                setSelectedCity('');
                 setParams((prev) => {
                   const next = new URLSearchParams(prev);
                   next.set('type', e.target.value);
+                  next.delete('city');
                   return next;
                 });
               }}
@@ -478,6 +483,7 @@ export default function RegionalDirectory() {
                 {t('regional_directory.city', { defaultValue: 'City' })}
               </Label>
               <select
+                aria-label="Cidade"
                 value={selectedCity || ''}
                 onChange={(e) => {
                   setSelectedCity(e.target.value || undefined);
@@ -574,6 +580,12 @@ export default function RegionalDirectory() {
           </div>
         )}
 
+        {!loading && facilities.length >= 200 && (
+          <p className="text-sm text-muted-foreground">
+            A lista mostra até 200 instituições por fonte. Escolha uma cidade ou pesquise pelo nome para encontrar outras.
+          </p>
+        )}
+
         {/* Estatísticas */}
         {!loading && (
           <div className="flex gap-4 text-sm text-muted-foreground">
@@ -662,13 +674,8 @@ export default function RegionalDirectory() {
                   : null;
 
                 return (
-                  <button
+                  <article
                     key={place.id}
-                    onClick={() => {
-                      if (place.detailPath) nav(place.detailPath);
-                      else if (place.latitude && place.longitude)
-                        window.open(`https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=17/${place.latitude}/${place.longitude}`, '_blank', 'noopener,noreferrer');
-                    }}
                     className="w-full bento-card p-4 flex flex-col md:flex-row md:items-center gap-4 hover:shadow-medium transition-all focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <div className="flex-shrink-0">
@@ -678,7 +685,17 @@ export default function RegionalDirectory() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start gap-2">
-                        <h3 className="font-bold truncate">{place.name}</h3>
+                        <h3 className="font-bold truncate">
+                          <button
+                            type="button"
+                            className="text-left hover:underline"
+                            onClick={() => {
+                              if (place.detailPath) nav(place.detailPath);
+                              else if (place.latitude != null && place.longitude != null)
+                                window.open(`https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=17/${place.latitude}/${place.longitude}`, '_blank', 'noopener,noreferrer');
+                            }}
+                          >{place.name}</button>
+                        </h3>
                         {place.is_verified && (
                           <Badge variant="outline" className="text-xs border-green-200 text-green-600">
                             Verified
@@ -733,7 +750,7 @@ export default function RegionalDirectory() {
                       )}
                       <ChevronRight className="h-4 w-4 text-muted-foreground ml-auto" />
                     </div>
-                  </button>
+                  </article>
                 );
               })}
             </div>
