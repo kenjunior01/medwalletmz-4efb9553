@@ -200,6 +200,7 @@ export const sidebarByRole: Record<RoleKey, NavItem[]> = {
     { path: "/admin/curation", icon: Shield, label: "nav.curation", group: "nav_group.admin" },
     { path: "/admin/institutions", icon: Building2, label: "nav.direct_curation", group: "nav_group.institutions" },
     { path: "/admin/mz-importer", icon: Building2, label: "nav.mz_importer", group: "nav_group.institutions" },
+    { path: "/admin/google-places-import", icon: Globe, label: "nav.google_places_import", group: "nav_group.institutions" },
     { path: "/admin/stores", icon: Building2, label: "nav.pharmacy", group: "nav_group.institutions" },
     { path: "/admin/labs", icon: FlaskConical, label: "nav.exams", group: "nav_group.institutions" },
     { path: "/admin/insurance", icon: Shield, label: "nav.insurance", group: "nav_group.institutions" },

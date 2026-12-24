@@ -703,7 +703,14 @@
     "text_morph_wellness": "Bem-estar",
     "text_morph_consult": "Consultas",
     "terms_consent": "Ao acessar, concordas com os Termos e Privacidade da plataforma.",
-    "made_in_mozambique": "Feito com"
+    "made_in_mozambique": "Feito com",
+    "verify_email_title": "Confirmar email",
+    "verify_email_desc": "Verifique a sua caixa de entrada e clique no link de confirmação que enviámos para:",
+    "enter_email": "Seu email",
+    "resend_email": "Reenviar link de confirmação",
+    "check_inbox": "Não recebeu o email?",
+    "already_confirmed": "Já confirmou o email?",
+    "sign_in_now": "Entrar agora"
   },
   "nav": {
     "home": "Início",
@@ -758,6 +765,7 @@
     "finance": "Finanças",
     "direct_curation": "Curadoria Direta",
     "mz_importer": "Importador MZ (Google)",
+    "google_places_import": "Importar Google Places",
     "mpesa_confirmations": "Confirmações M-Pesa",
     "assign_country_manager": "Atribuir Gestor de País",
     "manager_permissions": "Permissões de Gestores",

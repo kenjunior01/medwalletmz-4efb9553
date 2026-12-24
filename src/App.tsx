@@ -235,6 +235,7 @@ const ManageCountryPermissions = lazy(() => import("./pages/admin/ManageCountryP
 const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
 const ChangePassword = lazy(() => import("./pages/auth/ChangePassword"));
 const VerifyEmail = lazy(() => import("./pages/auth/VerifyEmail"));
+const GooglePlacesImport = lazy(() => import("./pages/admin/GooglePlacesImport"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 
 // ---- Loja Global (Shopify Storefront — dropshipping EUA/Canadá) ----
@@ -501,6 +502,7 @@ const App = () => {
                     <Route path="curation" element={<AdminCuration />} />
                     <Route path="institutions" element={<AdminInstitutions />} />
                     <Route path="mz-importer" element={<AdminMzImporter />} />
+                    <Route path="google-places-import" element={<GooglePlacesImport />} />
                     <Route path="insurance" element={<AdminInsurance />} />
                     <Route path="ads" element={<AdminAds />} />
                     <Route path="labs" element={<AdminLabs />} />
