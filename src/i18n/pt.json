@@ -490,6 +490,28 @@
     "preference_off": "Desactivado",
     "section_divider": "—"
   },
+  "security": {
+    "claims_disclaimer_title": "Aviso sobre funcionalidades",
+    "claims_disclaimer_desc": "Encriptação ponta-a-ponta e integração MISAU estão em desenvolvimento. Estes selos indicam funcionalidades planeadas, não ativas.",
+    "mfa_title": "Autenticação de Dois Fatores (Admin)",
+    "mfa_not_enabled": "MFA não ativada",
+    "mfa_admin_required": "Obrigatório para contas de administrador para proteger dados sensíveis.",
+    "mfa_required": "MFA necessária",
+    "mfa_setup_title": "Ler código QR com aplicação de autenticação",
+    "mfa_setup_desc": "Use Google Authenticator, Authy ou 1Password para ler este código.",
+    "mfa_setup_failed": "Falha ao configurar MFA. Tente novamente.",
+    "mfa_enabled": "MFA ativada",
+    "mfa_enabled_desc": "A sua conta de administrador está protegida com autenticação de dois fatores.",
+    "mfa_disabled": "MFA desativada.",
+    "mfa_disable_confirm": "Tem a certeza que pretende desativar a MFA? Isto tornará a sua conta menos segura.",
+    "mfa_disable_failed": "Falha ao desativar MFA. Tente novamente.",
+    "enter_code": "Insira o código de 6 dígitos da aplicação",
+    "qr_alt": "Código QR de MFA",
+    "confirm": "Confirmar",
+    "enable_mfa": "Ativar MFA",
+    "disable_mfa": "Desativar MFA",
+    "invalid_code": "Código inválido. Tente novamente."
+  },
   "health": {
     "my_medications": "Meus Medicamentos",
     "add": "Adicionar",
@@ -712,7 +734,9 @@
     "resend_email": "Reenviar link de confirmação",
     "check_inbox": "Não recebeu o email?",
     "already_confirmed": "Já confirmou o email?",
-    "sign_in_now": "Entrar agora"
+    "sign_in_now": "Entrar agora",
+    "security_notice": "Aviso de segurança: Os dados de sessão são armazenados localmente no navegador para permitir o uso offline. Para maior segurança, saia da aplicação quando não estiver a usá-la.",
+    "security_info": "Os dados de sessão são armazenados localmente no navegador para permitir o uso offline. Para maior segurança, saia da aplicação quando não estiver a usá-la."
   },
   "nav": {
     "home": "Início",

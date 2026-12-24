@@ -411,21 +411,35 @@ export function SecurityTab() {
         </button>
       </motion.div>
 
-      {/* Trust footer in security tab */}
+      {/* Trust footer in security tab — verified claims only */}
       <motion.div
         variants={itemVariants}
         className="bg-card rounded-xl border border-border p-4 space-y-2"
       >
+        {/* Disclaimer banner */}
+        <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 mb-2">
+          <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
+          <div>
+            <p className="text-xs font-bold text-amber-800 uppercase tracking-tighter">{t('security.claims_disclaimer_title')}</p>
+            <p className="text-[10px] text-amber-700">{t('security.claims_disclaimer_desc')}</p>
+          </div>
+        </div>
+
+        {/* Encryption claim — qualified as planned */}
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Lock className="h-3.5 w-3.5 text-green-600" aria-hidden="true" />
+          <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
           <span className="font-semibold">{t("settings.trust_encrypted")}</span>
+          <span className="text-[9px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded uppercase">em desenvolvimento</span>
         </div>
         <p className="text-[10px] text-muted-foreground pl-5">
           {t("settings.trust_encrypted_desc")}
         </p>
+
+        {/* MISAU claim — qualified as planned */}
         <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
-          <ShieldCheck className="h-3.5 w-3.5 text-green-600" aria-hidden="true" />
+          <ShieldCheck className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
           <span className="font-semibold">{t("settings.trust_misau_registered")}</span>
+          <span className="text-[9px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded uppercase">em desenvolvimento</span>
         </div>
         <p className="text-[10px] text-muted-foreground pl-5">
           {t("settings.trust_misau_desc")}
