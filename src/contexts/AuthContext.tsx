@@ -272,6 +272,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               is_primary: true,
             });
           }
+          // CORREÇÃO MW-16: Garantir que o papel seja salvo na tabela user_roles
+          try {
+            await (supabase as any).from('user_roles').upsert({
+              user_id: data.user.id,
+              role: userType as any,
+              country_id: countryId || null,
+            }, { onConflict: 'user_id,role' });
+          } catch (e) {
+            logger.warn('Failed to save user role to user_roles:', { error: e });
+          }
         }
       } catch (e) {
         logger.warn('Profile update after signup failed (will retry later):', { error: e });

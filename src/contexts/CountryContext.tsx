@@ -944,13 +944,14 @@ export function CountryProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /** Service region is derived from the explicitly selected country */
-  const serviceRegion = country?.region || 'global';
+  const serviceRegion = country?.region || 'africa_south';
 
   /**
    * Auto-detection by IP — only on first visit (no explicit user selection).
    * Only switches region if the detected country HAS data in the platform
    * (list = countries with is_active = true in countries table + all static).
    * User's explicit choice (localStorage) always takes priority.
+   * Default region is Moçambique (MZ) as the platform's primary market.
    */
   async function fetchCountries() {
     try {
@@ -961,8 +962,10 @@ export function CountryProvider({ children }: { children: ReactNode }) {
 
       if (error) {
         logger.warn('Countries table query failed, using static definitions:', error.message);
-        // Initialize with global fallback - no default country
-        setCountry(null);
+        // Initialize with Moçambique as default region
+        const mz = STATIC_COUNTRIES.find(c => c.id === 'MZ');
+        setCountry(mz ?? null);
+        setAllCountries(STATIC_COUNTRIES);
         return;
       }
 
@@ -985,11 +988,14 @@ export function CountryProvider({ children }: { children: ReactNode }) {
         }
       }
       
-      // No explicit selection - stay on global fallback, trigger IP detection
-      setCountry(null);
+      // No explicit selection - default to Moçambique (MZ) as primary market,
+      // then trigger IP detection for more accurate detection
+      const mz = merged.find((c: any) => c.id === 'MZ') || STATIC_COUNTRIES.find(c => c.id === 'MZ');
+      setCountry(mz ?? null);
     } catch (error) {
       logger.error('Error fetching countries:', { error: error });
-      setCountry(null);
+      const mz = STATIC_COUNTRIES.find(c => c.id === 'MZ');
+      setCountry(mz ?? null);
     } finally {
       setLoading(false);
     }

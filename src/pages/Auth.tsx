@@ -104,6 +104,25 @@ export default function Auth() {
   }, []);
   const referralCode = useMemo(() => new URLSearchParams(location.search).get('ref')?.trim() || '', [location.search]);
   const initialTab = useMemo(() => new URLSearchParams(location.search).get('tab'), [location.search]);
+  // Ler o papel profissional da URL (ex: /register?role=doctor)
+  const roleFromUrl = useMemo(() => new URLSearchParams(location.search).get('role'), [location.search]);
+  const [roleFromUrlState, setRoleFromUrlState] = useState<'doctor' | 'clinic' | 'hospital' | 'laboratory' | 'pharmacy' | 'veterinary' | null>(null);
+
+  // Mapear role da URL para userType do Auth
+  useEffect(() => {
+    if (!roleFromUrl) return;
+    const roleMap: Record<string, 'patient' | 'health_worker' | 'rider' | 'promoter'> = {
+      doctor: 'health_worker',
+      clinic: 'health_worker',
+      hospital: 'health_worker',
+      laboratory: 'health_worker',
+      pharmacy: 'health_worker',
+      veterinary: 'health_worker',
+    };
+    const mappedRole = roleMap[roleFromUrl];
+    if (mappedRole) setUserType(mappedRole);
+    setRoleFromUrlState(roleFromUrl as any);
+  }, [roleFromUrl]);
   // Security: read nextPath from URL params and validate to prevent open redirect attacks
   const rawNextPath = useMemo(() => new URLSearchParams(location.search).get('next') || '', [location.search]);
   const safeNextPath = useMemo(() => safeAuthNext(rawNextPath), [rawNextPath]);
