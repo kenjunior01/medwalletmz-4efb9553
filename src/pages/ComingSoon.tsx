@@ -1,4 +1,4 @@
-import { Sparkles, ArrowLeft, BellRing } from "@/components/icons/lucide-compat";
+import { ArrowLeft, BellRing } from "@/components/icons/lucide-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
@@ -33,16 +33,14 @@ export default function ComingSoon({
         <ArrowLeft className="h-4 w-4" /> {t('comingSoon.back')}
       </button>
 
-      <div className="relative rounded-[2rem] overflow-hidden gradient-ocean p-7 text-white shadow-premium">
-        <div className="absolute -top-10 -right-8 w-44 h-44 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -bottom-12 -left-10 w-52 h-52 rounded-full bg-secondary/30 blur-3xl" />
+      <div className="relative rounded-[2rem] overflow-hidden p-7 min-h-[220px] flex flex-col justify-center bg-primary text-primary-foreground shadow-sm">
         <div className="relative">
-          <Badge className="bg-gold text-gold-foreground border-0 mb-3">{etaText}</Badge>
-          <div className="h-14 w-14 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center mb-4">
-            <Sparkles className="h-7 w-7" />
+          <Badge className="bg-primary-foreground text-primary border-0 mb-3">{etaText}</Badge>
+          <div className="h-14 w-14 rounded-2xl bg-primary-foreground/20 flex items-center justify-center mb-4">
+            <BellRing className="h-7 w-7" />
           </div>
           <h1 className="text-3xl font-black leading-tight">{title}</h1>
-          <p className="text-sm opacity-90 mt-3 max-w-[320px]">{desc}</p>
+          <p className="text-sm text-primary-foreground/90 mt-3 max-w-[320px]">{desc}</p>
 
           <Button
             size="sm"

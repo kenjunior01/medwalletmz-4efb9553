@@ -1,7 +1,7 @@
 import { Fragment, useState, useCallback, lazy, Suspense, useRef, useEffect } from "react";
 import { Seo } from "@/components/Seo";
 import {
-  Stethoscope, Sparkles, Pill, MessageCircle, ArrowRight,
+  Stethoscope, Pill, MessageCircle, ArrowRight,
   Plus, Calendar, ShieldCheck, Building2,
   BookOpen, MapPinPlus, Mic, FlaskConical, PawPrint, Crown, Baby, HeartPulse
 } from '@/components/icons/lucide-compat';
@@ -212,7 +212,7 @@ export default function Home() {
 
       {/* ============ ROLE-BASED HOME (non-patient types get their own experience) ============ */}
       {userType && userType !== 'patient' ? (
-        <div className="animate-fade-in min-h-screen bg-slate-950 pt-4">
+        <div className="animate-fade-in min-h-screen bg-background pt-4">
           <LazySuspense><RoleBasedHome /></LazySuspense>
           <LazySuspense><MeddyChat /></LazySuspense>
         </div>
@@ -228,35 +228,34 @@ export default function Home() {
         ) : (
           <section className="relative px-4 pt-3">
             <div
-              className="relative rounded-[2rem] overflow-hidden gradient-ocean p-7 text-white min-h-[220px] flex flex-col justify-center"
+              className="relative rounded-[2rem] overflow-hidden p-7 min-h-[220px] flex flex-col justify-center bg-primary text-primary-foreground shadow-sm"
               style={country?.branding_config?.home_banner_url ? {
-                backgroundImage: `linear-gradient(to bottom right, rgba(0,0,0,0.6), rgba(0,0,0,0.3)), url(${country.branding_config.home_banner_url})`,
+                backgroundImage: `linear-gradient(to bottom right, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.7)), url(${country.branding_config.home_banner_url})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center'
               } : {}}
             >
-              {/* FloatingParticles removed — was 12 animated framer-motion elements on every home load */}
               <div className="relative z-10">
-                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] opacity-80 mb-2">
-                  <Sparkles className="h-3.5 w-3.5" /> {greet()}{user ? `, ${profileLoading ? <Skeleton className="inline-block h-4 w-20 bg-white/20" /> : firstName}` : ''}
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] text-primary-foreground/90 mb-2">
+                  {greet()}{user ? `, ${profileLoading ? <Skeleton className="inline-block h-4 w-20 bg-primary-foreground/20" /> : firstName}` : ''}
                 </div>
                 <h1 className="text-4xl font-black leading-none tracking-tight">
                   {t('home.hero_title').split(' ').map((word, i, arr) =>
                     i === arr.length - 1 ? (
                       <Fragment key={i}>
                         <br/>
-                        <span className="text-secondary">{word}</span>
+                        <span className="text-accent-foreground">{word}</span>
                       </Fragment>
                     ) : word + ' '
                   )}
                 </h1>
-                <p className="text-sm opacity-90 mt-4 max-w-[280px] font-medium leading-relaxed">
+                <p className="text-sm text-primary-foreground/90 mt-4 max-w-[280px] font-medium leading-relaxed">
                   {t('home.hero_subtitle')}
                 </p>
 
                 <div className="flex gap-3 mt-6">
-                  <Button size="lg" className="flex-1 bg-white text-primary hover:bg-white/90 font-black rounded-2xl shadow-lg" onClick={() => navigate('/health/triage')}>
-                    <Sparkles className="h-5 w-5 mr-2" /> {t('home.meddy_consulta')}
+                  <Button size="lg" className="flex-1 bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-black rounded-2xl shadow-sm" onClick={() => navigate('/health/triage')}>
+                    {t('home.meddy_consulta')}
                   </Button>
                   <Button
                     size="lg"

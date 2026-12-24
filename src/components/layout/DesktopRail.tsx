@@ -1,5 +1,5 @@
 import {
-  Wallet, MessageCircle, Gift, Sparkles, Calendar, ChevronRight,
+  Wallet, MessageCircle, Gift, Calendar, ChevronRight,
   Heart, Mic, MapPin, Camera, Users, Bike, Trophy, Briefcase,
   Package, TrendingUp, Stethoscope, Home, Megaphone, UserCircle,
   Pill, Ticket, PiggyBank,
@@ -113,15 +113,14 @@ export function DesktopRail() {
   if (!user) {
     return (
       <aside className="hidden lg:flex sticky top-20 self-start w-[320px] flex-col gap-3">
-        <div className="bento-card p-5 gradient-ocean text-white">
-          <Sparkles className="h-5 w-5 mb-2" />
+        <div className="bento-card p-5 bg-primary text-primary-foreground shadow-sm">
           <h3 className="font-black text-lg leading-tight">Entra na MedWallet</h3>
-          <p className="text-xs opacity-85 mt-1.5">
+          <p className="text-xs text-primary-foreground/90 mt-1.5">
             Carteira local, médicos verificados e farmácia 24h num só sítio.
           </p>
           <Button
             size="sm"
-            className="mt-4 w-full bg-white text-primary hover:bg-white/90 font-bold"
+            className="mt-4 w-full bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-bold"
             onClick={() => navigate("/auth")}
           >
             Começar
@@ -138,7 +137,7 @@ export function DesktopRail() {
     <aside className="hidden lg:flex sticky top-20 self-start w-[320px] flex-col gap-3">
       <button
         onClick={() => navigate("/wallet")}
-        className="bento-card p-5 text-left bg-gradient-to-br from-primary to-secondary text-primary-foreground"
+        className="bento-card p-5 text-left bg-primary text-primary-foreground shadow-sm"
       >
         <div className="flex items-center justify-between">
           <span className="text-[10px] uppercase tracking-wider font-bold opacity-80">Carteira</span>
@@ -202,7 +201,7 @@ export function DesktopRail() {
 
       {/* Referral card only for non-riders/workers (who already have a focus) */}
       {userType !== 'rider' && userType !== 'health_worker' && (
-        <div className="bento-card p-4 bg-gradient-to-br from-gold/15 to-transparent border-gold/30">
+        <div className="bento-card p-4 bg-gold/10 border-gold/20">
           <Gift className="h-5 w-5 text-gold mb-2" />
           <p className="text-sm font-bold leading-tight">Convida amigos</p>
           <p className="text-[11px] text-muted-foreground mt-1">
