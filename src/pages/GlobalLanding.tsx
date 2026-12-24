@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { ArrowRight, FileText, Globe2, Heart, Pill, Users, ChevronDown, Check, X } from '@/components/icons/lucide-compat';
+import { ArrowRight, FileText, Globe2, Heart, Pill, Users, ChevronDown, X } from '@/components/icons/lucide-compat';
 import { useCountry } from '@/contexts/CountryContext';
 import { SEOHead } from '@/components/seo';
 import { Button } from '@/components/ui/button';
@@ -9,18 +9,18 @@ import { cn } from '@/lib/utils';
 const FEATURES = [
   {
     icon: FileText,
-    title: 'Keep health information together',
-    description: 'Organise records, prescriptions and test results in one private place.',
+    title: 'Registos de saúde',
+    description: 'Organize receitas, resultados de exames e documentos num só lugar privado.',
   },
   {
     icon: Pill,
-    title: 'Stay on top of medicines',
-    description: 'Use reminders to help manage everyday medication routines.',
+    title: 'Lembretes de medicação',
+    description: 'Use lembretes para ajudar a gerir rotinas diárias de medicação.',
   },
   {
     icon: Users,
-    title: 'Support the people you care for',
-    description: 'Keep family health details organised and coordinate care when needed.',
+    title: 'Cuidado familiar coordenado',
+    description: 'Mantenha os detalhes de saúde da família organizados e coordene cuidados quando necessário.',
   },
 ];
 
@@ -32,14 +32,14 @@ interface Region {
 }
 
 const REGIONS: Region[] = [
-  { id: 'africa_south', label: 'Africa — Southern', emoji: '🌍', countries: ['MZ', 'AO', 'ZA'] },
-  { id: 'africa_east', label: 'Africa — Eastern', emoji: '🌿', countries: ['KE', 'TZ', 'UG', 'ET', 'RW'] },
-  { id: 'africa_west', label: 'Africa — Western', emoji: '🏖️', countries: ['NG', 'GH', 'SN', 'CI', 'CV', 'GW'] },
-  { id: 'africa_north', label: 'Africa — Northern', emoji: '🏜️', countries: ['MA', 'EG'] },
-  { id: 'africa_central', label: 'Africa — Central', emoji: '🌳', countries: ['CM', 'CD', 'ST'] },
-  { id: 'latam', label: 'Latin America', emoji: '🌎', countries: ['BR'] },
-  { id: 'europe', label: 'Europe', emoji: '🏰', countries: ['GB', 'PT'] },
-  { id: 'asia', label: 'Asia', emoji: '🌏', countries: ['IN'] },
+  { id: 'africa_south', label: 'África Austral', emoji: '🌍', countries: ['MZ', 'AO', 'ZA'] },
+  { id: 'africa_east', label: 'África Oriental', emoji: '🌿', countries: ['KE', 'TZ', 'UG', 'ET', 'RW'] },
+  { id: 'africa_west', label: 'África Ocidental', emoji: '🏖️', countries: ['NG', 'GH', 'SN', 'CI', 'CV', 'GW'] },
+  { id: 'africa_north', label: 'África do Norte', emoji: '🏜️', countries: ['MA', 'EG'] },
+  { id: 'africa_central', label: 'África Central', emoji: '🌳', countries: ['CM', 'CD', 'ST'] },
+  { id: 'latam', label: 'América Latina', emoji: '🌎', countries: ['BR'] },
+  { id: 'europe', label: 'Europa', emoji: '🏰', countries: ['GB', 'PT'] },
+  { id: 'asia', label: 'Ásia', emoji: '🌏', countries: ['IN'] },
 ];
 
 export default function GlobalLanding() {
@@ -50,7 +50,6 @@ export default function GlobalLanding() {
 
   const selectMarket = (countryId: string) => {
     setCountryById(countryId);
-    // Find the region for this country
     const region = REGIONS.find(r => r.countries.includes(countryId));
     if (region) setSelectedRegion(region.id);
     setRegionModalOpen(false);
@@ -73,95 +72,94 @@ export default function GlobalLanding() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <SEOHead
-        title="MedWallet — Your health, organised globally"
-        description="A global platform for organising health information and care. Available in 30+ countries with local payments, languages, and health services."
+        title="MedWallet — Saúde organizada em um só lugar"
+        description="Mantenha registos de saúde, lembretes de medicação e informações importantes da família organizados em um só lugar."
         path="/"
       />
 
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
-        <Link to="/" className="text-xl font-bold tracking-tight">MedWallet</Link>
+        <Link to="/" className="text-xl font-black tracking-tight text-foreground">MedWallet</Link>
         <div className="flex items-center gap-3">
-          {/* Region Selector Button */}
           <Button
-            variant="ghost"
-            className="h-10 gap-2 rounded-full border border-slate-700 bg-slate-900/50 px-4 text-sm text-slate-200 hover:bg-slate-800/50"
+            variant="outline"
+            className="h-10 gap-2 rounded-full border border-border bg-card px-4 text-sm text-foreground hover:bg-secondary"
             onClick={() => setRegionModalOpen(true)}
             disabled={loading || allCountries.length === 0}
-            aria-label={t('landing.select_region') || 'Select your region'}
+            aria-label={t('landing.select_region') || 'Selecionar região'}
           >
             <Globe2 className="h-4 w-4" />
             <span className="hidden sm:inline">
-              {country?.name || (t('landing.choose_region') || 'Choose region')}
+              {country?.name || (t('landing.choose_region') || 'Escolher região')}
             </span>
             <ChevronDown className="h-3 w-3 opacity-60" />
           </Button>
-          <Link to="/auth" className="hidden rounded-full bg-teal-400 px-4 py-2 text-sm font-semibold text-slate-950 sm:inline-flex">
-            {t('common.sign_in') || 'Sign in'}
+          <Link to="/auth" className="hidden rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground sm:inline-flex shadow-sm">
+            {t('common.sign_in') || 'Entrar'}
           </Link>
         </div>
-        </header>
+      </header>
 
       <main>
         <section className="px-5 pb-20 pt-16 text-center md:pb-28 md:pt-24">
           <div className="mx-auto max-w-4xl">
-            <p className="inline-flex items-center gap-2 rounded-full border border-teal-400/20 bg-teal-400/10 px-4 py-2 text-sm font-medium text-teal-200">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-bold text-primary uppercase tracking-tighter">
               <Globe2 className="h-4 w-4" />
-              {t('landing.global_platform') || 'A global platform, shaped for local needs'}
+              {t('landing.global_platform') || 'Plataforma global, adaptada localmente'}
             </p>
-            <h1 className="mt-7 text-4xl font-extrabold leading-tight sm:text-5xl md:text-6xl">
-              Your health information,{' '}
-              <span className="bg-gradient-to-r from-teal-300 to-indigo-300 bg-clip-text text-transparent">
-                {t('landing.all_in_one_place') || 'all in one place.'}
+            <h1 className="mt-7 text-4xl font-black leading-tight sm:text-5xl md:text-6xl">
+              A tua informação de saúde,{' '}
+              <span className="text-primary">
+                {t('landing.all_in_one_place') || 'organizada em um só lugar.'}
               </span>
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-300 md:text-xl">
-              {t('landing.keep_organised') || 'Keep health records, medicine reminders and family care information organised, wherever you are.'}
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+              {t('landing.keep_organised') || 'Mantenha registos de saúde, lembretes de medicação e informações de cuidados familiares organizados — onde quer que esteja.'}
             </p>
-            <div className="mt-9 flex flex-wrap justify-center gap-4">
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
               <Button
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-500 to-indigo-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-teal-500/25 transition-transform hover:scale-105"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-7 py-3.5 font-bold text-primary-foreground shadow-sm transition-all hover:shadow-medical"
                 onClick={() => setRegionModalOpen(true)}
               >
-                {t('landing.get_started') || 'Get started'} <ArrowRight className="h-4 w-4" />
+                {t('landing.get_started') || 'Começar'} <ArrowRight className="h-4 w-4" />
               </Button>
               <Link
                 to="/app"
-                className="inline-flex items-center justify-center rounded-full border border-slate-600 px-7 py-3.5 font-semibold text-slate-200 transition-colors hover:border-teal-400 hover:text-teal-300"
+                className="inline-flex items-center justify-center rounded-xl border border-border bg-transparent px-7 py-3.5 font-bold text-foreground transition-colors hover:bg-secondary hover:text-primary"
               >
-                {t('landing.open_platform') || 'Open the platform'}
+                {t('landing.open_platform') || 'Abrir plataforma'}
               </Link>
             </div>
-            <p className="mt-5 text-sm text-slate-400">
-              {t('landing.features_vary') || 'Features, payments, and availability vary by region. Select your country to see what\'s available.'}
+            <p className="mt-5 text-sm text-muted-foreground">
+              {t('landing.features_vary') || 'Funcionalidades, métodos de pagamento e disponibilidade variam por região. Selecione o teu país para ver o que está disponível.'}
             </p>
           </div>
         </section>
 
         <section className="px-5 py-16">
-          <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3">
+          <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, description }) => (
-              <article key={title} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-                <div className="mb-5 inline-flex rounded-xl bg-teal-400/10 p-3 text-teal-300">
+              <article key={title} className="med-card p-6">
+                <div className="mb-4 inline-flex rounded-xl bg-primary/10 p-3 text-primary">
                   <Icon className="h-6 w-6" />
                 </div>
-                <h2 className="text-lg font-semibold">{t(`landing.features.${title.toLowerCase().replace(/\s+/g, '_')}`) || title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{t(`landing.features.${title.toLowerCase().replace(/\s+/g, '_')}_desc`) || description}</p>
+                <h3 className="text-lg font-bold">{t(`landing.features.${title.toLowerCase().replace(/\s+/g, '_')}`) || title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(`landing.features.${title.toLowerCase().replace(/\s+/g, '_')}_desc`) || description}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="border-y border-slate-800 bg-slate-900/50 px-5 py-16 text-center">
+        <section className="border-y border-border bg-secondary/30 px-5 py-16 text-center">
           <div className="mx-auto max-w-3xl">
-            <Heart className="mx-auto h-8 w-8 text-teal-300" />
-            <h2 className="mt-4 text-3xl font-bold">{t('landing.building_for_all') || 'Building for families and carers worldwide.'}</h2>
-            <p className="mt-4 leading-relaxed text-slate-300">
-              {t('landing.tailored_experience') || 'We are building for multiple regions while tailoring the experience to local needs — payments, languages, emergency numbers, and health services.'}
+            <Heart className="mx-auto h-8 w-8 text-primary" />
+            <h2 className="mt-4 text-3xl font-black">{t('landing.building_for_all') || 'A construir para famílias e cuidadores em todo o mundo.'}</h2>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
+              {t('landing.tailored_experience') || 'Estamos a construir para múltiplas regiões, adaptando a experiência às necessidades locais — pagamentos, idiomas, números de emergência e serviços de saúde.'}
             </p>
-            <Button variant="outline" className="mt-7 inline-flex rounded-full border-teal-400/50 px-6 py-3 font-semibold text-teal-200 hover:bg-teal-400/10" onClick={() => setRegionModalOpen(true)}>
-              {t('landing.explore_regions') || 'Explore supported regions'}
+            <Button variant="outline" className="mt-7 inline-flex rounded-xl border-border bg-transparent px-6 py-3 font-bold text-foreground transition-colors hover:bg-secondary hover:text-primary" onClick={() => setRegionModalOpen(true)}>
+              {t('landing.explore_regions') || 'Explorar regiões suportadas'}
             </Button>
           </div>
         </section>
@@ -169,19 +167,19 @@ export default function GlobalLanding() {
         <section className="px-5 py-16">
           <div className="mx-auto max-w-5xl">
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold">{t('landing.supported_countries') || 'Supported countries'}</h2>
-              <p className="mt-2 text-slate-400">{t('landing.more_coming') || 'More regions added regularly. Contact us to request your country.'}</p>
+              <h2 className="text-2xl font-black">{t('landing.supported_countries') || 'Países suportados'}</h2>
+              <p className="mt-2 text-muted-foreground">{t('landing.more_coming') || 'Mais regiões adicionadas regularmente. Contacte-nos para solicitar o teu país.'}</p>
             </div>
             <div className="space-y-6">
               {REGIONS.map(region => {
                 const countries = getCountriesForRegion(region.id);
                 if (countries.length === 0) return null;
                 return (
-                  <div key={region.id} className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
-                    <h3 className="flex items-center gap-2 text-lg font-semibold mb-4">
+                  <div key={region.id} className="med-card p-6">
+                    <h3 className="flex items-center gap-2 text-lg font-bold mb-4">
                       <span className="text-2xl">{region.emoji}</span>
                       {region.label}
-                      <span className="ml-auto text-sm text-slate-400 font-normal">{countries.length} {countries.length === 1 ? 'country' : 'countries'}</span>
+                      <span className="ml-auto text-sm text-muted-foreground font-normal">{countries.length} {countries.length === 1 ? 'país' : 'países'}</span>
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {countries.map(c => (
@@ -191,11 +189,9 @@ export default function GlobalLanding() {
                           size="sm"
                           className={cn(
                             'h-9 rounded-full transition-all',
-                            'hover:bg-teal-500/10 hover:border-teal-400/50 hover:text-teal-300',
-                            'data-[selected]:bg-teal-500/20 data-[selected]:border-teal-400 data-[selected]:text-teal-300'
+                            'hover:bg-primary hover:text-primary-foreground hover:border-primary'
                           )}
                           onClick={() => selectMarket(c.id)}
-                          data-selected={c.id === selectedRegion}
                         >
                           {c.flag_url ? (
                             <img src={c.flag_url} alt="" className="h-4 w-4 mr-1.5 rounded" />
@@ -212,94 +208,91 @@ export default function GlobalLanding() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-800 px-5 py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-slate-400 sm:flex-row">
-          <span>© {new Date().getFullYear()} MedWallet</span>
+      <footer className="border-t border-border px-5 py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-muted-foreground sm:flex-row">
+          <span>🏥 {new Date().getFullYear()} MedWallet</span>
           <nav className="flex gap-5">
-            <Link to="/legal" className="hover:text-teal-300">{t('common.terms') || 'Terms'}</Link>
-            <Link to="/legal/privacy" className="hover:text-teal-300">{t('common.privacy') || 'Privacy'}</Link>
-            <Link to="/contact" className="hover:text-teal-300">{t('common.contact') || 'Contact'}</Link>
+            <Link to="/legal" className="transition-colors hover:text-primary">{t('common.terms') || 'Termos'}</Link>
+            <Link to="/legal/privacy" className="transition-colors hover:text-primary">{t('common.privacy') || 'Privacidade'}</Link>
+            <Link to="/contact" className="transition-colors hover:text-primary">{t('common.contact') || 'Contacto'}</Link>
           </nav>
         </div>
-        <p className="mx-auto mt-5 max-w-4xl text-center text-xs text-slate-500">
-          {t('landing.medical_disclaimer') || 'MedWallet is an organisational tool and does not replace healthcare professionals or emergency services.'}
+        <p className="mx-auto mt-5 max-w-4xl text-center text-xs text-muted-foreground">
+          {t('landing.medical_disclaimer') || 'O MedWallet é uma ferramenta organizacional e não substitui profissionais de saúde ou serviços de emergência.'}
         </p>
       </footer>
 
       {/* Region Selection Modal */}
       {regionModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setRegionModalOpen(false)}>
-          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-2xl border border-slate-700 bg-slate-950" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-4 border-b border-slate-800">
-              <h2 className="text-lg font-bold">{t('landing.select_your_region') || 'Select your region'}</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm" onClick={() => setRegionModalOpen(false)}>
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-card" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between p-4 border-b border-border">
+              <h2 className="text-lg font-bold">{t('landing.select_your_region') || 'Selecionar região'}</h2>
               <button
-                className="h-8 w-8 rounded-full hover:bg-slate-800 flex items-center justify-center transition-colors"
+                className="h-8 w-8 rounded-full hover:bg-muted flex items-center justify-center transition-colors"
                 onClick={() => setRegionModalOpen(false)}
-                aria-label={t('common.close') || 'Close'}
+                aria-label={t('common.close') || 'Fechar'}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="p-4 max-h-[60vh] overflow-y-auto">
-              {/* Detected suggestion banner */}
               {detectedCountrySuggestion && (
-                <div className="mb-4 p-3 rounded-xl bg-teal-500/10 border border-teal-400/20">
+                <div className="mb-4 p-3 rounded-xl bg-primary/10 border border-primary/20">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-teal-500/20 flex items-center justify-center">
-                        <Globe2 className="h-5 w-5 text-teal-400" />
+                      <div className="h-10 w-10 rounded-xl bg-primary/20 flex items-center justify-center">
+                        <Globe2 className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <p className="font-semibold">{t('landing.detected_region') || 'We detected you might be in'}</p>
-                        <p className="text-sm text-slate-400">{detectedCountrySuggestion.name}</p>
+                        <p className="font-bold">{t('landing.detected_region') || 'Detetamos que podes estar em'}</p>
+                        <p className="text-sm text-muted-foreground">{detectedCountrySuggestion.name}</p>
                       </div>
                     </div>
-                    <Button size="sm" onClick={handleDetectedSuggestion} className="bg-teal-500 hover:bg-teal-600">
-                      {t('landing.use_this_region') || 'Use this region'}
+                    <Button size="sm" onClick={handleDetectedSuggestion} className="bg-primary text-primary-foreground">
+                      {t('landing.use_this_region') || 'Usar esta região'}
                     </Button>
                   </div>
                 </div>
               )}
 
-              {/* Browse by region */}
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-3 px-1">
-                {t('landing.browse_by_region') || 'Browse by region'}
+              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3 px-1">
+                {t('landing.browse_by_region') || 'Navegar por região'}
               </h3>
               <div className="space-y-3">
                 {REGIONS.map(region => {
                   const countries = getCountriesForRegion(region.id);
                   if (countries.length === 0) return null;
                   return (
-                    <div key={region.id} className="rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+                    <div key={region.id} className="med-card p-3">
                       <div className="flex items-center justify-between mb-2">
                         <span className="flex items-center gap-2 font-medium">
                           <span className="text-lg">{region.emoji}</span>
                           {region.label}
                         </span>
-                        <span className="text-xs text-slate-400">{countries.length} countries</span>
+                        <span className="text-xs text-muted-foreground">{countries.length} países</span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {countries.map(cntry => (
-                                    <Button
-                                      key={cntry.id}
-                                      variant="ghost"
-                                      size="sm"
-                                      className="h-8 px-3 text-xs rounded-full hover:bg-teal-500/10 hover:text-teal-300"
-                                      onClick={() => selectMarket(cntry.id)}
-                                    >
-                                      {cntry.name}
-                                    </Button>
-                                  ))}
+                          <Button
+                            key={cntry.id}
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-3 text-xs rounded-full hover:bg-primary hover:text-primary-foreground"
+                            onClick={() => selectMarket(cntry.id)}
+                          >
+                            {cntry.name}
+                          </Button>
+                        ))}
                       </div>
                     </div>
                   );
                 })}
               </div>
 
-              {/* All countries flat list */}
-              <div className="mt-6 pt-4 border-t border-slate-800">
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-3 px-1">
-                  {t('landing.all_countries') || 'All countries'}
+              <div className="mt-6 pt-4 border-t border-border">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3 px-1">
+                  {t('landing.all_countries') || 'Todos os países'}
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
                   {getAllAvailableCountries().map(cntry => (
@@ -307,7 +300,7 @@ export default function GlobalLanding() {
                       key={cntry.id}
                       variant="ghost"
                       size="sm"
-                      className="h-8 px-3 text-xs rounded-full hover:bg-teal-500/10 hover:text-teal-300"
+                      className="h-8 px-3 text-xs rounded-full hover:bg-primary hover:text-primary-foreground"
                       onClick={() => selectMarket(cntry.id)}
                     >
                       {cntry.flag_url ? (

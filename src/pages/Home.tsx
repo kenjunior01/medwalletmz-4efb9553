@@ -344,7 +344,7 @@ export default function Home() {
                     <button
                       onClick={() => navigate('/wallet')}
                       aria-label={`${t('home.wallet_card')} - ${wallet?.balance ?? 0} ${country?.currency_code || 'GBP'}`}
-                      className="bento-card p-5 bg-gradient-to-br from-primary to-primary/80 text-white flex flex-col justify-between h-40 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      className="bento-card p-5 bg-primary text-white flex flex-col justify-between h-40 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shadow-sm"
                     >
                       <div>
                         <p className="text-[10px] uppercase font-bold tracking-widest opacity-70">{t('home.wallet_card')}</p>
@@ -415,7 +415,7 @@ export default function Home() {
                     <div className="max-w-[70%]">
                       <div className="flex items-center gap-2 mb-2">
                         <Badge className="bg-secondary text-white border-0 font-bold uppercase tracking-widest text-[9px]">{t('health.urgent')}</Badge>
-                        <h2 className="text-2xl font-black"><span className="text-gradient-premium">{t('health.meddy_now')}</span></h2>
+                        <h2 className="text-2xl font-black text-primary-foreground">{t('health.meddy_now')}</h2>
                       </div>
                       <p className="text-white/80 text-xs font-bold leading-relaxed">
                         {t('health.meddy_now_desc')}
@@ -486,10 +486,9 @@ export default function Home() {
 
               {/* PLANS PREMIUM MZ (upsell) */}
               <section className="px-4">
-                <div className="bento-card p-5 bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-transparent border-amber-500/20 relative overflow-hidden">
-                  <div className="absolute -top-10 -right-10 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+                <div className="bento-card p-5 bg-amber-500/10 border-amber-500/20 relative overflow-hidden shadow-sm">
                   <div className="relative flex items-start gap-4">
-                    <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shrink-0 ">
+                    <div className="h-12 w-12 rounded-2xl bg-amber-500 flex items-center justify-center shrink-0">
                       <Crown className="h-6 w-6 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -513,7 +512,7 @@ export default function Home() {
                       </div>
                       <Button
                         size="sm"
-                        className="mt-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black rounded-xl h-9"
+                        className="mt-4 bg-amber-500 hover:bg-amber-600 text-white font-black rounded-xl h-9"
                         onClick={() => navigate('/planos')}
                       >
                         {t('home.plans_see_plans')} <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
@@ -561,13 +560,13 @@ export default function Home() {
 
               {/* BECOME A PROVIDER */}
               <section className="px-4">
-                <div className="bento-card p-6 bg-gradient-to-br from-slate-900 to-primary text-white relative overflow-hidden">
+                <div className="bento-card p-6 bg-primary text-primary-foreground shadow-sm relative overflow-hidden">
                   <div className="relative z-10">
                     <div className="flex items-center gap-2 mb-3">
-                      <Badge className="bg-gold text-gold-foreground border-0 font-black">{t('home.for_professionals')}</Badge>
+                      <Badge className="bg-primary-foreground text-primary border-0 font-black">{t('home.for_professionals')}</Badge>
                     </div>
                     <h3 className="text-2xl font-black leading-tight">{t('health.grow_with_medwallet')}</h3>
-                    <p className="text-xs opacity-70 mt-2 font-medium">{t('health.provider_desc')}</p>
+                    <p className="text-xs text-primary-foreground/90 mt-2 font-medium">{t('health.provider_desc')}</p>
 
                     <div className="grid grid-cols-2 gap-2 mt-5">
                       {[
@@ -592,8 +591,7 @@ export default function Home() {
                       )}
                     </div>
                   </div>
-                  {/* Decorative gradient blob — hidden on touch devices to avoid GPU compositing */}
-                  <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-secondary/10 rounded-full blur-[100px] hidden [@media(hover:hover)]:block" />
+                  {/* Decorative blob removed */}
                 </div>
               </section>
 
