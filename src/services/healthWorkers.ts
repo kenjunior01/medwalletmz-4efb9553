@@ -266,13 +266,30 @@ export async function createWorker(
   userId: string,
   worker: Omit<HealthWorker, 'id' | 'user_id' | 'created_at' | 'updated_at' | 'rating' | 'total_bookings' | 'total_earnings' | 'is_verified' | 'verified_at'>,
 ): Promise<HealthWorker> {
-  const { data, error } = await supabase
-    .from('health_worker_profiles')
-    .insert({ ...worker, user_id: userId })
-    .select()
-    .single();
+  // Use server-side function to create health_worker_profile with proper permissions
+  // This bypasses RLS since the function runs with service_role privileges
+  const { data, error } = await supabase.rpc('create_health_worker_profile', {
+    _user_id: userId,
+    _full_name: worker.full_name,
+    _country_code: worker.country_code,
+    _profession: worker.profession,
+    _specialization: worker.specialization,
+    _years_of_experience: worker.years_of_experience,
+    _phone: worker.phone,
+    _consultation_fee: worker.consultation_fee ?? 0,
+    _currency: worker.currency,
+  });
   if (error) throw error;
-  return data as HealthWorker;
+  if (!data?.ok) throw new Error(data?.message || 'Failed to create worker profile');
+
+  // Fetch the created profile to return it
+  const { data: created, error: fetchError } = await supabase
+    .from('health_worker_profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (fetchError) throw fetchError;
+  return created as HealthWorker;
 }
 
 export async function updateWorker(workerId: string, patch: Partial<HealthWorker>): Promise<HealthWorker> {
