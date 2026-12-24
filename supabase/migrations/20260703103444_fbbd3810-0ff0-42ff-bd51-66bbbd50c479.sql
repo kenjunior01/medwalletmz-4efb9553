@@ -25,18 +25,16 @@ CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE super_email text; bonus_amt numeric;
 BEGIN
+  -- Criar perfil do usuário (obrigatório para funcionamento da plataforma)
   INSERT INTO public.profiles (user_id, full_name) VALUES (NEW.id, NEW.raw_user_meta_data->>'full_name') ON CONFLICT DO NOTHING;
   INSERT INTO public.user_roles (user_id, role) VALUES (NEW.id, 'customer') ON CONFLICT DO NOTHING;
   INSERT INTO public.patient_profiles (user_id) VALUES (NEW.id) ON CONFLICT DO NOTHING;
   INSERT INTO public.wallets (user_id) VALUES (NEW.id) ON CONFLICT DO NOTHING;
 
-  SELECT COALESCE((value::text)::numeric, 0) INTO bonus_amt FROM public.platform_settings WHERE key = 'welcome_bonus_mzn';
-  IF COALESCE(bonus_amt, 0) > 0 THEN
-    BEGIN
-      PERFORM public.wallet_credit(NEW.id, bonus_amt, 'bonus', NULL, 'Bonus de boas-vindas MedWallet');
-    EXCEPTION WHEN OTHERS THEN NULL;
-    END;
-  END IF;
+  -- NÃO creditar bônus de boas-vindas automaticamente.
+  -- O bônus só deve ser creditado após consentimento explícito do usuário
+  -- (veja lógica no frontend em src/pages/Auth.tsx e supabase functions).
+  -- Removido: crédito automático de bônus de boas-vindas (MW-10, MW-13).
 
   SELECT (value #>> '{}')::text INTO super_email FROM public.platform_settings WHERE key = 'superadmin_email';
   IF super_email IS NOT NULL AND lower(NEW.email) = lower(super_email) THEN
