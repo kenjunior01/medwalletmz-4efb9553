@@ -39,9 +39,9 @@ export async function fetchRouteDistance(
   mode: TravelMode = 'driving',
   traffic: TrafficModel = 'best_guess',
 ): Promise<DistanceResult | null> {
-  const {healthcareGoogle}=await import('./healthcareGoogle');
+  const {healthcareGoogle,GoogleSignInRequiredError}=await import('./healthcareGoogle');
   try {return await healthcareGoogle<DistanceResult>({action:'route',origin,destination:dest,mode});}
-  catch(error){logger.warn('Percurso Google indisponível',{error});return null;}
+  catch(error){if(!(error instanceof GoogleSignInRequiredError))logger.warn('Percurso Google indisponível',{error});return null;}
 }
 
 /** Fallback Mapbox para robustez */

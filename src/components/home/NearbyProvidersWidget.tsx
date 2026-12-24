@@ -8,9 +8,13 @@ import { Button } from '@/components/ui/button';
 import { usePlatformSettings } from '@/hooks/usePlatformSettings';
 import { fetchRouteDistance, fmtDuration, haversineKm } from '@/lib/googleRoutes';
 import { useCountry, useTranslation } from '@/contexts/CountryContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 export function NearbyProvidersWidget() {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const [routesRequestedBy, setRoutesRequestedBy] = useState<string | null>(null);
+  const routesRequested = !!user && routesRequestedBy === user.id;
   const { coordinates, city, requestLocation, loading, calculateDistance } = useLocation();
   const { country } = useCountry();
   const { t } = useTranslation();
@@ -113,16 +117,18 @@ export function NearbyProvidersWidget() {
   const top = useMemo(() => rankedBase.slice(0, 5), [rankedBase]);
 
   useEffect(() => {
-    if (!coordinates || !preferRoutes) return;
+    setRouteToggles({});
+    if (authLoading || !user || !routesRequested || !coordinates || !preferRoutes) return;
     let cancelled = false;
     (async () => {
       const updates: Record<string, { km: number; etaSec: number }> = {};
       for (const it of top) {
+        if (cancelled) return;
         if (!it.latitude || !it.longitude) continue;
         const r = await fetchRouteDistance(
           { lat: coordinates.latitude, lng: coordinates.longitude },
           { lat: Number(it.latitude), lng: Number(it.longitude) },
-          (it.kind === 'pharmacy' ? 'pharmacy' : 'doctor') as any,
+          it.kind,
           it.id,
         );
         if (cancelled) return;
@@ -133,11 +139,10 @@ export function NearbyProvidersWidget() {
           };
         }
       }
-      if (!cancelled) setRouteToggles((p) => ({ ...p, ...updates }));
+      if (!cancelled) setRouteToggles(updates);
     })();
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coordinates, top.length]);
+  }, [coordinates, top, preferRoutes, routesRequested, authLoading, user?.id]);
 
   const ranked = useMemo(() => {
     const enriched = rankedBase.map((it: any) => {
@@ -187,6 +192,16 @@ export function NearbyProvidersWidget() {
           </Button>
         )}
       </div>
+
+      {coordinates && preferRoutes && (
+        <div className="mb-3 text-xs text-muted-foreground">
+          <p>Distâncias aproximadas em linha reta. Percursos Google só a pedido e podem gerar custos.</p>
+          <Button size="sm" variant="outline" className="mt-2" disabled={authLoading || routesRequested}
+            onClick={() => user ? setRoutesRequestedBy(user.id) : navigate('/auth?next=%2F')}>
+            {user ? (routesRequested ? 'Percursos Google solicitados' : 'Consultar percursos Google') : 'Entrar para consultar percursos Google'}
+          </Button>
+        </div>
+      )}
 
       {ranked.length === 0 ? (
         <div className="bento-card p-4 text-sm text-muted-foreground">
