@@ -190,6 +190,8 @@
     "bonus_notice": "Recebes +{{amount}} {{currency}} de bónus ({{percent}}%) após validação.",
     "submit_validation": "Enviar para validação",
     "validation_delay": "A validação manual pode demorar até 24h em dias úteis.",
+    "min_deposit": "Mínimo 50 {{currency}}",
+    "no_payment_accounts": "Não há contas de pagamento configuradas. Contacte o suporte.",
     "success_msg": "Solicitação de depósito enviada! Aguarda validação (até 24h)."
   },
   "doctor_register": {
@@ -2618,7 +2620,7 @@
     },
     "promoter": {
       "label": "Promotor de Saúde",
-      "description": "Quero convidar amigos e ganhar recompostas",
+      "description": "Quero convidar amigos e ganhar recompensas",
       "cta": "Link de convite, ganhos por conversão",
       "features": "Link pessoal · Recompensas · Saldo por amigo"
     }

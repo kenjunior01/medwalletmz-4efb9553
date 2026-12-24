@@ -156,7 +156,9 @@
     "bonus_notice": "Recebes +{{amount}} {{currency}} de bónus ({{percent}}%) após validação.",
     "submit_validation": "Enviar para validação",
     "validation_delay": "A validação manual pode demorar até 24h em dias úteis.",
-    "success_msg": "Solicitação de depósito enviada! Aguarda validação (até 24h)."
+    "min_deposit": "Mínimo 50 {{currency}}",
+    "no_payment_accounts": "No payment accounts configured. Contact support.",
+    "success_msg": "Deposit request sent! Awaiting validation (up to 24h)."
   },
   "doctor_register": {
     "title": "Registo de médico",

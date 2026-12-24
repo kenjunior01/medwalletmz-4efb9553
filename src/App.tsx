@@ -358,7 +358,7 @@ const App = () => {
                     <Route path="/cart" element={<Cart />} />
                     <Route path="/orders" element={<Orders />} />
                     <Route path="/notifications" element={<Notifications />} />
-                    <Route path="/profile" element={<Profile />} />
+                    <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                     <Route path="/store/:id" element={<StoreDetail />} />
                     <Route path="/checkout" element={<Checkout />} />
                     <Route path="/addresses" element={<Addresses />} />
@@ -414,8 +414,8 @@ const App = () => {
                     <Route path="/health/veterinary" element={<Veterinary />} />
                     <Route path="/partners" element={<Partners />} />
                     <Route path="/referrals" element={<Referrals />} />
-                    <Route path="/wallet" element={<Wallet />} />
-                    <Route path="/wallet/withdraw" element={<Withdraw />} />
+                    <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+                    <Route path="/wallet/withdraw" element={<ProtectedRoute><Withdraw /></ProtectedRoute>} />
                     <Route path="/favorites" element={<Favorites />} />
                     <Route path="/legal" element={<Legal />} />
                     <Route path="/legal/:type" element={<LegalDocs />} />

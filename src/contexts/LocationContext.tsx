@@ -56,9 +56,9 @@ const DEFAULT_CITY_BY_COUNTRY: Record<string, string> = {
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [countryCode, setCountryCodeState] = useState<string>(() => {
     try {
-      return localStorage.getItem('selectedCountry') || '';
+      return localStorage.getItem('selectedCountry') || 'MZ';
     } catch {
-      return '';
+      return 'MZ';
     }
   });
 
@@ -68,9 +68,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       const savedCity = localStorage.getItem('selectedCity');
       return savedCountry === countryCode && savedCity
         ? savedCity
-        : DEFAULT_CITY_BY_COUNTRY[countryCode] || '';
+        : DEFAULT_CITY_BY_COUNTRY[countryCode] || 'Maputo';
     } catch {
-      return '';
+      return 'Maputo';
     }
   });
 

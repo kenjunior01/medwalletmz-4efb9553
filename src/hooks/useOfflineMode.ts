@@ -29,9 +29,7 @@ interface OfflineModeState {
 }
 
 export function useOfflineMode(): OfflineModeState {
-  const [isOnline, setIsOnline] = useState<boolean>(
-    typeof navigator !== 'undefined' ? navigator.onLine : true,
-  );
+  const [isOnline, setIsOnline] = useState<boolean>(true);
   const [queueSize, setQueueSize] = useState<number>(0);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState<Date | null>(null);

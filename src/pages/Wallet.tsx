@@ -96,7 +96,7 @@ export default function Wallet() {
   const handleDeposit = async () => {
     const amt = parseFloat(amount);
     const currencySymbol = symbol || currency;
-    if (!amt || amt < 50) { toast.error(`${t('common.error')}: Min 50 ${currencySymbol}`); return; }
+    if (!amt || amt < 50) { toast.error(`${t('common.error')}: ${t('wallet.min_deposit', { currency: symbol })}`); return; }
     if (!reference || !phone) { toast.error(t('doctor_register.required_fields_error')); return; }
 
     setSubmitting(true);
@@ -210,6 +210,9 @@ export default function Wallet() {
     { id: 'mkesh', name: 'Mkesh' }
   ];
 
+  // Verificar se existe pelo menos uma conta configurada para qualquer método
+  const hasAnyAccount = accounts.length > 0;
+
   useEffect(() => {
     if (supportedMethods.length > 0 && (!method || !supportedMethods.some((m: any) => m.id === method))) {
       setMethod(supportedMethods[0].id);
@@ -256,14 +259,25 @@ export default function Wallet() {
             </BentoCard>
           </BentoGrid>
 
-          <div className="grid grid-cols-1 gap-2 mt-5">
-            <Button
-              className="neu-btn h-12 text-foreground font-bold border-none"
-              onClick={() => setOpen(true)}
-            >
-              <Plus className="h-5 w-5 mr-1" aria-hidden="true" /> {t('wallet.deposit')}
-            </Button>
-          </div>
+          {hasAnyAccount && (
+            <div className="grid grid-cols-1 gap-2 mt-5">
+              <Button
+                className="neu-btn h-12 text-foreground font-bold border-none"
+                onClick={() => setOpen(true)}
+              >
+                <Plus className="h-5 w-5 mr-1" aria-hidden="true" /> {t('wallet.deposit')}
+              </Button>
+            </div>
+          )}
+          {!hasAnyAccount && (
+            <div className="grid grid-cols-1 gap-2 mt-5">
+              <div className="p-4 rounded-xl border border-dashed bg-muted/20 text-center">
+                <p className="text-sm text-muted-foreground">
+                  {t('wallet.no_payment_accounts')}
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* F42 — Vouchers familiares + Poupança de saúde */}
           <div className="grid grid-cols-2 gap-2 mt-2">
