@@ -1,37 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">MedWallet</title>
+  <desc id="desc">Símbolo de carteira protegida com cruz médica</desc>
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#047857"/>
-      <stop offset="100%" stop-color="#065F46"/>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2E725D"/>
+      <stop offset="1" stop-color="#123F34"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FCD34D"/>
-      <stop offset="100%" stop-color="#F59E0B"/>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F3A28F"/>
+      <stop offset="1" stop-color="#D96F5B"/>
     </linearGradient>
-    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
-      <feOffset dx="0" dy="4" result="offsetblur"/>
-      <feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer>
-      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#08251F" flood-opacity=".28"/>
     </filter>
   </defs>
-
-  <!-- Fundo com cantos arredondados -->
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-
-  <!-- Wallet shape (carteira) -->
-  <g filter="url(#shadow)">
-    <rect x="96" y="156" width="320" height="220" rx="32" fill="#FFFFFF"/>
-    <rect x="96" y="200" width="320" height="44" fill="#E5E7EB"/>
-    <circle cx="346" cy="298" r="22" fill="url(#accent)"/>
-  </g>
-
-  <!-- Cruz médica -->
-  <g filter="url(#shadow)">
-    <rect x="232" y="92" width="48" height="124" rx="14" fill="#FFFFFF"/>
-    <rect x="194" y="130" width="124" height="48" rx="14" fill="#FFFFFF"/>
-  </g>
-
-  <!-- Pequeno coração no canto -->
-  <path d="M 400 96 Q 396 88 388 88 Q 380 88 380 96 Q 380 88 372 88 Q 364 88 360 96 Q 360 104 380 116 Q 400 104 400 96 Z" fill="#EF4444" opacity="0.9"/>
+  <rect width="512" height="512" rx="112" fill="#1F5B49"/>
+  <path d="M256 76 420 130v132c0 106-67 163-164 194-97-31-164-88-164-194V130L256 76Z" fill="url(#shield)" stroke="#F2EDE0" stroke-width="8" filter="url(#shadow)"/>
+  <path d="M154 142h204c16 0 28 12 28 28v46H126v-46c0-16 12-28 28-28Z" fill="url(#coral)"/>
+  <path d="M126 204h260v44c0 15-13 28-28 28H154c-15 0-28-13-28-28v-44Z" fill="#17483A" opacity=".92"/>
+  <circle cx="328" cy="226" r="14" fill="#F2EDE0"/>
+  <rect x="230" y="176" width="52" height="128" rx="16" fill="url(#coral)"/>
+  <rect x="192" y="214" width="128" height="52" rx="16" fill="url(#coral)"/>
+  <path d="M256 176v128M192 240h128" stroke="#F2EDE0" stroke-width="8" opacity=".72"/>
 </svg>
