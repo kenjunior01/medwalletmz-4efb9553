@@ -10,6 +10,7 @@ import { RegionThemeProvider } from '@/themes/RegionThemeProvider';
 import pt from '@/i18n/pt.json';
 
 import { logger } from '@/lib/logger';
+import { savedCountryChoice } from '@/lib/countryChoice';
 const translations: Record<string, any> = { pt };
 
 const localeLoaders: Record<string, () => Promise<any>> = {
@@ -858,7 +859,7 @@ export function CountryProvider({ children }: { children: ReactNode }) {
   // Track explicit user selection separate from auto-detection
   const [userSelectedCountryId, setUserSelectedCountryId] = useState<string | null>(() => {
     try {
-      return localStorage.getItem('userSelectedCountryId');
+      return savedCountryChoice(localStorage);
     } catch {
       return null;
     }
@@ -978,7 +979,7 @@ export function CountryProvider({ children }: { children: ReactNode }) {
       setAllCountries(merged);
       
       // Check for explicit user selection first
-      const savedCountryId = localStorage.getItem('userSelectedCountryId');
+      const savedCountryId = savedCountryChoice(localStorage);
       if (savedCountryId) {
         const initialCountry = merged.find((c: any) => c.id === savedCountryId);
         if (initialCountry) {

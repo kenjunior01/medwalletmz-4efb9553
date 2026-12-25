@@ -42,3 +42,8 @@ export function authCallbackMessage(params: URLSearchParams): string {
   };
   return messages[code] || 'Não foi possível concluir a autorização. Inicie uma nova entrada com Google.';
 }
+
+/** Só uma entrada de outra conta substitui a página pelo ecrã de carregamento; renovações da mesma sessão não. */
+export function authEventBlocksPage(event: string, loadedUserId: string | null, nextUserId: string | null): boolean {
+  return event === 'SIGNED_IN' && nextUserId !== loadedUserId;
+}

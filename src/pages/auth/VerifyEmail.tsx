@@ -31,7 +31,9 @@ export default function VerifyEmail() {
   const { t, country } = useCountry();
   const { signIn, loading: authLoading } = useAuth();
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => searchParams.get('email') ?? '');
+  // O formulário só dá lugar aos botões depois de um envio, não a cada letra escrita.
+  const [sent, setSent] = useState(() => Boolean(searchParams.get('email')));
   const [resending, setResending] = useState(false);
   const [verified, setVerified] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,6 +92,7 @@ export default function VerifyEmail() {
         setError(error.message);
         logger.error('Resend email failed:', error);
       } else {
+        setSent(true);
         toast.success('Link de confirmação reenviado. Verifique a sua caixa de entrada e spam.');
       }
     } catch (err) {
@@ -172,7 +175,7 @@ export default function VerifyEmail() {
             <span className="font-medium break-all">{email || '—'}</span>
           </p>
 
-          {!email && (
+          {!sent && (
             <form onSubmit={handleResend} className="space-y-3">
               <div className="space-y-2">
                 <Label htmlFor="resend-email" className="font-black text-[10px] uppercase tracking-widest text-primary/60 ml-2">
@@ -206,7 +209,7 @@ export default function VerifyEmail() {
             </form>
           )}
 
-          {email && !verified && (
+          {sent && !verified && (
             <div className="text-center space-y-4">
               <p className="text-sm text-muted-foreground">
                 {t('auth.check_inbox', { defaultValue: 'Não recebeu o email?' })}
@@ -237,6 +240,14 @@ export default function VerifyEmail() {
                   onClick={handleSignIn}
                 >
                   {t('auth.sign_in_now', { defaultValue: 'Entrar agora' })}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full mt-2"
+                  onClick={() => setSent(false)}
+                >
+                  Usar outro email
                 </Button>
               </div>
             </div>

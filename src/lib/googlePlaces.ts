@@ -349,10 +349,9 @@ export async function geocodeAddress(address: string, region = "GB"): Promise<Ge
  * Reverse geocoding — coordenadas → morada legível.
  */
 export async function reverseGeocode(lat: number, lng: number, language = "pt"): Promise<string | null> {
-  // Preserve the existing authenticated geocoding endpoint rather than calling Google from the browser.
-  const { supabase } = await import('@/integrations/supabase/client');
-  const {data,error}=await supabase.functions.invoke('geocode-address',{body:{latitude:lat,longitude:lng}});
-  return !error ? data?.formattedAddress ?? data?.address ?? null : null;
+  // OpenStreetMap converte coordenadas em morada sem chave no browser.
+  const { reverseGeocodeOsm } = await import('./openStreetMap');
+  try { return (await reverseGeocodeOsm(lat, lng))?.displayName ?? null; } catch { return null; }
 }
 
 // ---------- Tipo Google Maps → nosso tipo interno ----------

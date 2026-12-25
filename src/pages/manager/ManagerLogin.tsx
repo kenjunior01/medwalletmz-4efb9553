@@ -9,16 +9,7 @@ import { Card } from '@/components/ui/card';
 import { Loader2, ShieldCheck } from '@/components/icons/lucide-compat';
 import { toast } from 'sonner';
 
-/** Rota do painel correspondente ao papel do gestor. */
-function panelFor(hasRole: (r: string) => boolean): string | null {
-  if (hasRole('admin')) return '/admin';
-  if (hasRole('country_manager')) return '/manager';
-  // Escopo provincial foi consolidado no painel por país (/manager).
-  if (hasRole('provincial_manager') || hasRole('regional_manager') || hasRole('regional_ceo')) {
-    return '/manager';
-  }
-  return null;
-}
+import { managerPanelFor as panelFor } from '@/lib/managerPanels';
 
 export default function ManagerLogin() {
   const { signIn, user, hasRole, loading } = useAuth();

@@ -50,6 +50,8 @@
     --emerald-foreground: 0 0% 100%;
     --terracotta: 15 75% 55%;
     --terracotta-foreground: 0 0% 100%;
+    --gold: 42 80% 50%;
+    --gold-foreground: 220 25% 12%;
 
     /* Shadows — subtle, professional */
     --shadow-sm: 0 1px 2px 0 hsl(220 25% 12% / 0.05);
@@ -93,6 +95,8 @@
     --emerald-foreground: 0 0% 100%;
     --terracotta: 15 70% 50%;
     --terracotta-foreground: 0 0% 100%;
+    --gold: 42 85% 60%;
+    --gold-foreground: 220 25% 12%;
   }
 }
 
@@ -120,12 +124,12 @@
 
   /* Tap targets for mobile */
   @media (pointer: coarse) {
-    button:not([data-size="icon"]):not(.size-icon),
-    [role="button"],
-    a,
-    select,
-    input[type="checkbox"],
-    input[type="radio"] {
+    button:not(.no-tap-target):not([data-size="icon"]):not(.size-icon),
+    [role="button"]:not(.no-tap-target),
+    a:not(.no-tap-target),
+    select:not(.no-tap-target),
+    input[type="checkbox"]:not(.no-tap-target),
+    input[type="radio"]:not(.no-tap-target) {
       min-height: 44px;
       min-width: 44px;
     }
@@ -155,9 +159,48 @@
   .fab-safe-bottom {
     bottom: calc(env(safe-area-inset-bottom) + 5rem);
   }
+  .fab-safe-bottom-lg {
+    bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  }
+
+  .no-tap-target { min-height: auto !important; min-width: auto !important; }
 }
 
 @layer components {
+  /* Classes partilhadas que as páginas ainda usam, no estilo limpo atual (sem gradientes). */
+  .bento-card {
+    @apply relative overflow-hidden rounded-2xl border border-border bg-card;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  @media (hover: hover) {
+    .bento-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: hsl(var(--primary) / 0.2);
+    }
+  }
+  .panel-shell {
+    @apply relative overflow-hidden rounded-3xl border border-border bg-card;
+    box-shadow: var(--shadow-lg);
+  }
+  .glass,
+  .glass-card {
+    background: hsl(var(--background) / 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--border));
+  }
+  .glass-card {
+    @apply rounded-2xl;
+    box-shadow: var(--shadow-md);
+  }
+  .gradient-premium { background: hsl(var(--primary)); }
+  .gradient-gold { background: hsl(var(--gold)); }
+  .gradient-mesh { background: hsl(var(--primary) / 0.04); }
+  .text-gradient-premium { color: hsl(var(--primary)); }
+  .shadow-premium { box-shadow: var(--shadow-lg); }
+  .float-orb { display: none; }
+
   /* Card médico limpo */
   .med-card {
     @apply rounded-xl border border-border bg-card p-6;

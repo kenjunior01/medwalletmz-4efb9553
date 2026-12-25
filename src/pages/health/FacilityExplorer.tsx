@@ -42,7 +42,7 @@ export default function FacilityExplorer() {
         if (filter !== 'pharmacy') {
           const types: FacilityType[] = filter === 'all' ? ['clinic', 'hospital', 'laboratory']
             : [filter === 'lab' ? 'laboratory' : filter as FacilityType];
-          const rows = await Promise.all(types.map(type => listFacilities(type)));
+          const rows = await Promise.all(types.map(type => listFacilities(type, undefined, country?.id)));
           allData.push(...rows.flat());
         }
 

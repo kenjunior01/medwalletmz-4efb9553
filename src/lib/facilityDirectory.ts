@@ -14,18 +14,25 @@ export function mergeFacilities(native: Record<string, any>[], legacy: Record<st
     .map(row => ({ ...row, type }));
 }
 
-export async function listFacilities(type: FacilityType, city?: string): Promise<Record<string, any>[]> {
+/** Tabelas sem coluna de país guardam apenas instituições de Moçambique. */
+const HOME_COUNTRY = 'MZ';
+const TABLES_WITH_COUNTRY = new Set(['clinics', 'laboratories']);
+
+export async function listFacilities(type: FacilityType, city?: string, countryId?: string): Promise<Record<string, any>[]> {
   const sb = supabase as any;
   const table = facilityTable(type);
+  const byCountry = (q: any, t: string) => !countryId ? q : TABLES_WITH_COUNTRY.has(t) ? q.eq('country_id', countryId) : q;
+  const nativeHidden = Boolean(countryId) && !TABLES_WITH_COUNTRY.has(table) && countryId !== HOME_COUNTRY;
   const fields = PUBLIC_FACILITY_FIELDS + (table !== 'clinics' ? ',legacy_clinic_id' : ',image_url,google_place_id');
-  let query = sb.from(table).select(fields).eq('is_active', true);
+  let query = byCountry(sb.from(table).select(fields).eq('is_active', true), table);
   if (table === 'clinics') query = query.eq('type', type);
   if (city) query = query.eq('city', city);
-  const { data, error } = await query.order('is_verified', { ascending: false }).order('name').order('id').limit(100);
+  const { data, error } = nativeHidden ? { data: [], error: null }
+    : await query.order('is_verified', { ascending: false }).order('name').order('id').limit(100);
   if (error) throw error;
   if (table === 'clinics') return mergeFacilities(data ?? [], [], type);
-  let legacyQuery = sb.from('clinics').select(PUBLIC_FACILITY_FIELDS + ',image_url,google_place_id')
-    .eq('is_active', true).eq('type', type);
+  let legacyQuery = byCountry(sb.from('clinics').select(PUBLIC_FACILITY_FIELDS + ',image_url,google_place_id')
+    .eq('is_active', true).eq('type', type), 'clinics');
   if (city) legacyQuery = legacyQuery.eq('city', city);
   const { data: legacy, error: legacyError } = await legacyQuery.order('name').order('id').limit(100);
   if (legacyError) throw legacyError;

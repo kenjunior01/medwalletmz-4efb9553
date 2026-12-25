@@ -5,7 +5,7 @@ import { lovable } from '@/integrations/lovable/index';
 import { offlineManager } from '@/services/offline/OfflineManager';
 import { identifyUser, resetAnalytics } from '@/services/analytics';
 import { trackGaEvent } from '@/lib/analytics';
-import { isAllowedSocialProvider, requiresEmailConfirmation, safeAuthNext } from '@/lib/authPolicy';
+import { authEventBlocksPage, isAllowedSocialProvider, requiresEmailConfirmation, safeAuthNext } from '@/lib/authPolicy';
 import { logError, logInfo, logWarn, newRequestId } from '@/lib/logger';
 
 import { logger } from '@/lib/logger';
@@ -121,6 +121,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let mounted = true;
 
     let roleRequest = 0;
+    let loadedUserId: string | null = null;
+    let blocking = false;
 
     const loadRoles = async (nextUser: User | null) => {
       const requestId = ++roleRequest;
@@ -129,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setRoles([]);
           setUserRoles([]);
         }
-        return;
+        return requestId === roleRequest;
       }
 
       const { error: profileError } = await supabase.rpc('ensure_current_user_profile');
@@ -140,7 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .select('role, country_id, province_id')
         .eq('user_id', nextUser.id);
 
-      if (!mounted || requestId !== roleRequest) return;
+      if (!mounted || requestId !== roleRequest) return false;
       if (!error && data) {
         const rolesList = data.map((r: any) => ({ role: r.role as AppRole, country_id: r.country_id, province_id: r.province_id }));
         setUserRoles(rolesList);
@@ -149,6 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUserRoles([]);
         setRoles([]);
       }
+      return true;
     };
 
     // Set up auth state listener FIRST, without awaiting backend calls in the callback.
@@ -171,16 +174,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT' || _event === 'USER_UPDATED') {
-          setLoading(true);
+          const nextUserId = session?.user?.id ?? null;
+          // A mesma conta a renovar a sessão atualiza os papéis em segundo plano, sem desmontar a página aberta.
+          const isNewUser = authEventBlocksPage(_event, loadedUserId, nextUserId);
+          loadedUserId = nextUserId;
+          if (isNewUser) { blocking = true; setLoading(true); }
           // Run outside the Auth callback: authenticated requests need its session lock released.
           setTimeout(() => {
-            void loadRoles(session?.user ?? null).finally(() => { if (mounted) setLoading(false); });
+            void loadRoles(session?.user ?? null).then((latest) => {
+              if (mounted && latest && blocking) { blocking = false; setLoading(false); }
+            }).catch(() => { if (mounted && blocking) { blocking = false; setLoading(false); } });
           }, 0);
           if (_event === 'SIGNED_OUT') {
             void offlineManager.clearCache();
           }
           // Clear previous user's cache on new sign-in
-          if (_event === 'SIGNED_IN' && session?.user) {
+          if (isNewUser && session?.user) {
             void offlineManager.clearUserCache(session.user.id);
             offlineManager.init();
             // Defer heavy offline caching to avoid blocking post-login UI
@@ -205,6 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!mounted) return;
         setSession(data.session);
         setUser(data.session?.user ?? null);
+        loadedUserId = data.session?.user?.id ?? loadedUserId;
 
         await loadRoles(data.session?.user ?? null);
 

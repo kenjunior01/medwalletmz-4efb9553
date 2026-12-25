@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MapPin, Loader2 } from "@/components/icons/lucide-compat";
-import { reverseGeocode } from '@/lib/googlePlaces';
+import { reverseGeocodeOsm } from '@/lib/openStreetMap';
 import { logger } from '@/lib/logger';
 
 interface Props {
@@ -22,8 +22,10 @@ export function GoogleAddressInput({ value, onChange, placeholder, label = "Ende
       async (pos) => {
         const { latitude, longitude } = pos.coords;
         try {
-          const addr = await reverseGeocode(latitude, longitude);
-          onChange(addr || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`, { lat: latitude, lng: longitude });
+          const place = await reverseGeocodeOsm(latitude, longitude);
+          const area = place?.address as Record<string, string> | undefined;
+          const neighborhood = area?.suburb || area?.neighbourhood || area?.quarter || area?.city_district;
+          onChange(place?.displayName || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`, { lat: latitude, lng: longitude, neighborhood });
         } catch (e) {
           logger.error('Geocoding error', { error: e });
           onChange(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`, { lat: latitude, lng: longitude });
