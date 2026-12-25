@@ -40,28 +40,12 @@ type PayMethod = {
   badge?: string;
 };
 
+// Só expomos métodos com confirmação server-side implementada. Não basta o
+// navegador suportar uma wallet: o backend também precisa receber e verificar
+// um token antes de marcar o pedido como pago.
 const allPaymentMethods: PayMethod[] = [
-  { id: 'wallet', name: 'Carteira MedWallet', icon: '💳', description: 'Débito direto do saldo local', badge: 'Instantâneo' },
-  { id: 'mpesa', name: 'M-Pesa', icon: '📱', description: 'Vodacom M-Pesa', requiresPhone: true },
-  { id: 'emola', name: 'e-Mola', icon: '💰', description: 'Movitel e-Mola', requiresPhone: true },
-  { id: 'mkesh', name: 'Mkesh', icon: '🏦', description: 'BCI Mkesh', requiresPhone: true },
-  { id: 'mbway', name: 'MB WAY', icon: '📲', description: 'Portugal - Pagamento Imediato', requiresPhone: true },
-  { id: 'bizum', name: 'Bizum', icon: '📱', description: 'Espanha - Pago al instante', requiresPhone: true },
-  { id: 'pix', name: 'PIX', icon: '💎', description: 'Brasil - Pagamento Instantâneo', requiresPhone: true },
-  { id: 'venmo', name: 'Venmo', icon: '💙', description: 'USA - Social Payments' },
-  { id: 'revolut', name: 'Revolut Pay', icon: '💳', description: 'UK/Europe - Fast Checkout' },
-  { id: 'stripe', name: 'Cartão de Crédito', icon: '💳', description: 'Visa, Mastercard via Stripe', badge: 'Seguro' },
-  { id: 'paypal', name: 'PayPal', icon: '🅿️', description: 'Pagamento global seguro via PayPal', badge: 'Global' },
-  { id: 'apple_pay', name: 'Apple Pay', icon: '🍎', description: 'Toque para pagar (iOS/Safari)', badge: 'Rápido' },
-  { id: 'google_pay', name: 'Google Pay', icon: '🤖', description: 'Toque para pagar (Android/Chrome)', badge: 'Rápido' },
+  { id: 'wallet', name: 'Carteira MedWallet', icon: '💳', description: 'Débito atómico do saldo local', badge: 'Instantâneo' },
 ];
-
-function detectSupportedPayments(): { applePay: boolean; googlePay: boolean } {
-  if (typeof window === 'undefined') return { applePay: false, googlePay: false };
-  const applePay = !!(window as any).ApplePaySession && (window as any).ApplePaySession.canMakePayments?.();
-  const googlePay = typeof (window as any).PaymentRequest !== 'undefined';
-  return { applePay: !!applePay, googlePay };
-}
 
 function calculateCouponDiscount(coupon: AppliedCoupon | null, subtotal: number): number {
   if (!coupon) return 0;
@@ -79,29 +63,12 @@ export default function Checkout() {
 
   const [loading, setLoading] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('');
-  const [supported] = useState(detectSupportedPayments());
-
   const paymentMethods = useMemo(() => {
-    if (!country?.config?.payment_methods) return allPaymentMethods;
-
-    const countryMethods = country.config.payment_methods.map((m: any) => ({
-      id: m.id,
-      name: m.name,
-      icon: m.icon,
-      description: m.description,
-      requiresPhone: m.requires_phone || m.type === 'mobile_money',
-      badge: m.badge
-    }));
-
-    if (supported.applePay) {
-      countryMethods.push({ id: 'apple_pay', name: 'Apple Pay', icon: '🍎', description: 'Toque para pagar', badge: 'Rápido' });
-    }
-    if (supported.googlePay) {
-      countryMethods.push({ id: 'google_pay', name: 'Google Pay', icon: '🤖', description: 'Toque para pagar', badge: 'Rápido' });
-    }
-
-    return countryMethods;
-  }, [country, supported]);
+    // A configuração por país pode conter métodos ainda não ligados a um
+    // provedor real. Até existirem Edge Functions verificáveis para eles,
+    // mantemos-nos fora do checkout em vez de mostrar uma opção quebrada.
+    return allPaymentMethods;
+  }, [country]);
 
   useEffect(() => {
     if (paymentMethods.length > 0 && !paymentMethod) {
@@ -154,7 +121,6 @@ export default function Checkout() {
   const total = subtotal + deliveryFee + taxInfo.amount - discount;
   const currencyCode = country?.currency_code || 'MZN';
   const currencySymbol = country?.currency_symbol || currencyCode;
-  const countryCode = country?.id || 'MZ';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,26 +148,6 @@ export default function Checkout() {
     setLoading(true);
 
     try {
-      // Native wallet payments (Apple Pay / Google Pay) via PaymentRequest API
-      if ((paymentMethod === 'apple_pay' || paymentMethod === 'google_pay') && typeof (window as any).PaymentRequest !== 'undefined') {
-        try {
-          const methodData: any[] = paymentMethod === 'apple_pay'
-            ? [{ supportedMethods: 'https://apple.com/apple-pay', data: { version: 3, merchantIdentifier: 'merchant.mz.medwallet', merchantCapabilities: ['supports3DS'], supportedNetworks: ['visa','masterCard','amex'], countryCode } }]
-            : [{ supportedMethods: 'https://google.com/pay', data: { environment: 'TEST', apiVersion: 2, apiVersionMinor: 0, allowedPaymentMethods: [{ type: 'CARD', parameters: { allowedAuthMethods: ['PAN_ONLY','CRYPTOGRAM_3DS'], allowedCardNetworks: ['VISA','MASTERCARD'] } }] } }];
-          const details = { total: { label: 'MedWallet', amount: { currency: currencyCode, value: String(total) } } };
-          const pr = new (window as any).PaymentRequest(methodData, details);
-          const canPay = await pr.canMakePayment().catch(() => false);
-          if (!canPay) throw new Error('unavailable');
-          const resp = await pr.show();
-          await resp.complete('success');
-        } catch (err: any) {
-          if (err?.name === 'AbortError') { setLoading(false); return; }
-          toast.error(`${selectedMethod?.name} indisponível neste dispositivo. Escolha outro método.`);
-          setLoading(false);
-          return;
-        }
-      }
-
       const notesWithCoupon = appliedCoupon
         ? `${notes ? notes + ' | ' : ''}Cupom: ${appliedCoupon.code} (-${discount} ${currencyCode})`
         : notes;
@@ -243,28 +189,7 @@ export default function Checkout() {
 
       if (itemsError) throw itemsError;
 
-      // New Global Payment Logic for PIX/UPI/Stripe/PayPal
-      if (['pix', 'upi', 'stripe', 'paystack', 'ozow', 'paypal'].includes(paymentMethod)) {
-        const { data: globalPay, error: gpError } = await supabase.functions.invoke('process-global-payment', {
-          body: {
-            order_id: order.id,
-            user_id: user.id,
-            method: paymentMethod,
-            amount: total,
-            country_id: country?.id
-          }
-        });
-
-        if (gpError) throw gpError;
-
-        if (globalPay.qr_code) {
-          setShowQR({ code: globalPay.qr_code, type: globalPay.method_type });
-          setLoading(false);
-          return; // Wait for QR interaction
-        }
-      }
-
-      const isInstant = paymentMethod === 'wallet' || paymentMethod === 'apple_pay' || paymentMethod === 'google_pay';
+      const isInstant = paymentMethod === 'wallet';
 
       // Debit wallet atomically if the user chose it
       // Uses checkout_debit_order for atomic debit + order status update
