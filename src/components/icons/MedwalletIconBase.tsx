@@ -39,30 +39,30 @@ export function parseSize(size?: number | string): { w: string; h: string } {
 export function MWDefs({ id }: { id: string }) {
   return (
     <defs>
-      {/* Primary gradient — teal → indigo (premium medical fintech) */}
+      {/* Primary gradient — botanical green → eucalyptus */}
       <linearGradient id={`${id}-grad`} x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="var(--region-logo-primary, #14B8A6)" />
-        <stop offset="40%" stopColor="var(--region-logo-secondary, #6366F1)" />
-        <stop offset="100%" stopColor="var(--region-logo-primary, #14B8A6)" />
+        <stop offset="0%" stopColor="var(--region-logo-primary, #235b46)" />
+        <stop offset="48%" stopColor="var(--region-logo-secondary, #5f987e)" />
+        <stop offset="100%" stopColor="var(--region-logo-primary, #235b46)" />
       </linearGradient>
-      {/* Diagonal accent gradient — teal → pink */}
+      {/* Diagonal accent gradient — green → warm coral */}
       <linearGradient id={`${id}-accent`} x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="var(--region-logo-primary, #14B8A6)" />
-        <stop offset="50%" stopColor="var(--region-logo-secondary, #6366F1)" />
-        <stop offset="100%" stopColor="var(--region-logo-accent, #EC4899)" />
+        <stop offset="0%" stopColor="var(--region-logo-primary, #235b46)" />
+        <stop offset="52%" stopColor="var(--region-logo-secondary, #5f987e)" />
+        <stop offset="100%" stopColor="var(--region-logo-accent, #e47e68)" />
       </linearGradient>
-      {/* Warm accent gradient — amber highlight */}
+      {/* Warm accent gradient — coral highlight */}
       <linearGradient id={`${id}-warm`} x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stopColor="#F59E0B" />
-        <stop offset="100%" stopColor="#FBBF24" />
+        <stop offset="0%" stopColor="#d96655" />
+        <stop offset="100%" stopColor="#f1a083" />
       </linearGradient>
-      {/* Radial glow — teal aura */}
+      {/* Radial glow — soft botanical aura */}
       <radialGradient id={`${id}-radial`} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor="var(--region-logo-glow, #14B8A640)" stopOpacity="0.5" />
-        <stop offset="50%" stopColor="var(--region-logo-secondary, #6366F1)" stopOpacity="0.12" />
-        <stop offset="100%" stopColor="var(--region-logo-glow, #14B8A640)" stopOpacity="0" />
+        <stop offset="0%" stopColor="var(--region-logo-glow, #5f987e40)" stopOpacity="0.45" />
+        <stop offset="50%" stopColor="var(--region-logo-secondary, #5f987e)" stopOpacity="0.12" />
+        <stop offset="100%" stopColor="var(--region-logo-glow, #5f987e40)" stopOpacity="0" />
       </radialGradient>
-      {/* Soft glow filter — premium teal aura */}
+      {/* Soft glow filter — restrained premium aura */}
       <filter id={`${id}-glow`} x="-30%" y="-30%" width="160%" height="160%">
         <feGaussianBlur stdDeviation="1.5" result="blur" />
         <feMerge>
@@ -70,11 +70,11 @@ export function MWDefs({ id }: { id: string }) {
           <feMergeNode in="SourceGraphic" />
         </feMerge>
       </filter>
-      {/* Strong glow filter — dual-layered indigo + teal */}
+      {/* Strong glow filter — botanical + coral */}
       <filter id={`${id}-glow-strong`} x="-40%" y="-40%" width="180%" height="180%">
         <feGaussianBlur stdDeviation="2" result="blur" />
         <feGaussianBlur stdDeviation="4" result="wideBlur" />
-        <feFlood floodColor="var(--region-logo-secondary, #6366F1)" floodOpacity="0.3" result="color" />
+        <feFlood floodColor="var(--region-logo-accent, #e47e68)" floodOpacity="0.24" result="color" />
         <feComposite in="color" in2="wideBlur" operator="in" result="shadow" />
         <feMerge>
           <feMergeNode in="shadow" />
@@ -82,9 +82,9 @@ export function MWDefs({ id }: { id: string }) {
           <feMergeNode in="SourceGraphic" />
         </feMerge>
       </filter>
-      {/* Drop shadow — teal tinted */}
+      {/* Drop shadow — botanical tinted */}
       <filter id={`${id}-shadow`} x="-20%" y="-20%" width="140%" height="140%">
-        <feDropShadow dx="0" dy="1" stdDeviation="2" floodColor="var(--region-logo-primary, #14B8A6)" floodOpacity="0.25" />
+        <feDropShadow dx="0" dy="1" stdDeviation="2" floodColor="var(--region-logo-primary, #235b46)" floodOpacity="0.22" />
       </filter>
     </defs>
   );
@@ -155,7 +155,7 @@ if (typeof document !== 'undefined' && !document.getElementById(STYLE_ID)) {
   const s = document.createElement('style');
   s.id = STYLE_ID;
   s.textContent = `
-    /* MedWallet exclusive icon animations */
+    /* MedWallet exclusive icon animations — subtle by default */
     @keyframes mw-pulse-ring {
       0% { transform: scale(1); opacity: 0.5; }
       100% { transform: scale(1.6); opacity: 0; }
@@ -165,8 +165,8 @@ if (typeof document !== 'undefined' && !document.getElementById(STYLE_ID)) {
       50% { transform: translateY(-2px); }
     }
     @keyframes mw-glow-breathe {
-      0%, 100% { filter: brightness(1) drop-shadow(0 0 2px rgba(20,184,166,0.3)); }
-      50% { filter: brightness(1.25) drop-shadow(0 0 6px rgba(99,102,241,0.4)); }
+      0%, 100% { filter: brightness(1) drop-shadow(0 0 2px rgba(35,91,70,0.20)); }
+      50% { filter: brightness(1.12) drop-shadow(0 0 7px rgba(228,126,104,0.28)); }
     }
     @keyframes mw-shimmer {
       0% { stroke-dashoffset: 20; }
@@ -181,6 +181,11 @@ if (typeof document !== 'undefined' && !document.getElementById(STYLE_ID)) {
     .mw-icon-shimmer path, .mw-icon-shimmer circle, .mw-icon-shimmer line, .mw-icon-shimmer polyline {
       stroke-dasharray: 5 3;
       animation: mw-shimmer 1.5s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mw-icon-glow-breathe, .mw-icon-float, .mw-icon-shimmer path, .mw-icon-shimmer circle, .mw-icon-shimmer line, .mw-icon-shimmer polyline {
+        animation: none !important;
+      }
     }
   `;
   document.head.appendChild(s);

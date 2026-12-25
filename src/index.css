@@ -216,6 +216,39 @@
   .seasonal-bg[data-season="community"] { background-image: radial-gradient(circle at 18% 80%, hsl(var(--primary) / 0.12), transparent 26%), radial-gradient(circle at 84% 20%, hsl(var(--accent) / 0.13), transparent 24%); }
   .paper-grain { position: relative; isolation: isolate; }
   .paper-grain::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.035; z-index: -1; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E"); mix-blend-mode: multiply; }
+  .mw-panel {
+    @apply relative overflow-hidden rounded-2xl border border-border bg-card;
+    box-shadow: var(--shadow-sm);
+    animation: mw-panel-in 0.42s cubic-bezier(.22,1,.36,1) both;
+  }
+  .mw-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, hsl(var(--accent)), hsl(var(--secondary)), transparent 78%);
+    opacity: 0.75;
+  }
+  .mw-icon-button {
+    @apply inline-flex items-center justify-center rounded-xl transition-all duration-200;
+    box-shadow: 0 0 0 0 hsl(var(--accent) / 0);
+  }
+  .mw-icon-button:hover {
+    transform: translateY(-1px) rotate(-2deg);
+    box-shadow: 0 8px 18px -10px hsl(var(--primary) / 0.5), 0 0 0 4px hsl(var(--accent) / 0.08);
+  }
+  .mw-icon-button:active { transform: translateY(0) scale(0.96); }
+  .mw-shine { position: relative; overflow: hidden; }
+  .mw-shine::after {
+    content: '';
+    position: absolute;
+    inset: -40% auto -40% -30%;
+    width: 22%;
+    transform: rotate(18deg) translateX(-220%);
+    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.16), transparent);
+    pointer-events: none;
+  }
+  .mw-shine:hover::after { animation: mw-shine 0.75s ease-out; }
 
   /* Card médico limpo */
   .med-card {
@@ -298,6 +331,15 @@
   }
 }
 
+@keyframes mw-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes mw-shine {
+  from { transform: rotate(18deg) translateX(-220%); }
+  to { transform: rotate(18deg) translateX(760%); }
+}
+
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -362,5 +404,5 @@
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

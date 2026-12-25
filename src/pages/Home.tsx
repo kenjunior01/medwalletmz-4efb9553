@@ -231,7 +231,7 @@ export default function Home() {
           <section className="relative px-4 pt-3">
             <div
               data-season={season}
-              className="seasonal-bg paper-grain relative rounded-[2rem] overflow-hidden p-7 min-h-[220px] flex flex-col justify-center bg-primary text-primary-foreground shadow-medical"
+              className="seasonal-bg paper-grain mw-shine relative rounded-[2rem] overflow-hidden p-7 min-h-[220px] flex flex-col justify-center bg-primary text-primary-foreground shadow-medical"
               style={country?.branding_config?.home_banner_url ? {
                 backgroundImage: `linear-gradient(to bottom right, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.7)), url(${country.branding_config.home_banner_url})`,
                 backgroundSize: 'cover',
@@ -257,7 +257,7 @@ export default function Home() {
                 </p>
 
                 <div className="flex gap-3 mt-6">
-                  <Button size="lg" className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90 font-black rounded-2xl shadow-sm" onClick={() => navigate('/health/triage')}>
+                  <Button size="lg" className="mw-shine flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90 font-black rounded-2xl shadow-sm" onClick={() => navigate('/health/triage')}>
                     {t('home.meddy_consulta')}
                   </Button>
                   <Button
