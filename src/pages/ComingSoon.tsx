@@ -1,4 +1,4 @@
-import { ArrowLeft, BellRing } from "@/components/icons/lucide-compat";
+import { ArrowLeft, BellRing, CheckCircle2 } from "@/components/icons/lucide-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
@@ -61,7 +61,7 @@ export default function ComingSoon({
             {features.map((f) => (
               <div key={f} className="bento-card p-4 flex items-start gap-3">
                 <div className="h-8 w-8 rounded-lg bg-secondary/15 flex items-center justify-center shrink-0">
-                  <Sparkles className="h-4 w-4 text-secondary" />
+                  <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
                 </div>
                 <p className="text-sm leading-snug">{f}</p>
               </div>

@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
-  MapPin, Phone, Globe, RefreshCw, Edit, CheckCircle2, X, ChevronRight,
+  MapPin, Phone, Globe, RefreshCw, Edit, CheckCircle2, X, ChevronRight, Search,
 } from '@/components/icons/lucide-compat';
 import { toast } from 'sonner';
 
@@ -38,12 +38,12 @@ interface FacilityRow {
   created_at?: string | null;
 }
 
-const TYPE_LABELS: Record<FacilityType, { label: string; color: string }> = {
-  hospital: { label: 'Hospital', color: 'destructive' },
-  pharmacy: { label: 'Farmácia', color: 'primary' },
-  clinic: { label: 'Clínica', color: 'secondary' },
-  laboratory: { label: 'Laboratório', color: 'secondary' },
-  veterinary: { label: 'Veterinário', color: 'secondary' },
+const TYPE_LABELS: Record<FacilityType, { label: string; iconClass: string; badgeClass: string }> = {
+  hospital: { label: 'Hospital', iconClass: 'bg-destructive/10 text-destructive', badgeClass: 'border-destructive/30 text-destructive' },
+  pharmacy: { label: 'Farmácia', iconClass: 'bg-primary/10 text-primary', badgeClass: 'border-primary/30 text-primary' },
+  clinic: { label: 'Clínica', iconClass: 'bg-secondary text-secondary-foreground', badgeClass: 'border-border text-foreground' },
+  laboratory: { label: 'Laboratório', iconClass: 'bg-secondary text-secondary-foreground', badgeClass: 'border-border text-foreground' },
+  veterinary: { label: 'Veterinário', iconClass: 'bg-secondary text-secondary-foreground', badgeClass: 'border-border text-foreground' },
 };
 
 export default function GooglePlacesImport() {
@@ -106,10 +106,10 @@ export default function GooglePlacesImport() {
     setLoading(true);
     try {
       const [storesRes, clinicsRes, hospitalsRes, labsRes] = await Promise.all([
-        supabase.from('stores').select('*').eq('country_id', selectedCountryId),
-        supabase.from('clinics').select('*').eq('country_id', selectedCountryId),
-        supabase.from('hospitals').select('*').eq('country_id', selectedCountryId),
-        supabase.from('laboratories').select('*').eq('country_id', selectedCountryId),
+        (supabase as any).from('stores').select('*').eq('country_id', selectedCountryId),
+        (supabase as any).from('clinics').select('*').eq('country_id', selectedCountryId),
+        (supabase as any).from('hospitals').select('*').eq('country_id', selectedCountryId),
+        (supabase as any).from('laboratories').select('*').eq('country_id', selectedCountryId),
       ]);
 
       const all: FacilityRow[] = [];
@@ -368,8 +368,7 @@ export default function GooglePlacesImport() {
       {!loading && filtered.length > 0 && (
         <div className="flex-1 overflow-y-auto max-h-[70vh]">
           <ScrollArea className="h-full w-full">
-            <ScrollArea.Content>
-              <div className="grid gap-3">
+              <div className="grid gap-3 p-1">
                 {filtered.map((f) => {
                   const typeCfg = TYPE_LABELS[f.type];
                   return (
@@ -378,23 +377,23 @@ export default function GooglePlacesImport() {
                       className="bento-card p-4 flex flex-col md:flex-row md:items-center gap-4 hover:shadow-medium transition-all border-2 border-transparent hover:border-primary/50"
                     >
                       <div className="flex-shrink-0">
-                        <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${typeCfg.color}20`}>
-                          <MapPin className="h-6 w-6" style={{ color: typeCfg.color }} />
+                        <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${typeCfg.iconClass}`}>
+                          <MapPin className="h-6 w-6" aria-hidden="true" />
                         </div>
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start gap-2">
                           <h3 className="font-bold truncate">{f.name}</h3>
-                          <Badge variant="outline" size="sm" className={`text-xs border-${typeCfg.color}/20 text-${typeCfg.color}`}>
+                          <Badge variant="outline" className={`text-xs ${typeCfg.badgeClass}`}>
                             {typeCfg.label}
                           </Badge>
                           {f.source === 'google_places' && (
-                            <Badge variant="secondary" size="sm" className="text-[9px]">
+                            <Badge variant="secondary" className="text-[9px]">
                               Google Places
                             </Badge>
                           )}
                           {f.is_verified && (
-                            <Badge variant="outline" size="sm" className="text-[9px] border-green-200 text-green-600">
+                            <Badge variant="outline" className="text-[9px] border-green-200 text-green-600">
                               Verificado
                             </Badge>
                           )}
@@ -443,8 +442,6 @@ export default function GooglePlacesImport() {
                   );
                 })}
               </div>
-            </ScrollArea.Content>
-            <ScrollArea.Scrollbar />
           </ScrollArea>
         </div>
       )}

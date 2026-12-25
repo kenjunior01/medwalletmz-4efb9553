@@ -15,7 +15,7 @@ type Config = {
   subtitle: string;
   ctas: Cta[];
   metrics?: { label: string; icon: any }[];
-  gradient: string;
+  accent: string;
 };
 
 function pickRole(roles: AppRole[]): AppRole {
@@ -28,7 +28,7 @@ const CONFIGS: Partial<Record<AppRole, Config>> = {
     tag: "Painel Admin",
     title: "Governa toda a plataforma",
     subtitle: "Curadoria, utilizadores, transações e configurações num só sítio.",
-    gradient: "from-slate-900 via-primary to-secondary",
+    accent: "bg-slate-900",
     ctas: [
       { label: "Dashboard", icon: TrendingUp, to: "/admin" },
       { label: "Curadoria", icon: ClipboardList, to: "/admin/curation", variant: "secondary" },
@@ -43,7 +43,7 @@ const CONFIGS: Partial<Record<AppRole, Config>> = {
     tag: "Médico",
     title: "Os teus pacientes esperam-te",
     subtitle: "Consultas, receitas digitais e disponibilidade — a partir de qualquer dispositivo.",
-    gradient: "from-primary via-pharmacy to-secondary",
+    accent: "bg-primary",
     ctas: [
       { label: "Agenda", icon: Calendar, to: "/doctor/availability" },
       { label: "Pacientes", icon: Users, to: "/doctor/patients", variant: "secondary" },
@@ -55,7 +55,7 @@ const CONFIGS: Partial<Record<AppRole, Config>> = {
     tag: "Clínica / Hospital",
     title: "Cresce com a MedWallet",
     subtitle: "Gere equipa clínica, agenda partilhada e admissões digitais.",
-    gradient: "from-primary via-secondary to-pharmacy",
+    accent: "bg-primary",
     ctas: [
       { label: "Dashboard", icon: Building2, to: "/clinic/dashboard" },
       { label: "Equipa médica", icon: Stethoscope, to: "/clinic/dashboard", variant: "secondary" },
@@ -66,7 +66,7 @@ const CONFIGS: Partial<Record<AppRole, Config>> = {
     tag: "Farmácia",
     title: "Vende com receita digital",
     subtitle: "Pedidos prioritários, cadeia de frio e liquidação diária na tua carteira.",
-    gradient: "from-pharmacy via-primary to-secondary",
+    accent: "bg-pharmacy",
     ctas: [
       { label: "Pedidos", icon: Package, to: "/store/orders" },
       { label: "Produtos", icon: Pill, to: "/store/products", variant: "secondary" },
@@ -77,7 +77,7 @@ const CONFIGS: Partial<Record<AppRole, Config>> = {
     tag: "Motorista",
     title: "Entregas prontas para ti",
     subtitle: "Aceita rotas, entrega medicamentos e recebe direto na carteira.",
-    gradient: "from-secondary via-primary to-pharmacy",
+    accent: "bg-secondary",
     ctas: [
       { label: "Novas entregas", icon: Truck, to: "/driver/dashboard" },
       { label: "Histórico", icon: ClipboardList, to: "/driver/history", variant: "secondary" },
@@ -87,7 +87,7 @@ const CONFIGS: Partial<Record<AppRole, Config>> = {
     tag: "Seguradora",
     title: "Gere os teus Planos de Saúde",
     subtitle: "Cria planos, valida membros e acompanha o uso dos serviços.",
-    gradient: "from-blue-700 via-primary to-blue-500",
+    accent: "bg-blue-700",
     ctas: [
       { label: "Painel Seguros", icon: ShieldCheck, to: "/insurance/dashboard" },
       { label: "Meus Planos", icon: ClipboardList, to: "/insurance/dashboard", variant: "secondary" },
@@ -98,7 +98,7 @@ const CONFIGS: Partial<Record<AppRole, Config>> = {
     tag: "Paciente",
     title: "Saúde e farmácia numa só carteira",
     subtitle: "Meddy Consulta, médicos verificados e entregas 24/7 na tua cidade.",
-    gradient: "from-primary to-secondary",
+    accent: "bg-primary",
     ctas: [
       { label: "Meddy Consulta", icon: Activity, to: "/health/triage" },
       { label: "Médicos", icon: Stethoscope, to: "/health/doctors", variant: "secondary" },
@@ -120,11 +120,10 @@ export function RoleHero({ roles, name }: { roles: AppRole[]; name?: string }) {
 
   return (
     <section className="px-4 pt-3">
-      <div className={`relative rounded-[2rem] overflow-hidden bg-gradient-to-br ${cfg.gradient} p-6 text-white shadow-premium`}>
-        <div className="absolute -top-14 -right-10 w-56 h-56 rounded-full bg-white/10 blur-3xl" aria-hidden />
-        <div className="absolute -bottom-16 -left-12 w-56 h-56 rounded-full bg-black/20 blur-3xl" aria-hidden />
+      <div className={`relative rounded-3xl overflow-hidden ${cfg.accent} p-6 text-white shadow-sm`}>
+        <div className="absolute inset-y-0 right-0 w-1/3 border-l border-white/10" aria-hidden />
         <div className="relative">
-          <Badge className="bg-white/20 text-white border-0 backdrop-blur mb-2 text-[10px] tracking-wider uppercase">
+          <Badge className="bg-white text-primary border-0 mb-2 text-[10px] tracking-wider uppercase">
             {cfg.tag}{name ? ` · Olá, ${name}` : ''}
           </Badge>
           <h1 className="text-3xl font-black leading-[1.05]">{cfg.title}</h1>
@@ -141,7 +140,7 @@ export function RoleHero({ roles, name }: { roles: AppRole[]; name?: string }) {
                   className={
                     i === 0
                       ? "bg-white text-primary hover:bg-white/90 font-bold"
-                      : "bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur"
+                      : "bg-transparent hover:bg-white/10 text-white border border-white/40"
                   }
                 >
                   <Icon className="h-4 w-4 mr-1.5" /> {c.label}

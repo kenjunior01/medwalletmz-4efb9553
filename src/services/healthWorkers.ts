@@ -275,7 +275,6 @@ export async function createWorker(
     _profession: worker.profession,
     _specialization: worker.specialization,
     _years_of_experience: worker.years_of_experience,
-    _phone: worker.phone,
     _consultation_fee: worker.consultation_fee ?? 0,
     _currency: worker.currency,
   });
