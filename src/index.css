@@ -9,94 +9,96 @@
 
 @layer base {
   :root {
-    /* Light Mode — Medical Canvas */
-    --background: 0 0% 100%;
-    --foreground: 220 25% 12%;
+    /* Light Mode — MedWallet editorial canvas */
+    --background: 42 33% 98%;
+    --foreground: 156 28% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 12%;
+    --card-foreground: 156 28% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 12%;
+    --popover-foreground: 156 28% 12%;
 
-    /* Primary — Medical Trust Blue */
-    --primary: 205 65% 37%;
+    /* Primary — deep botanical green */
+    --primary: 155 45% 24%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary — Calm Slate */
-    --secondary: 220 15% 92%;
-    --secondary-foreground: 220 25% 12%;
+    /* Secondary — warm coral used sparingly for action and care */
+    --secondary: 14 75% 58%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 220 15% 94%;
-    --muted-foreground: 220 10% 45%;
+    --muted: 42 22% 93%;
+    --muted-foreground: 156 10% 42%;
 
-    /* Accent — Soft Green (health/wellness) */
-    --accent: 142 60% 45%;
+    /* Accent — soft eucalyptus */
+    --accent: 157 32% 49%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 88%;
-    --input: 220 15% 88%;
-    --ring: 205 65% 37%;
+    --border: 38 18% 86%;
+    --input: 38 18% 82%;
+    --ring: 155 45% 24%;
 
-    --radius: 0.75rem;
+    --radius: 0.85rem;
 
-    /* Service colors — medical palette */
-    --pharmacy: 205 65% 37%;
+    /* Service colors — stable product palette */
+    --pharmacy: 155 45% 24%;
     --pharmacy-foreground: 0 0% 100%;
-    --emerald: 142 60% 45%;
+    --emerald: 157 32% 49%;
     --emerald-foreground: 0 0% 100%;
-    --terracotta: 15 75% 55%;
+    --terracotta: 14 75% 58%;
     --terracotta-foreground: 0 0% 100%;
-    --gold: 42 80% 50%;
-    --gold-foreground: 220 25% 12%;
+    --gold: 38 78% 54%;
+    --gold-foreground: 156 28% 12%;
 
-    /* Shadows — subtle, professional */
-    --shadow-sm: 0 1px 2px 0 hsl(220 25% 12% / 0.05);
-    --shadow-md: 0 4px 6px -1px hsl(220 25% 12% / 0.08), 0 2px 4px -1px hsl(220 25% 12% / 0.04);
-    --shadow-lg: 0 10px 15px -3px hsl(220 25% 12% / 0.08), 0 4px 6px -2px hsl(220 25% 12% / 0.04);
+    /* Shadows — soft, tactile, never glossy */
+    --shadow-sm: 0 1px 2px 0 hsl(156 28% 12% / 0.05);
+    --shadow-md: 0 8px 20px -12px hsl(156 28% 12% / 0.26), 0 2px 6px -2px hsl(156 28% 12% / 0.08);
+    --shadow-lg: 0 18px 42px -24px hsl(156 28% 12% / 0.32), 0 6px 14px -6px hsl(156 28% 12% / 0.10);
+    --shadow-glow: 0 0 0 1px hsl(155 45% 24% / 0.05), 0 14px 30px -18px hsl(155 45% 24% / 0.30);
   }
 
   .dark {
-    /* Dark Mode — Deep Medical Night */
-    --background: 220 35% 7%;
-    --foreground: 220 20% 92%;
+    /* Dark Mode — deep botanical night */
+    --background: 158 27% 8%;
+    --foreground: 42 30% 94%;
 
-    --card: 220 35% 9%;
-    --card-foreground: 220 20% 92%;
+    --card: 158 24% 11%;
+    --card-foreground: 42 30% 94%;
 
-    --popover: 220 35% 9%;
-    --popover-foreground: 220 20% 92%;
+    --popover: 158 24% 11%;
+    --popover-foreground: 42 30% 94%;
 
-    --primary: 205 70% 55%;
+    --primary: 151 38% 56%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 25% 15%;
-    --secondary-foreground: 220 20% 92%;
+    --secondary: 14 68% 62%;
+    --secondary-foreground: 158 27% 8%;
 
-    --muted: 220 25% 12%;
-    --muted-foreground: 220 10% 55%;
+    --muted: 158 20% 16%;
+    --muted-foreground: 42 12% 65%;
 
-    --accent: 142 65% 55%;
+    --accent: 157 30% 58%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 65% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 25% 18%;
-    --input: 220 25% 18%;
-    --ring: 205 70% 55%;
+    --border: 158 18% 22%;
+    --input: 158 18% 24%;
+    --ring: 151 38% 56%;
 
-    --pharmacy: 205 70% 55%;
+    --pharmacy: 151 38% 56%;
     --pharmacy-foreground: 0 0% 100%;
-    --emerald: 142 65% 55%;
+    --emerald: 157 30% 58%;
     --emerald-foreground: 0 0% 100%;
-    --terracotta: 15 70% 50%;
+    --terracotta: 14 68% 62%;
     --terracotta-foreground: 0 0% 100%;
-    --gold: 42 85% 60%;
-    --gold-foreground: 220 25% 12%;
+    --gold: 38 78% 62%;
+    --gold-foreground: 158 27% 8%;
+    --shadow-glow: 0 0 0 1px hsl(151 38% 56% / 0.10), 0 16px 34px -20px hsl(151 38% 56% / 0.32);
   }
 }
 
@@ -111,6 +113,8 @@
     font-size: 15px;
     line-height: 1.6;
     overscroll-behavior: none;
+    background-image: radial-gradient(circle at 12% 0%, hsl(var(--accent) / 0.08), transparent 28rem), radial-gradient(circle at 88% 14%, hsl(var(--secondary) / 0.06), transparent 24rem);
+    background-attachment: fixed;
   }
 
   html {
@@ -171,12 +175,13 @@
   .bento-card {
     @apply relative overflow-hidden rounded-2xl border border-border bg-card;
     box-shadow: var(--shadow-sm);
-    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    transition: box-shadow 0.24s ease, border-color 0.24s ease, transform 0.24s ease;
   }
   @media (hover: hover) {
     .bento-card:hover {
       box-shadow: var(--shadow-md);
       border-color: hsl(var(--primary) / 0.2);
+      transform: translateY(-1px);
     }
   }
   .panel-shell {
@@ -194,16 +199,27 @@
     @apply rounded-2xl;
     box-shadow: var(--shadow-md);
   }
-  .gradient-premium { background: hsl(var(--primary)); }
-  .gradient-gold { background: hsl(var(--gold)); }
-  .gradient-mesh { background: hsl(var(--primary) / 0.04); }
+  .gradient-premium { background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%); }
+  .gradient-gold { background: linear-gradient(135deg, hsl(var(--gold)) 0%, hsl(var(--secondary)) 100%); }
+  .gradient-mesh { background: radial-gradient(circle at 15% 10%, hsl(var(--accent) / 0.14), transparent 34%), radial-gradient(circle at 88% 72%, hsl(var(--secondary) / 0.10), transparent 32%), hsl(var(--background)); }
   .text-gradient-premium { color: hsl(var(--primary)); }
   .shadow-premium { box-shadow: var(--shadow-lg); }
   .float-orb { display: none; }
 
+  /* Backgrounds that can rotate by campaign/season without changing identity. */
+  .seasonal-bg {
+    background-color: hsl(var(--background));
+    background-image: radial-gradient(circle at 12% 12%, hsl(var(--accent) / 0.14), transparent 24%), radial-gradient(circle at 88% 86%, hsl(var(--secondary) / 0.10), transparent 26%);
+  }
+  .seasonal-bg[data-season="rain"] { background-image: radial-gradient(ellipse at 14% 8%, hsl(var(--accent) / 0.18), transparent 30%), linear-gradient(160deg, hsl(var(--background)), hsl(var(--accent) / 0.05)); }
+  .seasonal-bg[data-season="dry"] { background-image: radial-gradient(circle at 86% 12%, hsl(var(--gold) / 0.18), transparent 28%), linear-gradient(145deg, hsl(var(--background)), hsl(var(--secondary) / 0.04)); }
+  .seasonal-bg[data-season="community"] { background-image: radial-gradient(circle at 18% 80%, hsl(var(--primary) / 0.12), transparent 26%), radial-gradient(circle at 84% 20%, hsl(var(--accent) / 0.13), transparent 24%); }
+  .paper-grain { position: relative; isolation: isolate; }
+  .paper-grain::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.035; z-index: -1; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E"); mix-blend-mode: multiply; }
+
   /* Card médico limpo */
   .med-card {
-    @apply rounded-xl border border-border bg-card p-6;
+    @apply rounded-2xl border border-border bg-card p-6;
     box-shadow: var(--shadow-sm);
     transition: box-shadow 0.2s ease, border-color 0.2s ease;
   }
@@ -321,8 +337,7 @@
 [data-country="NG"] { --region-primary: #008751; --region-secondary: #FFFFFF; --region-accent: #000000; }
 [data-country="GH"] { --region-primary: #006B3F; --region-secondary: #FFD100; --region-accent: #D40000; }
 
-[data-country] .med-btn { background: hsl(var(--region-primary)); }
-[data-country] .med-btn:hover { filter: brightness(0.92); }
+/* Country flags can inform content, but should not replace the product identity. */
 
 ::selection {
   background: hsl(var(--primary) / 0.25);
