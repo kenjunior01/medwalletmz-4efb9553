@@ -14,7 +14,7 @@ export interface DistanceResult {
   distanceMeters: number;
   durationSeconds: number;
   polyline?: string; // Encoded polyline string
-  via: 'google_routes' | 'haversine_fallback';
+  via: 'google_routes' | 'mapbox_routes' | 'haversine_fallback';
 }
 
 interface CacheRow {
@@ -56,7 +56,7 @@ async function fetchMapboxRoute(origin: { lat: number; lng: number }, dest: { la
     return {
       distanceMeters: Math.round(route.distance),
       durationSeconds: Math.round(route.duration),
-      via: 'google_routes' // Treat as same for UI consistency
+      via: 'mapbox_routes'
     };
   } catch { return null; }
 }
@@ -92,4 +92,3 @@ async function getSupabase() {
     return null;
   }
 }
-
