@@ -14,15 +14,28 @@
 #     /admin/mz-importer ou Google Places) — só incluímos o que é certo.
 # ============================================================================
 import json
+import os
 import urllib.request
 import urllib.error
 import sys
 
-SUPABASE_URL = "https://pfqruzusjjxyidhqkiob.supabase.co"
-ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBmcXJ1enVzamp4eWlkaHFraW9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NTYwODMsImV4cCI6MjA5NzMzMjA4M30.zPcOEd5AKFg5KHa3xdhJPBFOphkWpf-huTvWh_V_f50"
-SERVICE_EMAIL = "medwallet.datasync@proton.me"
-SERVICE_PASSWORD = "Mw#DataUpload2026!x7"
-PROPOSED_BY = "0816b400-5292-491a-a99c-4f82cc3bc3cd"
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "")
+SERVICE_EMAIL = os.environ.get("SUPABASE_SERVICE_EMAIL", "")
+SERVICE_PASSWORD = os.environ.get("SUPABASE_SERVICE_PASSWORD", "")
+PROPOSED_BY = os.environ.get("SUPABASE_PROPOSED_BY", "")
+
+
+def require_config() -> None:
+    missing = [name for name, value in {
+        "SUPABASE_URL": SUPABASE_URL,
+        "SUPABASE_ANON_KEY": ANON_KEY,
+        "SUPABASE_SERVICE_EMAIL": SERVICE_EMAIL,
+        "SUPABASE_SERVICE_PASSWORD": SERVICE_PASSWORD,
+        "SUPABASE_PROPOSED_BY": PROPOSED_BY,
+    }.items() if not value]
+    if missing:
+        raise SystemExit("Configuração ausente: " + ", ".join(missing) + ". Use variáveis de ambiente; nunca grave credenciais no código.")
 
 
 def http(method: str, url: str, payload: dict | None = None, headers: dict | None = None):
@@ -201,6 +214,7 @@ ROWS = [
 
 def main():
     print("== F17a — Upload instituições MZ ==")
+    require_config()
     token = login()
     print("✓ Login OK (conta de serviço)")
 

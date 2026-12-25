@@ -1,118 +1,64 @@
-import { useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
-import { Loader2, Download, AlertTriangle } from "@/components/icons/lucide-compat";
+import { AlertTriangle, CheckCircle2, ExternalLink, MapPin, ShieldCheck } from '@/components/icons/lucide-compat';
 
-// Cidades por província (principais + algumas secundárias)
-// Cobertura máxima: todos os distritos + principais vilas das 11 províncias de Moçambique
-const MZ_CITIES: Record<string, string[]> = {
-  'Maputo Cidade':    ['Maputo', 'KaMpfumo', 'Nlhamankulu', 'KaMaxaquene', 'KaMavota', 'KaMubukwana', 'KaTembe', 'KaNyaka'],
-  'Maputo Província': ['Matola', 'Boane', 'Namaacha', 'Manhiça', 'Marracuene', 'Magude', 'Moamba', 'Ressano Garcia', 'Xinavane', 'Machava', 'Ndlavela'],
-  'Gaza':             ['Xai-Xai', 'Chókwe', 'Manjacaze', 'Bilene', 'Chibuto', 'Guijá', 'Chigubo', 'Massangena', 'Massingir', 'Mabalane', 'Chicualacuala', 'Mapai', 'Praia do Bilene', 'Macia'],
-  'Inhambane':        ['Inhambane', 'Maxixe', 'Vilanculos', 'Massinga', 'Inharrime', 'Homoíne', 'Jangamo', 'Panda', 'Funhalouro', 'Mabote', 'Govuro', 'Morrumbene', 'Zavala', 'Quissico', 'Inhassoro', 'Tofo'],
-  'Sofala':           ['Beira', 'Dondo', 'Nhamatanda', 'Marromeu', 'Búzi', 'Caia', 'Chemba', 'Cheringoma', 'Chibabava', 'Gorongosa', 'Machanga', 'Maríngue', 'Muanza', 'Inhaminga'],
-  'Manica':           ['Chimoio', 'Manica', 'Sussundenga', 'Gondola', 'Catandica', 'Bárue', 'Guro', 'Machaze', 'Macossa', 'Mossurize', 'Tambara', 'Espungabera', 'Vanduzi'],
-  'Tete':             ['Tete', 'Moatize', 'Angónia', 'Ulónguè', 'Cahora Bassa', 'Songo', 'Changara', 'Chifunde', 'Chiúta', 'Macanga', 'Magoé', 'Marara', 'Mágoè', 'Mutarara', 'Zumbo', 'Doa', 'Furancungo'],
-  'Zambézia':         ['Quelimane', 'Mocuba', 'Milange', 'Gurué', 'Alto Molócuè', 'Chinde', 'Derre', 'Gilé', 'Ile', 'Inhassunge', 'Luabo', 'Lugela', 'Maganja da Costa', 'Molumbo', 'Mopeia', 'Morrumbala', 'Namacurra', 'Namarrói', 'Nicoadala', 'Pebane'],
-  'Nampula':          ['Nampula', 'Nacala', 'Angoche', 'Ilha de Moçambique', 'Monapo', 'Erati', 'Lalaua', 'Malema', 'Meconta', 'Mecubúri', 'Memba', 'Mogincual', 'Mogovolas', 'Moma', 'Mossuril', 'Muecate', 'Murrupula', 'Nacala-a-Velha', 'Nacaroa', 'Rapale', 'Ribáuè', 'Nametil'],
-  'Cabo Delgado':     ['Pemba', 'Mocímboa da Praia', 'Montepuez', 'Chiúre', 'Mueda', 'Ancuabe', 'Balama', 'Ibo', 'Macomia', 'Mecúfi', 'Meluco', 'Metuge', 'Muidumbe', 'Namuno', 'Nangade', 'Palma', 'Quissanga'],
-  'Niassa':           ['Lichinga', 'Cuamba', 'Marrupa', 'Mandimba', 'Metangula', 'Chimbunila', 'Lago', 'Majune', 'Maúa', 'Mavago', 'Mecanhelas', 'Mecula', 'Muembe', 'N\'gauma', 'Nipepe', 'Sanga'],
-};
-
-const TYPES = ['pharmacy', 'hospital', 'clinic', 'laboratory', 'veterinary'] as const;
+const HDX_DATASET = 'https://data.humdata.org/dataset/mozambique-health-facilities';
+const SISMA_URL = 'https://sisma.misau.gov.mz/mfl/';
 
 export default function AdminMzImporter() {
-  const [running, setRunning] = useState(false);
-  const [progress, setProgress] = useState<{ city: string; done: number; total: number } | null>(null);
-  const [log, setLog] = useState<string[]>([]);
-  const [reset, setReset] = useState(true);
-
-  const cities = Object.values(MZ_CITIES).flat();
-
-  const addLog = (s: string) => setLog((prev) => [...prev, s].slice(-100));
-
-  const run = async () => {
-    if (running) return;
-    if (!confirm(`Confirmar? ${reset ? 'Isto vai APAGAR todas as instituições MZ existentes.' : ''} Vai importar ~${cities.length} cidades × 5 tipos do Google Maps. Pode demorar 5-10 min.`)) return;
-    setRunning(true);
-    setLog([]);
-    let doneCities = 0;
-
-    for (let i = 0; i < cities.length; i++) {
-      const city = cities[i];
-      setProgress({ city, done: i, total: cities.length });
-      addLog(`→ ${city}...`);
-      try {
-        const { data, error } = await supabase.functions.invoke('seed-mz-google', {
-          body: { city, types: TYPES, reset: reset && i === 0 },
-        });
-        if (error) throw error;
-        const s = data?.summary || {};
-        const totalInserted = Object.values(s).reduce((a: number, b: any) => a + (b.inserted || 0), 0);
-        addLog(`✓ ${city}: ${totalInserted} instituições`);
-        doneCities++;
-      } catch (e: any) {
-        addLog(`✗ ${city}: ${e.message}`);
-      }
-    }
-
-    setProgress({ city: 'Concluído', done: cities.length, total: cities.length });
-    setRunning(false);
-    toast.success(`Importação concluída: ${doneCities}/${cities.length} cidades`);
-  };
-
   return (
-    <div className="p-4 max-w-4xl mx-auto space-y-4">
+    <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-6">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Download className="h-5 w-5" />
-            Importador Moçambique (Google Maps)
-          </CardTitle>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <CardTitle className="flex items-center gap-2 text-xl">
+              <MapPin className="h-5 w-5" />
+              Base nacional de saúde — Moçambique
+            </CardTitle>
+            <Badge variant="secondary">Curadoria obrigatória</Badge>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="p-3 rounded bg-amber-500/10 border border-amber-500/30 text-sm flex gap-2">
-            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-            <div>
-              Vai buscar farmácias, hospitais, clínicas, laboratórios e veterinárias
-              via Google Places em <strong>{cities.length} cidades</strong> das 11 províncias de Moçambique.
-              Estimativa: 5–10 minutos, ~2000–4000 instituições.
-            </div>
+        <CardContent className="space-y-5 text-sm">
+          <div className="flex gap-3 rounded-md border border-amber-500/40 bg-amber-50 p-4 text-amber-950 dark:bg-amber-950/20 dark:text-amber-100">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+            <p>
+              O antigo importador percorria centenas de cidades no Google Maps, podia apagar todos os registros MZ e não garantia cobertura completa. Esse fluxo foi removido para proteger os dados existentes, respeitar a atribuição do Google e evitar publicar informações desatualizadas como se fossem atuais.
+            </p>
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={reset} onChange={(e) => setReset(e.target.checked)} disabled={running} />
-            Apagar todos os dados MZ atuais antes de importar (recomendado)
-          </label>
-
-          <Button onClick={run} disabled={running} size="lg" className="w-full">
-            {running ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" /> A importar…</>) : 'Iniciar importação'}
-          </Button>
-
-          {progress && (
-            <div className="text-sm">
-              <div className="flex justify-between mb-1">
-                <span>Progresso</span>
-                <Badge>{progress.done}/{progress.total}</Badge>
+          <section className="grid gap-4 md:grid-cols-2" aria-label="Fluxo de dados aprovado">
+            <div className="rounded-md border p-4">
+              <div className="mb-2 flex items-center gap-2 font-semibold">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                1. Fonte nacional de referência
               </div>
-              <div className="w-full h-2 bg-muted rounded overflow-hidden">
-                <div className="h-full bg-primary transition-all" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
+              <p className="text-muted-foreground">
+                A lista histórica do SIS-MA/MISAU publicada no HDX contém cerca de 1.590 unidades, com nome, classificação, província, distrito e coordenadas. Ela entra como proposta pendente, identificada como histórica e sem apagar dados atuais.
+              </p>
+              <a className="mt-3 inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline" href={HDX_DATASET} target="_blank" rel="noreferrer">
+                Abrir dataset HDX <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            <div className="rounded-md border p-4">
+              <div className="mb-2 flex items-center gap-2 font-semibold">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                2. Verificação e enriquecimento
               </div>
-              <div className="mt-1 text-xs text-muted-foreground">Atual: {progress.city}</div>
+              <p className="text-muted-foreground">
+                Depois da importação, um administrador revisa cada proposta. Contactos, websites, horários e imagens só devem ser adicionados quando fornecidos pela instituição ou por uma fonte licenciada. O Google Maps fica reservado à pesquisa solicitada, com links e atribuição.
+              </p>
+              <a className="mt-3 inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline" href={SISMA_URL} target="_blank" rel="noreferrer">
+                Consultar MFL do SISMA <ExternalLink className="h-3.5 w-3.5" />
+              </a>
             </div>
-          )}
+          </section>
 
-          {log.length > 0 && (
-            <div className="max-h-64 overflow-auto rounded border bg-muted/30 p-2 text-xs font-mono space-y-0.5">
-              {log.map((l, i) => <div key={i}>{l}</div>)}
-            </div>
-          )}
-
-          <div className="text-xs text-muted-foreground">
-            <strong>Províncias cobertas:</strong> {Object.keys(MZ_CITIES).join(', ')}
+          <div className="rounded-md bg-muted/50 p-4 text-muted-foreground">
+            <p className="font-medium text-foreground">Importação controlada</p>
+            <p className="mt-1">
+              Para evitar credenciais no navegador e cargas acidentais, a carga do XLSX é executada pelo script administrativo <code>scripts/import_mz_hdx_facilities.py</code>. O comando inicia em modo dry-run e só escreve com <code>--apply</code>, usando credenciais fornecidas por variáveis de ambiente. Todas as entradas continuam em <code>pending</code> para curadoria.
+            </p>
           </div>
         </CardContent>
       </Card>
