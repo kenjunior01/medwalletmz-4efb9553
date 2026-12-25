@@ -12,5 +12,14 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /manager/
+Disallow: /auth
+Disallow: /cart
+Disallow: /checkout
+Disallow: /settings
+Disallow: /wallet
+Disallow: /notifications
+Disallow: /profile
 
 Sitemap: https://medwalletmz.online/sitemap.xml
