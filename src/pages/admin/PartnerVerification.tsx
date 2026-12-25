@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Award, Search, Filter, ShieldCheck, Star, Activity, TrendingUp,
-  CheckCircle2, XCircle, ArrowUpRight, ArrowDownRight, Phone,
+  CheckCircle2, XCircle, ArrowUpRight, ArrowDownRight, Phone, Medal,
 } from "@/components/icons/lucide-compat";
 
 const PARTNER_TYPE_LABELS: Record<PartnerType, string> = {
@@ -156,9 +156,9 @@ export default function PartnerVerification() {
                 >
                   <option value="all">Todos os tiers</option>
                   <option value="bronze">🥉 Bronze</option>
-                  <option value="silver">🥈 Prata</option>
-                  <option value="gold">🥇 Ouro</option>
-                  <option value="platinum">💎 Platina</option>
+                  <option value="silver">Prata</option>
+                  <option value="gold">Ouro</option>
+                  <option value="platinum">Platina</option>
                 </select>
                 <select
                   value={statusFilter}
@@ -360,7 +360,7 @@ function TierProgressBar({ current, transactions, rating, sla }: {
   const order: CertificationTier[] = ['bronze', 'silver', 'gold', 'platinum'];
   const nextIdx = order.indexOf(current) + 1;
   if (nextIdx >= order.length) {
-    return <p className="text-[11px] text-cyan-400">💎 Platina atingido — máximo tier</p>;
+    return <p className="flex items-center gap-1 text-[11px] text-cyan-400"><Medal className="h-3 w-3" /> Platina atingido — máximo tier</p>;
   }
   const next = order[nextIdx];
   const nextMeta = TIER_META[next];

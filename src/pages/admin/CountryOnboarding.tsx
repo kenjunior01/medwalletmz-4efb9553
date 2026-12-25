@@ -428,11 +428,11 @@ function Wizard({ onboardingId, onExited, t }: { onboardingId: string; onExited:
 
 /* ---------- Steps ---------- */
 
-function StepHeader({ emoji, title, description }: { emoji: string; title: string; description: string }) {
+function StepHeader({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
     <div className="mb-5">
       <div className="flex items-center gap-2 mb-1">
-        <span className="text-2xl">{emoji}</span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">{icon}</span>
         <h3 className="text-lg font-bold text-slate-900">{title}</h3>
       </div>
       <p className="text-sm text-slate-500">{description}</p>
@@ -460,7 +460,7 @@ function BasicsStep({ onboarding, tpl, onSave, saving, t }: any) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSave(data); }} className="space-y-4">
-      <StepHeader emoji="📋" title={t('countryOnboarding.basicsTitle') ?? 'Informação básica'} description={t('countryOnboarding.basicsDesc') ?? 'Dados fundamentais do país'} />
+      <StepHeader icon={<FileText className="h-5 w-5" />} title={t('countryOnboarding.basicsTitle') ?? 'Informação básica'} description={t('countryOnboarding.basicsDesc') ?? 'Dados fundamentais do país'} />
       <div className="grid grid-cols-2 gap-3">
         <Field label={t('countryOnboarding.capital') ?? 'Capital'}>
           <input type="text" value={data.capital} onChange={(e) => setData({ ...data, capital: e.target.value })} required className="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
@@ -488,7 +488,7 @@ function CurrencyStep({ onboarding, tpl, onSave, saving, t }: any) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSave(data); }} className="space-y-4">
-      <StepHeader emoji="💰" title={t('countryOnboarding.currencyTitle') ?? 'Moeda'} description={t('countryOnboarding.currencyDesc') ?? 'Configuração monetária e métodos de pagamento'} />
+      <StepHeader icon={<DollarSign className="h-5 w-5" />} title={t('countryOnboarding.currencyTitle') ?? 'Moeda'} description={t('countryOnboarding.currencyDesc') ?? 'Configuração monetária e métodos de pagamento'} />
       <div className="grid grid-cols-3 gap-3">
         <Field label={t('countryOnboarding.currencyCode') ?? 'Código ISO'}>
           <input type="text" value={data.currency_code} onChange={(e) => setData({ ...data, currency_code: e.target.value.toUpperCase() })} required maxLength={3} className="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 uppercase" />
@@ -522,7 +522,7 @@ function PartnersStep({ onboarding, tpl, onSave, saving, t }: any) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSave(data); }} className="space-y-4">
-      <StepHeader emoji="🤝" title={t('countryOnboarding.partnersTitle') ?? 'Parceiros'} description={t('countryOnboarding.partnersDesc') ?? 'Operadores locais para integração'} />
+      <StepHeader icon={<Building2 className="h-5 w-5" />} title={t('countryOnboarding.partnersTitle') ?? 'Parceiros'} description={t('countryOnboarding.partnersDesc') ?? 'Operadores locais para integração'} />
       <Field label={t('countryOnboarding.mnoPartners') ?? 'Operadores MNO'} hint="Separados por vírgula">
         <input type="text" value={data.mno_partners} onChange={(e) => setData({ ...data, mno_partners: e.target.value })} placeholder={tpl?.code === 'AO' ? 'Unitel, Africell, Movicel' : 'Vodacom, Movitel, Tmcel'} className="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
       </Field>
@@ -550,7 +550,7 @@ function RegulatorStep({ onboarding, tpl, onSave, saving, t }: any) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSave(data); }} className="space-y-4">
-      <StepHeader emoji="⚖️" title={t('countryOnboarding.regulatorTitle') ?? 'Regulador'} description={t('countryOnboarding.regulatorDesc') ?? 'Entidade reguladora de saúde do país'} />
+      <StepHeader icon={<Shield className="h-5 w-5" />} title={t('countryOnboarding.regulatorTitle') ?? 'Regulador'} description={t('countryOnboarding.regulatorDesc') ?? 'Entidade reguladora de saúde do país'} />
       <Field label={t('countryOnboarding.regulatorName') ?? 'Nome do regulador'}>
         <input type="text" value={data.regulator_name} onChange={(e) => setData({ ...data, regulator_name: e.target.value })} required className="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
       </Field>
@@ -576,7 +576,7 @@ function TranslationsStep({ onboarding, tpl, onSave, saving, t }: any) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSave(data); }} className="space-y-4">
-      <StepHeader emoji="🌐" title={t('countryOnboarding.translationsTitle') ?? 'Traduções'} description={t('countryOnboarding.translationsDesc') ?? 'Línguas oficiais e locais'} />
+      <StepHeader icon={<Languages className="h-5 w-5" />} title={t('countryOnboarding.translationsTitle') ?? 'Traduções'} description={t('countryOnboarding.translationsDesc') ?? 'Línguas oficiais e locais'} />
       <Field label={t('countryOnboarding.languages') ?? 'Línguas (códigos ISO)'} hint="Separados por vírgula. ex: pt, mgh (Emakhuwa), tsn (Changana)">
         <input type="text" value={data.languages} onChange={(e) => setData({ ...data, languages: e.target.value })} required className="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
       </Field>
@@ -607,7 +607,7 @@ function EmergencyStep({ onboarding, tpl, onSave, saving, t }: any) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSave(data); }} className="space-y-4">
-      <StepHeader emoji="🚨" title={t('countryOnboarding.emergencyTitle') ?? 'Números de emergência'} description={t('countryOnboarding.emergencyDesc') ?? 'Números locais de emergência'} />
+      <StepHeader icon={<AlertTriangle className="h-5 w-5" />} title={t('countryOnboarding.emergencyTitle') ?? 'Números de emergência'} description={t('countryOnboarding.emergencyDesc') ?? 'Números locais de emergência'} />
       <div className="grid grid-cols-3 gap-3">
         <Field label={t('countryOnboarding.police') ?? 'Polícia'}>
           <input type="text" value={data.police} onChange={(e) => setData({ ...data, police: e.target.value })} required className="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
@@ -642,7 +642,7 @@ function HolidaysStep({ onboarding, tpl, onSave, saving, t }: any) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSave(data); }} className="space-y-4">
-      <StepHeader emoji="📅" title={t('countryOnboarding.holidaysTitle') ?? 'Feriados e horários'} description={t('countryOnboarding.holidaysDesc') ?? 'Configuração de horários locais'} />
+      <StepHeader icon={<Calendar className="h-5 w-5" />} title={t('countryOnboarding.holidaysTitle') ?? 'Feriados e horários'} description={t('countryOnboarding.holidaysDesc') ?? 'Configuração de horários locais'} />
       <Field label={t('countryOnboarding.holidays') ?? 'Feriados nacionais'} hint="Um por linha: YYYY-MM-DD | Nome">
         <textarea value={data.holidays} onChange={(e) => setData({ ...data, holidays: e.target.value })} rows={5} placeholder="2026-01-01 | Ano Novo&#10;2026-02-03 | Dia dos Heróis" className="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
       </Field>
@@ -663,7 +663,7 @@ function ReviewStep({ onboarding, onActivate, saving, t }: any) {
   const wizardData = onboarding.wizard_data ?? {};
   return (
     <div className="space-y-4">
-      <StepHeader emoji="✅" title={t('countryOnboarding.reviewTitle') ?? 'Revisão final'} description={t('countryOnboarding.reviewDesc') ?? 'Confirma os dados antes de activar'} />
+      <StepHeader icon={<CheckCircle2 className="h-5 w-5" />} title={t('countryOnboarding.reviewTitle') ?? 'Revisão final'} description={t('countryOnboarding.reviewDesc') ?? 'Confirma os dados antes de activar'} />
       <dl className="divide-y divide-slate-100 text-sm">
         {Object.entries(wizardData).map(([step, data]) => (
           <div key={step} className="py-3">

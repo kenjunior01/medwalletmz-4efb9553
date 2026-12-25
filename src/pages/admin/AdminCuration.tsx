@@ -646,7 +646,10 @@ export default function AdminCuration() {
       {proposalsQuery.isLoading ? (
         <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-44" />)}</div>
       ) : proposals.length === 0 ? (
-        <Card className="p-12 text-center text-muted-foreground text-sm">Nada por aqui nesta categoria. ✅</Card>
+        <Card className="flex flex-col items-center gap-2 p-12 text-center text-sm text-muted-foreground">
+          <CheckCircle2 className="h-7 w-7 text-emerald-500" aria-hidden="true" />
+          <span>Nada por aqui nesta categoria.</span>
+        </Card>
       ) : (
         <div className="space-y-3">
           {proposals.map((p) => <ProposalCard

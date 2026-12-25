@@ -44,7 +44,7 @@ type PayMethod = {
 // navegador suportar uma wallet: o backend também precisa receber e verificar
 // um token antes de marcar o pedido como pago.
 const allPaymentMethods: PayMethod[] = [
-  { id: 'wallet', name: 'Carteira MedWallet', icon: '💳', description: 'Débito atómico do saldo local', badge: 'Instantâneo' },
+  { id: 'wallet', name: 'Carteira MedWallet', icon: 'wallet', description: 'Débito atómico do saldo local', badge: 'Instantâneo' },
 ];
 
 function calculateCouponDiscount(coupon: AppliedCoupon | null, subtotal: number): number {

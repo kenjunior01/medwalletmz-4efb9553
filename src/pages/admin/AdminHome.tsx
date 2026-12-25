@@ -463,7 +463,7 @@ export default function AdminHome() {
               subtitle: store.type,
               image: store.image_url || undefined
             })) || []}
-            valueLabel="⭐"
+            valueLabel="rating"
           />
         </div>
       </div>

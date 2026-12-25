@@ -763,7 +763,7 @@ function PerformanceView({ regionData, countryMetrics }: { regionData: ReturnTyp
               <div className={`text-xs font-semibold ${entry.growth >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
                 {entry.growth >= 0 ? '+' : ''}{entry.growth}%
               </div>
-              <div className="text-xs text-muted-foreground">⭐ {entry.avgRating}</div>
+              <div className="inline-flex items-center gap-1 text-xs text-muted-foreground"><StarIcon className="h-3 w-3" aria-hidden="true" /> {entry.avgRating}</div>
             </div>
           </div>
         ))}

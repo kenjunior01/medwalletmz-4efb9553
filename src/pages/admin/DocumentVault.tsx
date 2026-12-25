@@ -138,11 +138,11 @@ export default function DocumentVault() {
                   className="bg-slate-950/50 border border-slate-700 text-slate-100 text-sm rounded-md px-3 py-2"
                 >
                   <option value="all">Todos os documentos</option>
-                  <option value="expired">🚨 Expirados</option>
-                  <option value="30">⏰ Expiram em 30 dias</option>
-                  <option value="60">⏰ Expiram em 60 dias</option>
-                  <option value="90">⏰ Expiram em 90 dias</option>
-                  <option value="verified">✅ Verificados</option>
+                  <option value="expired">Expirados</option>
+                  <option value="30">Expiram em 30 dias</option>
+                  <option value="60">Expiram em 60 dias</option>
+                  <option value="90">Expiram em 90 dias</option>
+                  <option value="verified">Verificados</option>
                 </select>
               </div>
             </div>

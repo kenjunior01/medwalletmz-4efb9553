@@ -179,7 +179,7 @@ export default function IndiaInstitutionsPage() {
             <div>
               <h1 className="text-3xl font-bold tracking-tight">India Command Center</h1>
               <p className="text-sm text-slate-400 mt-1">
-                Rede de saúde MedWallet · {stats.total} instituições · {stats.cities} cidades · ⭐ {stats.avgRating} médio
+                Rede de saúde MedWallet · {stats.total} instituições · {stats.cities} cidades · <span className="inline-flex items-center gap-1"><Star className="h-3 w-3" aria-hidden="true" /> {stats.avgRating} médio</span>
               </p>
             </div>
           </div>

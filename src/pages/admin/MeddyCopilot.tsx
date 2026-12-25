@@ -18,7 +18,7 @@ import {
 } from '@/hooks/useCompliance';
 import {
   Send, Sparkles, Bot, User, Loader2, Globe2, ShieldCheck,
-  AlertTriangle, TrendingUp, FileText,
+  AlertTriangle, TrendingUp, FileText, Medal, Coins, Activity,
 } from "@/components/icons/lucide-compat";
 
 interface ChatMessage {
@@ -28,12 +28,12 @@ interface ChatMessage {
 }
 
 const SUGGESTED_QUERIES = [
-  { icon: '🌍', text: 'Qual país tem o pior score de compliance e porquê?' },
-  { icon: '⚠️', text: 'Quantos documentos expiram nos próximos 30 dias?' },
-  { icon: '💎', text: 'Lista os parceiros Platina e Gold por país' },
-  { icon: '🛡️', text: 'Que frameworks regulatórios estão não-complientes?' },
-  { icon: '💸', text: 'Qual o total pago em sinistros de micro-seguros?' },
-  { icon: '🔍', text: 'Que eventos críticos ocorreram nas últimas 24h?' },
+  { icon: Globe2, text: 'Qual país tem o pior score de compliance e porquê?' },
+  { icon: AlertTriangle, text: 'Quantos documentos expiram nos próximos 30 dias?' },
+  { icon: Medal, text: 'Lista os parceiros Platina e Gold por país' },
+  { icon: ShieldCheck, text: 'Que frameworks regulatórios estão não-complientes?' },
+  { icon: Coins, text: 'Qual o total pago em sinistros de micro-seguros?' },
+  { icon: Activity, text: 'Que eventos críticos ocorreram nas últimas 24h?' },
 ];
 
 export default function MeddyCopilot() {
@@ -183,7 +183,7 @@ export default function MeddyCopilot() {
             <AlertTriangle className="h-3 w-3 mr-1" /> {audit.length} eventos audit
           </Badge>
           <Badge variant="outline" className="bg-slate-800/40 border-slate-700 text-slate-300">
-            💸 {claims.length} sinistros
+            <Coins className="mr-1 h-3 w-3" /> {claims.length} sinistros
           </Badge>
         </div>
       </div>
@@ -195,7 +195,7 @@ export default function MeddyCopilot() {
             <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600 mb-4 shadow-lg shadow-violet-500/30">
               <Sparkles className="h-8 w-8 text-white" />
             </div>
-            <h2 className="text-xl font-bold mb-2">Olá! Sou o Meddy Copilot 🤖</h2>
+            <h2 className="text-xl font-bold mb-2">Olá! Sou o Meddy Copilot</h2>
             <p className="text-slate-400 mb-6 max-w-md mx-auto">
               Tenho acesso a {overview.length} países, {frameworks.length} frameworks regulatórios,
               {partners.length} parceiros certificados e {audit.length} eventos de auditoria.
@@ -208,7 +208,7 @@ export default function MeddyCopilot() {
                   onClick={() => send(q.text)}
                   className="flex items-center gap-3 p-3 rounded-lg border border-slate-800 bg-slate-950/40 hover:bg-slate-900/60 hover:border-violet-700/40 transition-all text-left"
                 >
-                  <span className="text-xl">{q.icon}</span>
+                  <q.icon className="h-5 w-5 shrink-0 text-violet-300" aria-hidden="true" />
                   <span className="text-xs text-slate-300">{q.text}</span>
                 </button>
               ))}

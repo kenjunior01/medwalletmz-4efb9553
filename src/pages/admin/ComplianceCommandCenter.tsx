@@ -12,6 +12,7 @@ import { useCountry } from '@/contexts/CountryContext';
 import {
   ShieldCheck, Globe2, AlertTriangle, FileCheck2, Award,
   ChevronRight, Activity, Lock, TrendingUp, TrendingDown,
+  Bot, Medal,
 } from "@/components/icons/lucide-compat";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -125,7 +126,7 @@ export default function ComplianceCommandCenter() {
                 size="sm"
                 className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white border-0"
               >
-                🤖 Meddy IA
+                <Bot className="mr-1.5 h-4 w-4" aria-hidden="true" /> Meddy IA
               </Button>
             </Link>
           </div>
@@ -139,7 +140,7 @@ export default function ComplianceCommandCenter() {
           <TabLink to="/admin/compliance/audit" icon={<Activity className="h-4 w-4" />} label="Audit Trail" />
           <TabLink to="/admin/compliance/insurance" icon={<ShieldCheck className="h-4 w-4" />} label="Micro-Seguros" />
           <TabLink to="/admin/compliance/frameworks" icon={<Lock className="h-4 w-4" />} label="Frameworks Regulatórios" />
-          <TabLink to="/admin/compliance/copilot" icon={<span className="text-sm">🤖</span>} label="Meddy IA Copilot" />
+          <TabLink to="/admin/compliance/copilot" icon={<Bot className="h-4 w-4" />} label="Meddy IA Copilot" />
         </nav>
       </header>
 
@@ -170,8 +171,8 @@ export default function ComplianceCommandCenter() {
           <KpiCard
             label="Parceiros Platina"
             value={String(totals.platinum)}
-            sub={`🥇 ${totals.gold} ouro · 🥈 ${totals.silver} prata`}
-            icon={<span className="text-sm">💎</span>}
+            sub={<span className="inline-flex items-center gap-1"><Medal className="h-3 w-3 text-amber-300" /> {totals.gold} ouro · {totals.silver} prata</span>}
+            icon={<Medal className="h-4 w-4" />}
             color="amber"
           />
           <KpiCard
@@ -281,10 +282,10 @@ export default function ComplianceCommandCenter() {
                       </div>
 
                       <div className="mt-3 flex gap-1 flex-wrap">
-                        {c.platinum_partners > 0 && <Badge className="bg-cyan-950/50 text-cyan-300 border-cyan-800/40 text-[9px]">💎 {c.platinum_partners}</Badge>}
-                        {c.gold_partners > 0 && <Badge className="bg-yellow-950/50 text-yellow-300 border-yellow-800/40 text-[9px]">🥇 {c.gold_partners}</Badge>}
-                        {c.silver_partners > 0 && <Badge className="bg-slate-700/50 text-slate-300 border-slate-600/40 text-[9px]">🥈 {c.silver_partners}</Badge>}
-                        {c.bronze_partners > 0 && <Badge className="bg-amber-950/50 text-amber-400 border-amber-800/40 text-[9px]">🥉 {c.bronze_partners}</Badge>}
+                        {c.platinum_partners > 0 && <Badge className="bg-cyan-950/50 text-cyan-300 border-cyan-800/40 text-[9px]"><Medal className="mr-1 inline h-3 w-3" />{c.platinum_partners}</Badge>}
+                        {c.gold_partners > 0 && <Badge className="bg-yellow-950/50 text-yellow-300 border-yellow-800/40 text-[9px]"><Medal className="mr-1 inline h-3 w-3" />{c.gold_partners}</Badge>}
+                        {c.silver_partners > 0 && <Badge className="bg-slate-700/50 text-slate-300 border-slate-600/40 text-[9px]"><Medal className="mr-1 inline h-3 w-3" />{c.silver_partners}</Badge>}
+                        {c.bronze_partners > 0 && <Badge className="bg-amber-950/50 text-amber-400 border-amber-800/40 text-[9px]"><Medal className="mr-1 inline h-3 w-3" />{c.bronze_partners}</Badge>}
                       </div>
 
                       <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">

@@ -183,11 +183,11 @@ export default function MicroInsurance() {
                   className="bg-slate-950/50 border border-slate-700 text-slate-100 text-sm rounded-md px-3 py-1.5"
                 >
                   <option value="all">Todos os estados</option>
-                  <option value="pending">⏳ Pendentes</option>
-                  <option value="auto_approved">⚡ Auto-aprovados</option>
-                  <option value="approved">✅ Aprovados</option>
-                  <option value="rejected">❌ Rejeitados</option>
-                  <option value="paid">💸 Pagos</option>
+                  <option value="pending">Pendentes</option>
+                  <option value="auto_approved">Auto-aprovados</option>
+                  <option value="approved">Aprovados</option>
+                  <option value="rejected">Rejeitados</option>
+                  <option value="paid">Pagos</option>
                 </select>
               </div>
             </div>
