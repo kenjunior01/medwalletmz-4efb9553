@@ -376,7 +376,7 @@ function KpiCard({
 }: {
   label: string;
   value: string;
-  sub?: string;
+  sub?: React.ReactNode;
   delta?: string;
   deltaUp?: boolean;
   icon: React.ReactNode;

@@ -114,7 +114,7 @@ export function DesktopRail() {
     return (
       <aside className="hidden lg:flex sticky top-20 self-start w-[320px] flex-col gap-3">
         <div className="bento-card p-5 bg-primary text-primary-foreground shadow-sm">
-          <h3 className="font-black text-lg leading-tight">Entra na MedWallet</h3>
+          <h3 className="font-black text-lg leading-tight text-primary-foreground">Entra na MedWallet</h3>
           <p className="text-xs text-primary-foreground/90 mt-1.5">
             Carteira local, médicos verificados e farmácia 24h num só sítio.
           </p>
