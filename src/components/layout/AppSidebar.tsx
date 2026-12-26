@@ -5,6 +5,7 @@ import { usePrimaryRole } from "@/hooks/usePrimaryRole";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import { useCountry } from "@/contexts/CountryContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { MedWalletAnimatedLogo } from "@/components/brand/MedWalletAnimatedLogo";
 import { Badge } from "@/components/ui/badge";
 import {
   Stethoscope, Building2, FlaskConical, Truck, Store,
@@ -70,8 +71,12 @@ export function AppSidebar() {
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent" />
       <div className={cn("px-3 py-4 border-b border-border", compact && "px-2")}>
         <NavLink to="/" className="flex items-center gap-2">
-          <img src="/icon-512.png" alt="MedWallet" className="h-8 w-8 rounded-lg" />
-          {!compact && <span className="font-black text-base">MedWallet</span>}
+          <MedWalletAnimatedLogo
+            size="sm"
+            animated={false}
+            showText={!compact}
+            className={compact ? "mx-auto" : ""}
+          />
         </NavLink>
       </div>
 
