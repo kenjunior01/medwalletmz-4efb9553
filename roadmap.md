@@ -67,3 +67,10 @@
 - [x] Diagnosticar o erro após escolher a conta Google e distinguir motivos do retorno de autenticação com código visível.
 - [x] Disponibilizar contactos, horários, fotos, avaliações, pesquisa por proximidade e percursos Google sob pedido autenticado (`healthcare-places`).
 - [ ] Confirmar na pré-visualização do utilizador a pesquisa Google ao vivo e o código exato caso o login Google volte a falhar.
+
+# Nove alertas de Project monitoring
+- [x] Confirmar o registo sem país: a proteção já existe no servidor; alerta desatualizado.
+- [x] Corrigir estilos partilhados, destinos de gestores, reenvio de email e permissões públicas sem abrir a função de papéis aos visitantes.
+- [x] Recuperar países escolhidos e preservar formulários na renovação da sessão.
+- [ ] Concluir moradas legíveis e sugestões sob pedido, testar filtros por país e sessão, e concluir a revisão.
+- [x] Manter Inter e atualizar a preferência confirmada pelo utilizador.

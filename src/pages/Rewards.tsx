@@ -127,7 +127,7 @@ export default function Rewards() {
           
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-extrabold">Pulse</h1>
+              <h1 className="text-2xl font-extrabold text-white">Pulse</h1>
               <p className="text-white/80 text-sm">Nível {level} • {gamification?.total_orders || 0} pedidos</p>
             </div>
             <div className="text-right">

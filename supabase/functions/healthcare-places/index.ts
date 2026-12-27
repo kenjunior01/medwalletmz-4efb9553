@@ -4,6 +4,9 @@ import { currentUser } from '../_shared/requestAuth.ts';
 import { signDetailToken, verifyDetailToken } from '../_shared/placeToken.ts';
 const point=z.object({lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180)}).strict();
 const schema=z.discriminatedUnion('action',[
+ z.object({action:z.literal('address-autocomplete'),input:z.string().trim().min(3).max(150),sessionToken:z.string().uuid(),countryCode:z.string().regex(/^[A-Z]{2}$/)}).strict(),
+ z.object({action:z.literal('address-details'),placeId:z.string().regex(/^[A-Za-z0-9_-]{1,256}$/),sessionToken:z.string().uuid(),token:z.string().max(100)}).strict(),
+ z.object({action:z.literal('reverse-address'),location:point}).strict(),
  z.object({action:z.literal('search'),query:z.string().trim().min(2).max(150),location:point.optional()}).strict(),
  z.object({action:z.literal('nearby'),location:point,radius:z.number().min(100).max(30000).default(5000),types:z.array(z.enum(['hospital','pharmacy','doctor','dentist','physiotherapist','veterinary_care'])).min(1).max(6)}).strict(),
  z.object({action:z.literal('details'),placeId:z.string().regex(/^[A-Za-z0-9_-]{1,256}$/),token:z.string().max(100).optional()}).strict(),
@@ -25,7 +28,15 @@ Deno.serve(async req=>{
   const key=Deno.env.get('LOVABLE_API_KEY'),mapsKey=Deno.env.get('GOOGLE_MAPS_API_KEY'),signing=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if(!key||!mapsKey||!signing)return json({error:'A ligação Google precisa de configuração.'},503);
   const input=parsed.data;let path='',body:unknown,mask='',method='POST';
-  if(input.action==='details'){
+  if(input.action==='address-autocomplete'){
+   path='/places/v1/places:autocomplete';mask='suggestions.placePrediction.placeId,suggestions.placePrediction.text.text';
+   body={input:input.input,sessionToken:input.sessionToken,includedRegionCodes:[input.countryCode.toLowerCase()],languageCode:'pt'};
+  }else if(input.action==='address-details'){
+   if(!await verifyDetailToken(signing,identity.user.id,`address:${input.sessionToken}:${input.placeId}`,input.token))return json({error:'Pesquise novamente a morada antes de a selecionar.'},403);
+   path=`/places/v1/places/${input.placeId}?sessionToken=${encodeURIComponent(input.sessionToken)}`;method='GET';mask='id,formattedAddress,location,addressComponents';
+  }else if(input.action==='reverse-address'){
+   path=`/maps/api/geocode/json?latlng=${input.location.lat},${input.location.lng}&language=pt`;method='GET';
+  }else if(input.action==='details'){
    let permitted=!!input.token&&await verifyDetailToken(signing,identity.user.id,input.placeId,input.token);
    if(!permitted){const {data}=await identity.client.from('clinics').select('id').eq('google_place_id',input.placeId).eq('is_active',true).limit(1);permitted=!!data?.length;}
    if(!permitted)return json({error:'Pesquise a instituição antes de abrir os detalhes.'},403);
@@ -52,6 +63,22 @@ Deno.serve(async req=>{
    return json({error,status:response.status},response.status);
   }
   const data=await response.json();
+  if(input.action==='address-autocomplete'){
+   const suggestions=await Promise.all((data.suggestions??[]).filter((s:any)=>s.placePrediction?.placeId&&s.placePrediction?.text?.text).slice(0,5).map(async(s:any)=>({placeId:s.placePrediction.placeId,text:s.placePrediction.text.text,token:await signDetailToken(signing,identity.user.id,`address:${input.sessionToken}:${s.placePrediction.placeId}`)})));
+   return json({suggestions,source:'Google Maps'});
+  }
+  if(input.action==='address-details'){
+   const component=(data.addressComponents??[]).find((c:any)=>c.types?.some((t:string)=>['neighborhood','sublocality_level_1','sublocality'].includes(t)));
+   if(!data.formattedAddress||!data.location)return json({error:'Não foi encontrada uma morada completa. Escreva-a manualmente.'},404);
+   return json({address:data.formattedAddress,lat:data.location.latitude,lng:data.location.longitude,neighborhood:component?.longText});
+  }
+  if(input.action==='reverse-address'){
+   if(data.status!=='OK')return json({error:data.status==='ZERO_RESULTS'?'Não foi encontrada uma morada nesta localização. Escreva-a manualmente.':'A Google não conseguiu converter a localização numa morada.',status:data.status},data.status==='ZERO_RESULTS'?404:502);
+   const result=data.results?.[0];
+   const component=(result?.address_components??[]).find((c:any)=>c.types?.some((t:string)=>['neighborhood','sublocality_level_1','sublocality'].includes(t)));
+   if(!result?.formatted_address)return json({error:'Morada indisponível. Escreva-a manualmente.'},404);
+   return json({address:result.formatted_address,lat:input.location.lat,lng:input.location.lng,neighborhood:component?.long_name});
+  }
   if(input.action==='search'||input.action==='nearby'){
    const places=await Promise.all((data.places??[]).slice(0,20).map(async(p:{id:string})=>({...p,detailToken:await signDetailToken(signing,identity.user.id,p.id)})));
    return json({places,source:'Google Maps',fetchedAt:new Date().toISOString()});

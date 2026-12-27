@@ -349,9 +349,23 @@ export async function geocodeAddress(address: string, region = "GB"): Promise<Ge
  * Reverse geocoding — coordenadas → morada legível.
  */
 export async function reverseGeocode(lat: number, lng: number, language = "pt"): Promise<string | null> {
-  // OpenStreetMap converte coordenadas em morada sem chave no browser.
-  const { reverseGeocodeOsm } = await import('./openStreetMap');
-  try { return (await reverseGeocodeOsm(lat, lng))?.displayName ?? null; } catch { return null; }
+  const result = await reverseGoogleAddress(lat, lng);
+  return result.address;
+
+}
+
+
+export interface AddressSuggestion { placeId: string; text: string; token: string }
+export interface GoogleAddressResult { address: string; lat: number; lng: number; neighborhood?: string }
+export async function suggestGoogleAddresses(input: string, sessionToken: string, countryCode: string): Promise<AddressSuggestion[]> {
+  const result = await healthcareGoogle<{ suggestions: AddressSuggestion[] }>({ action: 'address-autocomplete', input, sessionToken, countryCode });
+  return result.suggestions;
+}
+export function selectGoogleAddress(suggestion: AddressSuggestion, sessionToken: string): Promise<GoogleAddressResult> {
+  return healthcareGoogle({ action: 'address-details', placeId: suggestion.placeId, token: suggestion.token, sessionToken });
+}
+export function reverseGoogleAddress(lat: number, lng: number): Promise<GoogleAddressResult> {
+  return healthcareGoogle({ action: 'reverse-address', location: { lat, lng } });
 }
 
 // ---------- Tipo Google Maps → nosso tipo interno ----------

@@ -97,7 +97,7 @@ export default function Facilities() {
     setLoading(true);
     setError(null);
     try {
-      const data = await listFacilities(tab as FacilityType, onlyMyCity ? city || undefined : undefined);
+      const data = await listFacilities(tab as FacilityType, onlyMyCity ? city || undefined : undefined, country?.id);
       setItems(data);
 
     } catch (err: any) {
@@ -106,7 +106,7 @@ export default function Facilities() {
     } finally {
       setLoading(false);
     }
-  }, [tab, city, onlyMyCity, specialty]);
+  }, [tab, city, onlyMyCity, specialty, country?.id]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 

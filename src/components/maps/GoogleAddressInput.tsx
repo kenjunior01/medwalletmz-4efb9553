@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useCountry } from '@/contexts/CountryContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MapPin, Loader2 } from "@/components/icons/lucide-compat";
-import { reverseGeocodeOsm } from '@/lib/openStreetMap';
-import { logger } from '@/lib/logger';
+import { reverseGoogleAddress, selectGoogleAddress, suggestGoogleAddresses, type AddressSuggestion } from '@/lib/googlePlaces';
 
 interface Props {
   value: string;
@@ -13,34 +14,79 @@ interface Props {
 }
 
 export function GoogleAddressInput({ value, onChange, placeholder, label = "Endereço de Entrega" }: Props) {
+  const { user } = useAuth();
+  const { country } = useCountry();
+  const id = useId();
   const [isLoading, setIsLoading] = useState(false);
+  const [enabledFor, setEnabledFor] = useState<string | null>(null);
+  const enabled = Boolean(user) && enabledFor === user?.id;
+  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const interactionToken = useRef<string | null>(null);
+  const request = useRef(0);
+
+  useEffect(() => {
+    const version = ++request.current;
+    setSuggestions([]);
+    if (!enabled || query.trim().length < 3) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      const token = interactionToken.current ?? (interactionToken.current = crypto.randomUUID());
+      void suggestGoogleAddresses(query.trim(), token, country?.id || 'MZ').then(results => {
+        if (active && version === request.current) setSuggestions(results);
+      }).catch(e => {
+        if (active && version === request.current) setError(e instanceof Error ? e.message : 'Sugestões indisponíveis. Pode escrever a morada manualmente.');
+      });
+    }, 350);
+    return () => { active = false; clearTimeout(timer); };
+  }, [query, enabled, country?.id]);
+
+  const choose = async (suggestion: AddressSuggestion) => {
+    if (!interactionToken.current) return;
+    ++request.current;
+    setIsLoading(true);
+    setSuggestions([]);
+    setQuery('');
+    setError(null);
+    try {
+      const result = await selectGoogleAddress(suggestion, interactionToken.current);
+      onChange(result.address, { lat: result.lat, lng: result.lng, neighborhood: result.neighborhood });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível selecionar a morada. Escreva-a manualmente.');
+    } finally {
+      interactionToken.current = null;
+      setIsLoading(false);
+    }
+  };
 
   const handleGetCurrentLocation = () => {
-    if (!navigator.geolocation) return;
+    setError(null);
+    if (!user) { setError('Entre na sua conta para consultar a morada da sua localização.'); return; }
+    if (!navigator.geolocation) { setError('A localização não está disponível neste dispositivo. Escreva a morada manualmente.'); return; }
     setIsLoading(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
         try {
-          const place = await reverseGeocodeOsm(latitude, longitude);
-          const area = place?.address as Record<string, string> | undefined;
-          const neighborhood = area?.suburb || area?.neighbourhood || area?.quarter || area?.city_district;
-          onChange(place?.displayName || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`, { lat: latitude, lng: longitude, neighborhood });
+          const place = await reverseGoogleAddress(latitude, longitude);
+          setQuery('');
+          onChange(place.address, { lat: latitude, lng: longitude, neighborhood: place.neighborhood });
         } catch (e) {
-          logger.error('Geocoding error', { error: e });
-          onChange(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`, { lat: latitude, lng: longitude });
+          setError(e instanceof Error ? e.message : 'Não foi encontrada uma morada. Escreva-a manualmente.');
         } finally {
           setIsLoading(false);
         }
       },
-      () => setIsLoading(false)
+      () => { setIsLoading(false); setError('Não foi possível obter a localização. Permita o acesso ou escreva a morada manualmente.'); },
+      { timeout: 15000 }
     );
   };
 
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <Label>{label}</Label>
+        <Label htmlFor={id}>{label}</Label>
         <button
           type="button"
           onClick={handleGetCurrentLocation}
@@ -54,12 +100,37 @@ export function GoogleAddressInput({ value, onChange, placeholder, label = "Ende
       <div className="relative">
         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
+          id={id}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          role={enabled ? 'combobox' : undefined}
+          aria-autocomplete={enabled ? 'list' : undefined}
+          aria-expanded={enabled ? suggestions.length > 0 : undefined}
+          aria-controls={enabled ? `${id}-suggestions` : undefined}
+          onChange={(e) => { onChange(e.target.value); setQuery(e.target.value); setError(null); }}
+          disabled={isLoading}
           placeholder={placeholder || "Pesquise rua, bairro ou local..."}
           className="pl-10 h-12"
         />
       </div>
+      {user && !enabled && (
+        <button type="button" className="text-xs text-primary underline" onClick={() => { setEnabledFor(user.id); setQuery(value); setError(null); }}>
+          Ativar sugestões Google
+        </button>
+      )}
+      {suggestions.length > 0 && (
+        <ul id={`${id}-suggestions`} role="listbox" aria-label="Sugestões de moradas Google" className="rounded-xl border bg-popover text-popover-foreground shadow-md">
+          {suggestions.map(suggestion => (
+            <li key={suggestion.placeId} role="presentation">
+              <button type="button" role="option" aria-selected={false} className="w-full p-3 text-left text-sm hover:bg-accent/10 focus:bg-accent/10" onClick={() => void choose(suggestion)}>
+                {suggestion.text}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {user && <p className="text-xs text-muted-foreground">Sugestões e localização consultam Google apenas a pedido e podem gerar custos. Pode escrever a morada manualmente.</p>}
+      {enabled && <p className="text-xs text-muted-foreground">Google Maps</p>}
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }
