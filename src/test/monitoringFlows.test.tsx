@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/contexts/CountryContext', () => ({ useCountry: () => ({ t: (k:string) => ({ 'auth.enter_email':'Seu email', 'auth.resend_email':'Reenviar link' }[k] ?? k), country: { id:'MZ' } }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
  auth: { resend:mocks.resend, getSession:mocks.getSession, onAuthStateChange: (listener:any) => { mocks.listener=listener; return { data:{ subscription:{ unsubscribe:vi.fn() } } }; } },
- rpc:mocks.rpc, from: () => ({ select: () => ({ eq: async () => ({ data:[{ role:'customer' }], error:null }) }) }),
+ rpc:mocks.rpc, from: () => ({ select: () => ({ eq: async () => ({ data:mocks.roles.map(role=>({role})), error:null }) }) }),
 } }));
 vi.mock('@/services/offline/OfflineManager', () => ({ offlineManager:{ init:vi.fn(), cacheAll:async()=>{}, clearCache:async()=>{}, clearUserCache:async()=>{} } }));
 vi.mock('@/services/analytics', () => ({ identifyUser:async()=>{}, resetAnalytics:async()=>{} }));
@@ -21,7 +21,7 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import VerifyEmail from '@/pages/auth/VerifyEmail';
 
 afterEach(cleanup);
-beforeEach(() => { vi.clearAllMocks(); mocks.rpc.mockResolvedValue({error:null}); mocks.getSession.mockResolvedValue({data:{session:{user:{id:'u1'}}},error:null}); mocks.resend.mockResolvedValue({error:null}); });
+beforeEach(() => { vi.clearAllMocks(); mocks.roles=['customer']; mocks.rpc.mockResolvedValue({error:null}); mocks.getSession.mockResolvedValue({data:{session:{user:{id:'u1'}}},error:null}); mocks.resend.mockResolvedValue({error:null}); });
 
 function Draft() {
  const { loading } = useAuth();
@@ -60,5 +60,18 @@ describe('reenvio de email', () => {
   await waitFor(()=>expect(mocks.resend).toHaveBeenCalledWith(expect.objectContaining({email:'ana@example.com'})));
   fireEvent.click(await screen.findByRole('button',{name:'Usar outro email'}));
   expect((screen.getByRole('textbox',{name:'Seu email'}) as HTMLInputElement).value).toBe('ana@example.com');
+ });
+});
+
+
+describe('destinos de gestores nas páginas protegidas', () => {
+ it.each(['provincial_manager', 'regional_manager'])('retira %s de /manager sem redirecionar para a mesma página', async role => {
+  mocks.roles=[role];
+  render(<MemoryRouter initialEntries={['/manager']}><AuthProvider><Routes>
+   <Route path="/manager" element={<ProtectedRoute allowedRoles={['country_manager','admin']}><p>Painel nacional</p></ProtectedRoute>} />
+   <Route path="/regional" element={<ProtectedRoute allowedRoles={['provincial_manager','regional_manager']}><h1>Painel regional</h1></ProtectedRoute>} />
+  </Routes></AuthProvider></MemoryRouter>);
+  expect(await screen.findByRole('heading',{name:'Painel regional'})).toBeTruthy();
+  expect(screen.queryByText('Painel nacional')).toBeNull();
  });
 });

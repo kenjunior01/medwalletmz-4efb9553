@@ -964,8 +964,9 @@ export function CountryProvider({ children }: { children: ReactNode }) {
       if (error) {
         logger.warn('Countries table query failed, using static definitions:', error.message);
         // Initialize with Moçambique as default region
-        const mz = STATIC_COUNTRIES.find(c => c.id === 'MZ');
-        setCountry(mz ?? null);
+        const saved = savedCountryChoice(localStorage);
+        const fallback = STATIC_COUNTRIES.find(c => c.id === saved) || STATIC_COUNTRIES.find(c => c.id === 'MZ');
+        setCountry(fallback ?? null);
         setAllCountries(STATIC_COUNTRIES);
         return;
       }
@@ -981,7 +982,8 @@ export function CountryProvider({ children }: { children: ReactNode }) {
       // Check for explicit user selection first
       const savedCountryId = savedCountryChoice(localStorage);
       if (savedCountryId) {
-        const initialCountry = merged.find((c: any) => c.id === savedCountryId);
+        const initialCountry = merged.find((c: any) => c.id === savedCountryId)
+          || STATIC_COUNTRIES.find(c => c.id === savedCountryId);
         if (initialCountry) {
           setCountry(initialCountry);
           setUserSelectedCountryId(savedCountryId);
@@ -995,8 +997,9 @@ export function CountryProvider({ children }: { children: ReactNode }) {
       setCountry(mz ?? null);
     } catch (error) {
       logger.error('Error fetching countries:', { error: error });
-      const mz = STATIC_COUNTRIES.find(c => c.id === 'MZ');
-      setCountry(mz ?? null);
+      const saved = savedCountryChoice(localStorage);
+      const fallback = STATIC_COUNTRIES.find(c => c.id === saved) || STATIC_COUNTRIES.find(c => c.id === 'MZ');
+      setCountry(fallback ?? null);
     } finally {
       setLoading(false);
     }

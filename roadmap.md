@@ -72,5 +72,6 @@
 - [x] Confirmar o registo sem país: a proteção já existe no servidor; alerta desatualizado.
 - [x] Corrigir estilos partilhados, destinos de gestores, reenvio de email e permissões públicas sem abrir a função de papéis aos visitantes.
 - [x] Recuperar países escolhidos e preservar formulários na renovação da sessão.
-- [ ] Concluir moradas legíveis e sugestões sob pedido, testar filtros por país e sessão, e concluir a revisão.
+- [x] Concluir moradas legíveis e sugestões sob pedido; 20 testes passaram, filtros e moradas manuais verificados com sessão real, revisão sem alertas graves.
+- [ ] Confirmar sugestões e localização Google na pré-visualização do utilizador (chamadas Google ao vivo não suportadas neste ambiente).
 - [x] Manter Inter e atualizar a preferência confirmada pelo utilizador.
